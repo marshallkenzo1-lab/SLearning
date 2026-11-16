@@ -32,6 +32,8 @@ if (!isset($koneksi) || !($koneksi instanceof mysqli)) {
 }
 mysqli_set_charset($koneksi, 'utf8mb4');
 
+require_once __DIR__ . '/config/helpers.php';
+
 if (!function_exists('e')) {
     function e($value): string {
         return htmlspecialchars((string)$value, ENT_QUOTES, 'UTF-8');
@@ -244,6 +246,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
         header('Location: murid.php?page=tugas'); exit;
     }
+
+    if (isset($_POST['kirim_laporan'])) {
+        $terlaporId = (int)($_POST['terlapor_id'] ?? 0);
+        $kategori = trim($_POST['kategori'] ?? '');
+        $deskripsi = trim($_POST['deskripsi'] ?? '');
+
+        if ($terlaporId <= 0 || $kategori === '' || $deskripsi === '') {
+            flash_murid('Semua kolom laporan wajib diisi.', 'error');
+        } else {
+            $target = stmt_row($koneksi, "SELECT id,jenis FROM login WHERE id=? AND jenis IN ('guru','murid') AND id<>? LIMIT 1", 'ii', [$terlaporId, $uid]);
+            if (!$target) {
+                flash_murid('Pengguna yang dilaporkan tidak ditemukan.', 'error');
+            } else {
+                $st = mysqli_prepare($koneksi, "INSERT INTO laporan_pengguna (pelapor_id,terlapor_id,kategori,deskripsi) VALUES (?,?,?,?)");
+                mysqli_stmt_bind_param($st, 'iiss', $uid, $terlaporId, $kategori, $deskripsi);
+                $ok = mysqli_stmt_execute($st); mysqli_stmt_close($st);
+                flash_murid($ok ? 'Laporan berhasil dikirim. Terima kasih, pihak sekolah akan meninjau laporanmu.' : 'Laporan gagal terkirim, coba lagi.', $ok ? 'success' : 'error');
+            }
+        }
+        header('Location: murid.php?page=laporan'); exit;
+    }
 }
 
 /* =========================
@@ -419,7 +442,7 @@ a { color: inherit; text-decoration: none; }
 .close-btn:hover { background: #E07A5F; color: #fff; }
 .modal-body ul { list-style: none; padding-left: 0; margin: 0; }
 .modal-body li { margin-bottom: 14px; font-size: 13.5px; color: var(--sage-600); line-height: 1.6; padding-left: 28px; position: relative; }
-.modal-body li::before { content: '✅'; position: absolute; left: 0; font-size: 14px; top: 2px; }
+.modal-body li::before { content: ''; position: absolute; left: 0; top: 4px; width: 14px; height: 14px; border-radius: 50%; background: #6d8c6d url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center/8px no-repeat; }
 .modal-body li strong { color: var(--sage-900); font-weight: 800; }
 
 /* ================= Body Styling ================= */
@@ -491,7 +514,7 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:12px;bor
 </header>
 <main class="container">
 <?php if ($flash): ?>
-  <div class="alert <?= ($flash['tipe'] ?? '')==='error'?'error':'' ?>"><?= e($flash['pesan']) ?></div>
+  <div class="alert <?= ($flash['tipe'] ?? '')==='error' ? 'error' : (($flash['tipe'] ?? '')==='info' ? 'info' : 'success') ?>"><?= e($flash['pesan']) ?></div>
 <?php endif; ?>
 
 <!-- ================= HALAMAN KELAS ================= -->
@@ -581,7 +604,7 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:12px;bor
           <div class="notif-item">
             <p style="margin: 0 0 6px 0;">
               <span class="badge <?= $is_pengumuman ? 'badge-pengumuman' : '' ?>">
-                  <?= $is_pengumuman ? '📢 PENGUMUMAN' : e(strtoupper($n['tipe'])) ?>
+                  <?= $is_pengumuman ? svg_icon('megaphone', 12, 2.5).' PENGUMUMAN' : e(strtoupper($n['tipe'])) ?>
               </span> 
               <b style="margin-left: 4px;"><?= e($n['judul']) ?></b> 
               <span class="muted" style="font-size:11px; margin-left: 8px;">• <?= e(tanggal_id($n['tanggal'])) ?></span>
@@ -627,7 +650,7 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:12px;bor
 
 <!-- ================= HALAMAN LAPORAN ================= -->
 <?php elseif ($page === 'laporan'): ?>
-  <div class="card"><h2>🚩 Lapor Pelanggaran</h2>
+  <div class="card"><h2 style="display:flex;align-items:center;gap:10px;"><?= svg_icon('flag', 22, 2) ?> Lapor Pelanggaran</h2>
   <form method="post">
     <label>Pengguna yang dilaporkan</label>
     <select name="terlapor_id" required><option value="">Pilih pengguna</option>
@@ -643,14 +666,14 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:12px;bor
 <!-- ================= HALAMAN BERANDA ================= -->
 <?php else: ?>
   <div class="card">
-      <h1 style="margin-bottom: 8px;">Halo, <?= e($nama_murid) ?> 👋</h1>
+      <h1 style="margin-bottom: 8px; display:flex; align-items:center; gap:10px;">Halo, <?= e($nama_murid) ?> <?= svg_icon('smile', 24, 2) ?></h1>
       <p class="muted">Selamat datang di SLearning SMK Negeri 7 Batam.</p>
   </div>
   
   <div class="grid">
-    <div class="card stat"><span class="stat-icon">📝</span><div><h2><?= $statTugas ?></h2><p class="muted">Tugas Aktif</p></div></div>
-    <div class="card stat"><span class="stat-icon">🎮</span><div><h2><?= $statQuiz ?></h2><p class="muted">Quiz Tersedia</p></div></div>
-    <div class="card stat"><span class="stat-icon">🏫</span><div><h2><?= count($kelasSaya) ?></h2><p class="muted">Kelas Diikuti</p></div></div>
+    <div class="card stat"><span class="stat-icon" style="color:var(--sage-dark);"><?= svg_icon('clipboard', 24, 2) ?></span><div><h2><?= $statTugas ?></h2><p class="muted">Tugas Aktif</p></div></div>
+    <div class="card stat"><span class="stat-icon" style="color:var(--sage-dark);"><?= svg_icon('game', 24, 2) ?></span><div><h2><?= $statQuiz ?></h2><p class="muted">Quiz Tersedia</p></div></div>
+    <div class="card stat"><span class="stat-icon" style="color:var(--sage-dark);"><?= svg_icon('graduation', 24, 2) ?></span><div><h2><?= count($kelasSaya) ?></h2><p class="muted">Kelas Diikuti</p></div></div>
   </div>
   
   <div class="card">
@@ -665,7 +688,7 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:12px;bor
           <div class="notif-item">
             <p style="margin: 0 0 6px 0;">
                 <span class="badge <?= $is_pengumuman ? 'badge-pengumuman' : '' ?>">
-                    <?= $is_pengumuman ? '📢 PENGUMUMAN' : e(strtoupper($n['tipe'])) ?>
+                    <?= $is_pengumuman ? svg_icon('megaphone', 12, 2.5).' PENGUMUMAN' : e(strtoupper($n['tipe'])) ?>
                 </span> 
                 <b style="margin-left: 4px;"><?= e($n['judul']) ?></b> 
                 <span class="muted" style="font-size: 11px; margin-left: 6px;">• <?= e(tanggal_id($n['tanggal'])) ?></span>

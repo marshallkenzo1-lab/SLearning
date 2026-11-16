@@ -125,7 +125,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // 3. TANDAI REPORT SELESAI
     if (isset($_POST['selesaikan_report'])) {
         $id_report = (int)$_POST['id_report'];
-        mysqli_query($koneksi, "DELETE FROM report_murid WHERE id = $id_report");
+        $sumber_laporan = ($_POST['sumber_laporan'] ?? '') === 'laporan' ? 'laporan' : 'guru';
+        if ($sumber_laporan === 'laporan') {
+            mysqli_query($koneksi, "UPDATE laporan_pengguna SET status = 'selesai' WHERE id = $id_report");
+        } else {
+            mysqli_query($koneksi, "DELETE FROM report_murid WHERE id = $id_report");
+        }
         flash_waka('Laporan masalah telah diselesaikan dan dihapus dari daftar.', 'success');
         header("Location: waka.php?page=report"); exit;
     }
@@ -181,13 +186,19 @@ $page = $_GET['page'] ?? 'beranda';
 $flash = $_SESSION['flash_waka'] ?? null;
 unset($_SESSION['flash_waka']);
 
-// Hitung Laporan Baru (Cek apakah tabel report_murid ada)
+// Hitung Laporan Baru (report_murid + laporan_pengguna yang belum selesai)
 $q_cek_report = mysqli_query($koneksi, "SHOW TABLES LIKE 'report_murid'");
 $total_laporan_baru = 0;
 if (mysqli_num_rows($q_cek_report) > 0) {
     $res_report = mysqli_query($koneksi, "SELECT COUNT(*) c FROM report_murid");
     if ($res_report) {
-        $total_laporan_baru = mysqli_fetch_assoc($res_report)['c'] ?? 0;
+        $total_laporan_baru = (int)(mysqli_fetch_assoc($res_report)['c'] ?? 0);
+    }
+}
+if (@mysqli_query($koneksi, "SELECT 1 FROM laporan_pengguna LIMIT 1")) {
+    $res_laporan = mysqli_query($koneksi, "SELECT COUNT(*) c FROM laporan_pengguna WHERE status <> 'selesai'");
+    if ($res_laporan) {
+        $total_laporan_baru += (int)(mysqli_fetch_assoc($res_laporan)['c'] ?? 0);
     }
 }
 
@@ -633,13 +644,25 @@ tr:hover td { background:#fbfdf9; }
             <div>
                 <p class="feed-label">Laporan Terakhir</p>
                 <?php
+                $mini_laporan = [];
                 if (mysqli_num_rows($q_cek_report) > 0) {
                     $q_minifeed_report = mysqli_query($koneksi, "SELECT r.tanggal,
                                                                 (SELECT nama FROM login WHERE id = r.guru_id) as pelapor,
                                                                 (SELECT nama FROM login WHERE id = r.murid_id) as terlapor
-                                                                FROM report_murid r ORDER BY r.tanggal DESC LIMIT 2");
-                    if ($q_minifeed_report && mysqli_num_rows($q_minifeed_report) > 0) {
-                        while($frep = mysqli_fetch_assoc($q_minifeed_report)) {
+                                                                FROM report_murid r LIMIT 2");
+                    if ($q_minifeed_report) while ($f = mysqli_fetch_assoc($q_minifeed_report)) $mini_laporan[] = $f;
+                }
+                if (@mysqli_query($koneksi, "SELECT 1 FROM laporan_pengguna LIMIT 1")) {
+                    $q_minifeed_lap = mysqli_query($koneksi, "SELECT l.created_at as tanggal,
+                                                                (SELECT nama FROM login WHERE id = l.pelapor_id) as pelapor,
+                                                                (SELECT nama FROM login WHERE id = l.terlapor_id) as terlapor
+                                                                FROM laporan_pengguna l WHERE l.status <> 'selesai' LIMIT 2");
+                    if ($q_minifeed_lap) while ($f = mysqli_fetch_assoc($q_minifeed_lap)) $mini_laporan[] = $f;
+                }
+                usort($mini_laporan, function($a, $b) { return strtotime($b['tanggal']) <=> strtotime($a['tanggal']); });
+                $mini_laporan = array_slice($mini_laporan, 0, 2);
+                if (count($mini_laporan) > 0) {
+                        foreach($mini_laporan as $frep) {
                             $nama_pelapor = $frep['pelapor'] ?? 'Seseorang';
                             $nama_terlapor = $frep['terlapor'] ?? 'Pengguna Lain';
                             echo '<div class="mini-feed-item">
@@ -652,11 +675,8 @@ tr:hover td { background:#fbfdf9; }
                                     </div>
                                   </div>';
                         }
-                    } else {
-                        echo '<div class="feed-empty">Tidak ada laporan. Semua aman.</div>';
-                    }
                 } else {
-                     echo '<div class="feed-empty">Modul pelaporan sedang disiapkan...</div>';
+                    echo '<div class="feed-empty">Tidak ada laporan. Semua aman.</div>';
                 }
                 ?>
             </div>
@@ -776,29 +796,48 @@ tr:hover td { background:#fbfdf9; }
           <tbody>
             <?php
             $q_cek_report = mysqli_query($koneksi, "SHOW TABLES LIKE 'report_murid'");
+            $laporan_semua = [];
+            // 1) Report murid oleh guru (report_murid)
             if (mysqli_num_rows($q_cek_report) > 0) {
                 $q_report = mysqli_query($koneksi, "
-                    SELECT r.id, r.tanggal, r.alasan,
+                    SELECT r.id, r.tanggal, r.alasan, 'guru' as sumber, NULL as kategori,
                     (SELECT nama FROM login WHERE id = r.guru_id) as nama_pelapor,
                     (SELECT jenis FROM login WHERE id = r.guru_id) as role_pelapor,
                     (SELECT nama FROM login WHERE id = r.murid_id) as nama_terlapor,
                     (SELECT jenis FROM login WHERE id = r.murid_id) as role_terlapor
                     FROM report_murid r
-                    ORDER BY r.tanggal DESC
                 ");
+                if ($q_report) while ($row = mysqli_fetch_assoc($q_report)) $laporan_semua[] = $row;
+            }
+            // 2) Laporan antar pengguna dari murid/guru (laporan_pengguna)
+            if (@mysqli_query($koneksi, "SELECT 1 FROM laporan_pengguna LIMIT 1")) {
+                $q_lap = mysqli_query($koneksi, "
+                    SELECT l.id, l.created_at as tanggal, l.deskripsi as alasan, 'laporan' as sumber, l.kategori,
+                    (SELECT nama FROM login WHERE id = l.pelapor_id) as nama_pelapor,
+                    (SELECT jenis FROM login WHERE id = l.pelapor_id) as role_pelapor,
+                    (SELECT nama FROM login WHERE id = l.terlapor_id) as nama_terlapor,
+                    (SELECT jenis FROM login WHERE id = l.terlapor_id) as role_terlapor
+                    FROM laporan_pengguna l
+                    WHERE l.status <> 'selesai'
+                ");
+                if ($q_lap) while ($row = mysqli_fetch_assoc($q_lap)) $laporan_semua[] = $row;
+            }
+            // Urutkan berdasarkan waktu terbaru
+            usort($laporan_semua, function($a, $b) { return strtotime($b['tanggal']) <=> strtotime($a['tanggal']); });
+            ?>
 
-                if (!$q_report || mysqli_num_rows($q_report) == 0):
-                ?>
+            <?php if (!$laporan_semua): ?>
                 <tr><td colspan="5" class="empty-cell">
                     <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 11.5 2 2 4-4.5"/></svg>
                     <p>Tidak ada laporan. Ekosistem aman terkendali.</p>
                 </td></tr>
-                <?php else: while ($r = mysqli_fetch_assoc($q_report)):
+            <?php else: foreach ($laporan_semua as $r):
                     $nama_pelapor = $r['nama_pelapor'] ?? 'Pengguna Terhapus';
                     $role_pelapor = $r['role_pelapor'] ?? '-';
                     $nama_terlapor = $r['nama_terlapor'] ?? 'Pengguna Terhapus';
                     $role_terlapor = $r['role_terlapor'] ?? '-';
-                ?>
+                    $kategori_row = $r['kategori'] ?? null;
+            ?>
                 <tr>
                     <td class="cell-muted">
                         <?= date('d/m/Y', strtotime($r['tanggal'])) ?><br>
@@ -813,11 +852,15 @@ tr:hover td { background:#fbfdf9; }
                         <span class="role-tag red"><?= strtoupper(e($role_terlapor)) ?></span>
                     </td>
                     <td style="max-width:280px; line-height:1.6;">
+                        <?php if (!empty($kategori_row)): ?>
+                            <span class="role-tag red" style="display:inline-block; margin-bottom:8px;"><?= e($kategori_row) ?></span><br>
+                        <?php endif; ?>
                         <?= e($r['alasan']) ?>
                     </td>
                     <td style="text-align:center;">
                     <form method="POST" onsubmit="return confirm('Tandai masalah ini sudah diselesaikan? Laporan akan dihapus.');">
                         <input type="hidden" name="id_report" value="<?= $r['id'] ?>">
+                        <input type="hidden" name="sumber_laporan" value="<?= e($r['sumber']) ?>">
                         <button type="submit" name="selesaikan_report" class="btn-approve" title="Tandai Selesai">
                             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
                             Selesai
@@ -825,11 +868,7 @@ tr:hover td { background:#fbfdf9; }
                     </form>
                     </td>
                 </tr>
-                <?php endwhile; endif;
-            } else {
-                echo '<tr><td colspan="5" class="empty-cell"><p>Fitur Laporan belum tersedia di database.</p></td></tr>';
-            }
-            ?>
+            <?php endforeach; endif; ?>
           </tbody>
         </table>
       </div>

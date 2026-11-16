@@ -150,6 +150,13 @@ $__schema = [
         tanggal TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
         KEY guru_id (guru_id)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4",
+    "CREATE TABLE IF NOT EXISTS report_guru (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        guru_id INT NOT NULL,
+        alasan TEXT NOT NULL,
+        tanggal TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        KEY guru_id (guru_id)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4",
     "CREATE TABLE IF NOT EXISTS laporan_pengguna (
         id INT AUTO_INCREMENT PRIMARY KEY,
         pelapor_id INT NOT NULL,

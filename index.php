@@ -283,13 +283,13 @@ footer a:hover{color:var(--sage-900);text-decoration:underline}
         <h3>Quiziz Interaktif</h3>
         <p>Kerjakan quiz pilihan ganda dari guru dengan timer otomatis, nilai langsung keluar, dan bisa diulang sesuai aturan kelas.</p>
         <span class="tag">Timer • Nilai instan • Bank soal per jurusan</span><br>
-        <a class="link-more" href="login.php">Buka Quiziz →</a>
+        <a class="link-more" href="login.php">Buka Quiziz <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
       </article>
       <article class="card reveal" style="border-top:4px solid var(--sage-500)">
         <div class="icon-box"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a1 1 0 00-1 1v16a1 1 0 001 1h12a1 1 0 001-1V8z"/><path d="M14 3v5h5M12 11v6M9 14h6"/></svg></div>
         <h3>Tempat Pengumpulan Tugas</h3>
         <p>Upload file tugas (PDF, DOC, gambar, ZIP) sebelum deadline. Status Sudah / Belum tercatat otomatis, tidak perlu konfirmasi manual.</p>
-        <a class="link-more" href="login.php">Kumpulkan Tugas →</a>
+        <a class="link-more" href="login.php">Kumpulkan Tugas <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
       </article>
     </div>
     <div class="grid-4" style="margin-top:18px">
