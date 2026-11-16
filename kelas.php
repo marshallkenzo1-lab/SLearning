@@ -81,7 +81,7 @@ if($tugas_dibuka&&!isset($tugas[$tugas_dibuka]))$tugas_dibuka=0;
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title><?= e($kelas['nama_kelas']) ?> — SLearning</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Open+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="icon" type="image/png" href="assets/img/logo-smkn7.png">
 <link rel="stylesheet" href="assets/css/slearning.css">
 </head>
