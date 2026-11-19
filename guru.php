@@ -1,5 +1,5 @@
 <?php
-// SLearning — Dashboard Guru (Persetujuan Izin Kelas, Manajemen Anggota, Penilaian UTUH, Profil, Report Murid & Lapor Waka)
+// SLearning — Dashboard Guru (Sistem Absensi Berbasis Waktu, Read-Only Attendance, & Otomatis Alpha)
 session_start();
 require_once __DIR__ . '/config/koneksi.php';
 require_once __DIR__ . '/config/helpers.php';
@@ -32,6 +32,32 @@ function flash_set($msg, $type='success'){ $_SESSION['flash_msg']=$msg; $_SESSIO
 $flash_msg = $_SESSION['flash_msg'] ?? ''; $flash_type = $_SESSION['flash_type'] ?? 'success';
 unset($_SESSION['flash_msg'], $_SESSION['flash_type']);
 
+// ---------- FUNGSI OTOMATIS ALPHA SESI KADALUARSA ----------
+function sinkronkanOtomatisAlpha($koneksi, $kelas_id = null) {
+    $now = date('Y-m-d H:i:s');
+    $sqlSesi = "SELECT id, kelas_id FROM absensi WHERE CONCAT(tanggal, ' ', jam_selesai) < '$now'";
+    if ($kelas_id) {
+        $sqlSesi .= " AND kelas_id = " . (int)$kelas_id;
+    }
+    $qSesi = mysqli_query($koneksi, $sqlSesi);
+    if ($qSesi) {
+        while ($ss = mysqli_fetch_assoc($qSesi)) {
+            $aid = (int)$ss['id'];
+            $kid = (int)$ss['kelas_id'];
+            $qM = mysqli_query($koneksi, "SELECT ak.user_id FROM anggota_kelas ak LEFT JOIN absensi_hadir ah ON ah.absensi_id = $aid AND ah.user_id = ak.user_id WHERE ak.kelas_id = $kid AND COALESCE(ak.status, 'disetujui') = 'disetujui' AND ah.id IS NULL");
+            if ($qM) {
+                while ($m = mysqli_fetch_assoc($qM)) {
+                    $mid = (int)$m['user_id'];
+                    mysqli_query($koneksi, "INSERT IGNORE INTO absensi_hadir (absensi_id, user_id, status) VALUES ($aid, $mid, 'alpa')");
+                }
+            }
+        }
+    }
+}
+
+// Jalankan auto-sync alpha setiap halaman dimuat
+sinkronkanOtomatisAlpha($koneksi);
+
 // ---------- REKAP ABSENSI: RENTANG TANGGAL, DATA, DAN EKSPOR ----------
 function rekapRentangTanggal($periode, $tanggalInput) {
     $dt = DateTime::createFromFormat('!Y-m-d', $tanggalInput);
@@ -55,14 +81,16 @@ function rekapAmbilData($koneksi, $user_id, $kelas_id, $mulai, $akhir) {
     $kelas = $cek ? mysqli_fetch_assoc($cek) : null;
     if (!$kelas) return [$kelas, [], 0];
 
-    $qSesi = mysqli_query($koneksi, "SELECT id, tanggal, judul_absensi FROM absensi WHERE guru_id=".(int)$user_id." AND kelas_id=".(int)$kelas_id." AND tanggal BETWEEN '".mysqli_real_escape_string($koneksi,$mulai)."' AND '".mysqli_real_escape_string($koneksi,$akhir)."' ORDER BY tanggal ASC, id ASC");
+    sinkronkanOtomatisAlpha($koneksi, $kelas_id);
+
+    $qSesi = mysqli_query($koneksi, "SELECT id, tanggal, jam_mulai, jam_selesai, judul_absensi FROM absensi WHERE guru_id=".(int)$user_id." AND kelas_id=".(int)$kelas_id." AND tanggal BETWEEN '".mysqli_real_escape_string($koneksi,$mulai)."' AND '".mysqli_real_escape_string($koneksi,$akhir)."' ORDER BY tanggal ASC, id ASC");
     $sesi = [];
     if ($qSesi) while ($r = mysqli_fetch_assoc($qSesi)) $sesi[] = $r;
     $totalSesi = count($sesi);
     if (!$totalSesi) return [$kelas, [], 0];
 
     $qMurid = mysqli_query($koneksi, "SELECT l.id AS user_id, l.nama AS nama_murid FROM anggota_kelas ak JOIN login l ON l.id=ak.user_id WHERE ak.kelas_id=".(int)$kelas_id." AND COALESCE(ak.status, 'disetujui') = 'disetujui' ORDER BY l.nama ASC");
-    $hariIni = date('Y-m-d');
+    $now = date('Y-m-d H:i:s');
     while ($qMurid && ($m = mysqli_fetch_assoc($qMurid))) {
         $r = [
             'nama_murid' => $m['nama_murid'], 'total_sesi' => $totalSesi,
@@ -78,7 +106,8 @@ function rekapAmbilData($koneksi, $user_id, $kelas_id, $mulai, $akhir) {
                 if (in_array($st, ['hadir','izin','sakit','alpa'], true)) $r[$st]++;
                 else $r['belum_absen']++;
             } else {
-                if ($ss['tanggal'] < $hariIni) $r['alpa']++;
+                $waktuSelesai = $ss['tanggal'] . ' ' . ($ss['jam_selesai'] ?? '23:59:59');
+                if ($waktuSelesai < $now) $r['alpa']++;
                 else $r['belum_absen']++;
             }
         }
@@ -116,7 +145,7 @@ function kirimXlsx($namaFile, $rows) {
         }
         $sheetRows .= '<row r="'.($ri + 1).'">'.$cells.'</row>';
     }
-    $zip->addFromString('[Content_Types].xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>');
+    $zip->addFromString('[Content_Types].xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-spreadsheetml.worksheet+xml"/></Types>');
     $zip->addFromString('_rels/.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>');
     $zip->addFromString('xl/workbook.xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Rekap Absensi" sheetId="1" r:id="rId1"/></sheets></workbook>');
     $zip->addFromString('xl/_rels/workbook.xml.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>');
@@ -410,24 +439,31 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['aksi'])) {
         header("Location: guru.php?page=profil"); exit;
     }
 
+    // AKSI BUAT ABSEN BERBASIS WAKTU
     if ($aksi === 'buat_absen') {
-        $kelas_id = (int)($_POST['kelas_id'] ?? 0);
-        $tanggal = $_POST['tanggal'] ?? date('Y-m-d');
-        $judul = strtoupper(trim($_POST['judul_absensi'] ?? '')) ?: strtoupper('ABSENSI — '.$tanggal);
+        $kelas_id   = (int)($_POST['kelas_id'] ?? 0);
+        $tanggal    = $_POST['tanggal'] ?? date('Y-m-d');
+        $jam_mulai  = $_POST['jam_mulai'] ?? '07:00';
+        $jam_selesai= $_POST['jam_selesai'] ?? '08:00';
+        $judul      = strtoupper(trim($_POST['judul_absensi'] ?? '')) ?: strtoupper('ABSENSI — '.$tanggal);
+        $ref_url    = $_POST['redirect_url'] ?? "guru.php?page=absensi";
+        
         if ($kelas_id > 0) {
-            $s = mysqli_prepare($koneksi, "INSERT INTO absensi (guru_id, kelas_id, judul_absensi, tanggal) VALUES (?,?,?,?)");
-            mysqli_stmt_bind_param($s, "iiss", $user_id, $kelas_id, $judul, $tanggal);
+            $s = mysqli_prepare($koneksi, "INSERT INTO absensi (guru_id, kelas_id, judul_absensi, tanggal, jam_mulai, jam_selesai) VALUES (?,?,?,?,?,?)");
+            mysqli_stmt_bind_param($s, "iissss", $user_id, $kelas_id, $judul, $tanggal, $jam_mulai, $jam_selesai);
             mysqli_stmt_execute($s); mysqli_stmt_close($s);
-            flash_set('Sesi absensi berhasil dibuka.');
+            flash_set('Sesi absensi berbasis waktu berhasil dibuka (Siswa yang tidak mengisi akan otomatis Alpa setelah jam selesai).');
         } else flash_set('Pilih kelas terlebih dahulu!', 'error');
-        header("Location: guru.php?page=absensi"); exit;
+        header("Location: " . $ref_url); exit;
     }
     
     if ($aksi === 'hapus_absen') {
         $id = (int)($_POST['absen_id'] ?? 0);
+        $ref_url = $_POST['redirect_url'] ?? "guru.php?page=absensi";
+        mysqli_query($koneksi, "DELETE FROM absensi_hadir WHERE absensi_id=$id");
         mysqli_query($koneksi, "DELETE FROM absensi WHERE id=$id AND guru_id=$user_id");
         flash_set('Sesi absensi berhasil dihapus.');
-        header("Location: guru.php?page=absensi"); exit;
+        header("Location: " . $ref_url); exit;
     }
     
     if ($aksi === 'tambah_tugas') {
@@ -545,9 +581,9 @@ if ($page === 'beranda') {
         $notif_error = mysqli_error($koneksi);
     }
 
-    $q_absen_hari = mysqli_query($koneksi, "SELECT a.id, a.judul_absensi, k.nama_kelas, 
+    $q_absen_hari = mysqli_query($koneksi, "SELECT a.id, a.judul_absensi, a.jam_mulai, a.jam_selesai, k.nama_kelas, 
         (SELECT COUNT(*) FROM anggota_kelas ak WHERE ak.kelas_id=a.kelas_id AND COALESCE(ak.status, 'disetujui') = 'disetujui') AS total_murid,
-        (SELECT COUNT(*) FROM absensi_hadir ah WHERE ah.absensi_id=a.id) AS total_hadir
+        (SELECT COUNT(*) FROM absensi_hadir ah WHERE ah.absensi_id=a.id AND ah.status='hadir') AS total_hadir
         FROM absensi a 
         JOIN kelas k ON a.kelas_id = k.id 
         WHERE a.guru_id = $user_id AND a.tanggal = '$tgl_hari_ini'");
@@ -640,12 +676,6 @@ body::after { content: ''; position: fixed; bottom: -10%; right: -5%; width: 60v
     border-radius: 4px 4px 0 0; 
 }
 
-/* Khusus tab peringatan di murid (Lapor) */
-.nav-tab.tab-warning { color: #D84315; }
-.nav-tab.tab-warning:hover { color: #C62828; }
-.nav-tab.tab-warning.active { color: #C62828; }
-.nav-tab.tab-warning.active::after { background: #C62828; }
-
 .container { max-width: 1100px; margin: 0 auto; padding: 40px 32px; position: relative; z-index: 1; }
 
 .card-manage { background: var(--bg-card); border-radius: var(--radius-lg); padding: 36px; margin-bottom: 48px; border: 1px solid var(--sage-50); box-shadow: var(--shadow-md); position: relative; overflow: hidden; }
@@ -731,10 +761,13 @@ body::after { content: ''; position: fixed; bottom: -10%; right: -5%; width: 60v
 .student-row-item:last-child { border-bottom: none; }
 .badge-status { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; padding: 6px 12px; border-radius: 50px; }
 .badge-hijau { background: #E8F5E9; color: #2E7D32; border: 1px solid #C8E6C9; }
+.badge-kuning { background: #FFF8E1; color: #F57F17; border: 1px solid #FFE082; }
+.badge-biru { background: #E3F2FD; color: #1565C0; border: 1px solid #90CAF9; }
 .badge-merah { background: #FFEBEE; color: #C62828; border: 1px solid #FFCDD2; }
+.badge-abu { background: #F5F5F5; color: #616161; border: 1px solid #E0E0E0; }
 .form-penilaian-inline { display: flex; gap: 8px; align-items: center; background: #FAFCFA; padding: 12px; border-radius: 12px; border: 1px solid var(--sage-100); }
 
-/* ================= TAMBAHAN CSS NAV DROPDOWN & MODAL PANDUAN ================= */
+/* NAV DROPDOWN & MODAL PANDUAN */
 .dropdown { position: relative; }
 .dropdown-content {
     display: none;
@@ -994,7 +1027,7 @@ body::after { content: ''; position: fixed; bottom: -10%; right: -5%; width: 60v
                         <div class="panel-item">
                             <div>
                                 <h4><?= e($ah['judul_absensi']) ?></h4>
-                                <p>Kelas: <?= e($ah['nama_kelas']) ?></p>
+                                <p>Kelas: <?= e($ah['nama_kelas']) ?> &nbsp;|&nbsp; ⏰ <?= substr($ah['jam_mulai'],0,5) ?> - <?= substr($ah['jam_selesai'],0,5) ?></p>
                             </div>
                             <div style="text-align: right;">
                                 <span style="font-weight: 800; font-size: 16px; color: var(--sage-800);"><?= (int)$ah['total_hadir'] ?> / <?= (int)$ah['total_murid'] ?></span>
@@ -1065,7 +1098,7 @@ body::after { content: ''; position: fixed; bottom: -10%; right: -5%; width: 60v
         <div class="class-card">
           <div class="class-card-header">
             <div class="class-icon">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
             </div>
             <div class="class-info">
               <h4><?= e($kls['nama_kelas']) ?></h4>
@@ -1174,6 +1207,9 @@ body::after { content: ''; position: fixed; bottom: -10%; right: -5%; width: 60v
               <?php if($pending_count > 0): ?>
                   <span style="background:#E07A5F; color:#fff; border-radius:50px; padding:2px 8px; font-size:11px; margin-left:6px;"><?= $pending_count ?></span>
               <?php endif; ?>
+          </a>
+          <a href="guru.php?page=detail_kelas&id=<?= $detail_kelas_id ?>&tab=absensi" class="btn-sub-nav <?= $tab === 'absensi' ? 'active' : '' ?>">
+              📋 Daftar Absensi
           </a>
       </div>
 
@@ -1382,6 +1418,177 @@ body::after { content: ''; position: fixed; bottom: -10%; right: -5%; width: 60v
                   <?php endwhile; endif; ?>
               </ul>
           </div>
+
+      <!-- TAB: DAFTAR ABSENSI KELAS (READ-ONLY GURU) -->
+      <?php elseif ($tab === 'absensi'): ?>
+          <?php
+          $detail_absen_id = (int)($_GET['detail_absen'] ?? 0);
+          ?>
+          <?php if ($detail_absen_id > 0): ?>
+              <?php
+              $q_sesi_det = mysqli_query($koneksi, "SELECT a.*, k.nama_kelas FROM absensi a JOIN kelas k ON k.id=a.kelas_id WHERE a.id=$detail_absen_id AND a.kelas_id=$detail_kelas_id AND a.guru_id=$user_id LIMIT 1");
+              $sesi_det = $q_sesi_det ? mysqli_fetch_assoc($q_sesi_det) : null;
+              ?>
+              <?php if (!$sesi_det): ?>
+                  <div class="empty-state"><p>Sesi absensi tidak ditemukan.</p></div>
+              <?php else: ?>
+                  <div class="card-manage" style="padding-bottom: 24px;">
+                      <a href="guru.php?page=detail_kelas&id=<?= $detail_kelas_id ?>&tab=absensi" style="display:inline-flex; align-items:center; gap:6px; color:var(--sage-600); text-decoration:none; font-weight:700; font-size:13px; margin-bottom:12px;">← Kembali ke Daftar Absensi Kelas</a>
+                      <h2 style="font-size:22px; margin-bottom:6px;"><?= e($sesi_det['judul_absensi']) ?></h2>
+                      <p>Kelas: <strong><?= e($sesi_det['nama_kelas']) ?></strong> &nbsp;|&nbsp; Tanggal: <strong><?= date('d M Y', strtotime($sesi_det['tanggal'])) ?></strong> &nbsp;|&nbsp; Jam: <strong><?= substr($sesi_det['jam_mulai'],0,5) ?> - <?= substr($sesi_det['jam_selesai'],0,5) ?> WIB</strong></p>
+                  </div>
+
+                  <?php
+                  sinkronkanOtomatisAlpha($koneksi, $detail_kelas_id);
+
+                  $q_m_absen = mysqli_query($koneksi, "
+                      SELECT l.id AS user_id, l.nama, l.nis, l.email, ah.status 
+                      FROM anggota_kelas ak 
+                      JOIN login l ON l.id=ak.user_id 
+                      LEFT JOIN absensi_hadir ah ON ah.absensi_id=$detail_absen_id AND ah.user_id=l.id 
+                      WHERE ak.kelas_id=$detail_kelas_id AND COALESCE(ak.status, 'disetujui')='disetujui' 
+                      ORDER BY l.nama ASC
+                  ");
+                  $list_m_absen = [];
+                  $rekap_st = ['hadir'=>0, 'izin'=>0, 'sakit'=>0, 'alpa'=>0, 'belum_absen'=>0];
+                  $now = date('Y-m-d H:i:s');
+                  $waktuSelesaiSesi = $sesi_det['tanggal'] . ' ' . $sesi_det['jam_selesai'];
+
+                  while ($rm = mysqli_fetch_assoc($q_m_absen)) {
+                      $st = strtolower(trim($rm['status'] ?? ''));
+                      if (in_array($st, ['hadir','izin','sakit','alpa'], true)) {
+                          $rekap_st[$st]++;
+                      } else {
+                          if ($waktuSelesaiSesi < $now) {
+                              $rekap_st['alpa']++;
+                              $rm['status'] = 'alpa';
+                          } else {
+                              $rekap_st['belum_absen']++;
+                              $rm['status'] = '';
+                          }
+                      }
+                      $list_m_absen[] = $rm;
+                  }
+                  ?>
+
+                  <!-- BADGE RINGKASAN STIKER -->
+                  <div style="display:flex; gap:12px; flex-wrap:wrap; margin-bottom:24px;">
+                      <span class="badge-status badge-hijau" style="font-size:13px; padding:8px 16px;">Hadir: <?= $rekap_st['hadir'] ?></span>
+                      <span class="badge-status badge-kuning" style="font-size:13px; padding:8px 16px;">Izin: <?= $rekap_st['izin'] ?></span>
+                      <span class="badge-status badge-biru" style="font-size:13px; padding:8px 16px;">Sakit: <?= $rekap_st['sakit'] ?></span>
+                      <span class="badge-status badge-merah" style="font-size:13px; padding:8px 16px;">Alpa: <?= $rekap_st['alpa'] ?></span>
+                      <span class="badge-status badge-abu" style="font-size:13px; padding:8px 16px;">Belum Absen: <?= $rekap_st['belum_absen'] ?></span>
+                  </div>
+
+                  <!-- PEMANTAUAN STATUS KEHADIRAN (READ-ONLY) -->
+                  <div class="task-section-box">
+                      <div class="task-section-header">
+                          <h3 style="font-size:16px; font-weight:800; color:var(--sage-900);">Status Kehadiran Siswa (Monitoring Read-Only)</h3>
+                          <span style="font-size:12px; color:var(--sage-600); font-weight:600;">🔒 Guru tidak mengedit absen secara manual. Sistem mengunci otomatis sesuai batas waktu.</span>
+                      </div>
+                      <ul class="student-row-list">
+                          <?php if(empty($list_m_absen)): ?>
+                              <li class="student-row-item" style="justify-content:center; color:var(--sage-600);">Belum ada murid di kelas ini.</li>
+                          <?php else: foreach($list_m_absen as $ma): 
+                              $st_now = strtolower(trim($ma['status'] ?? ''));
+                          ?>
+                              <li class="student-row-item">
+                                  <div>
+                                      <strong style="font-size: 14.5px; color: var(--sage-900); display:block; margin-bottom:4px;"><?= e($ma['nama']) ?></strong>
+                                      <span style="font-size: 13px; color: var(--sage-600);"><?= e($ma['email'] ?: '-') ?><?= !empty($ma['nis']) ? ' • NIS: '.e($ma['nis']) : '' ?></span>
+                                  </div>
+                                  <div>
+                                      <?php if ($st_now === 'hadir'): ?>
+                                          <span class="badge-status badge-hijau" style="font-size:13px;">🟢 HADIR</span>
+                                      <?php elseif ($st_now === 'izin'): ?>
+                                          <span class="badge-status badge-kuning" style="font-size:13px;">🟡 IZIN</span>
+                                      <?php elseif ($st_now === 'sakit'): ?>
+                                          <span class="badge-status badge-biru" style="font-size:13px;">🔵 SAKIT</span>
+                                      <?php elseif ($st_now === 'alpa'): ?>
+                                          <span class="badge-status badge-merah" style="font-size:13px;">🔴 ALPA</span>
+                                      <?php else: ?>
+                                          <span class="badge-status badge-abu" style="font-size:13px;">⏳ BELUM ABSEN</span>
+                                      <?php endif; ?>
+                                  </div>
+                              </li>
+                          <?php endforeach; endif; ?>
+                      </ul>
+                  </div>
+              <?php endif; ?>
+
+          <?php else: ?>
+              <!-- FORM BUKA SESI ABSENSI BERBASIS WAKTU KELAS -->
+              <div class="card-manage" style="margin-bottom:24px;">
+                  <h3 style="font-size:18px; font-weight:800; color:var(--sage-800); margin-bottom:12px;">+ Buka Sesi Absensi Kelas Ini</h3>
+                  <form action="guru.php?page=detail_kelas&id=<?= $detail_kelas_id ?>&tab=absensi" method="POST">
+                      <input type="hidden" name="aksi" value="buat_absen">
+                      <input type="hidden" name="kelas_id" value="<?= $detail_kelas_id ?>">
+                      <input type="hidden" name="redirect_url" value="guru.php?page=detail_kelas&id=<?= $detail_kelas_id ?>&tab=absensi">
+                      <div class="form-grid">
+                          <div>
+                              <label class="form-label">Judul Sesi Absensi</label>
+                              <input type="text" name="judul_absensi" class="input-elegant" placeholder="CONTOH: ABSENSI PERTEMUAN KELAS" style="text-transform: uppercase;" required>
+                          </div>
+                          <div>
+                              <label class="form-label">Tanggal Pelaksanaan</label>
+                              <input type="date" name="tanggal" class="input-elegant" value="<?= date('Y-m-d') ?>" required>
+                          </div>
+                      </div>
+                      <div class="form-grid">
+                          <div>
+                              <label class="form-label">Jam Mulai</label>
+                              <input type="time" name="jam_mulai" class="input-elegant" value="<?= date('H:i') ?>" required>
+                          </div>
+                          <div>
+                              <label class="form-label">Jam Selesai (Batas Pengisian Siswa)</label>
+                              <input type="time" name="jam_selesai" class="input-elegant" required>
+                          </div>
+                      </div>
+                      <button type="submit" class="btn-primary">+ Buka Sesi Absensi Baru</button>
+                  </form>
+              </div>
+
+              <?php
+              $q_absen_kls = mysqli_query($koneksi, "
+                  SELECT a.id, a.judul_absensi, a.tanggal, a.jam_mulai, a.jam_selesai, 
+                  (SELECT COUNT(*) FROM anggota_kelas ak WHERE ak.kelas_id=a.kelas_id AND COALESCE(ak.status, 'disetujui') = 'disetujui') AS total_murid,
+                  (SELECT COUNT(*) FROM absensi_hadir ah WHERE ah.absensi_id=a.id AND ah.status='hadir') AS total_hadir
+                  FROM absensi a 
+                  WHERE a.kelas_id=$detail_kelas_id AND a.guru_id=$user_id 
+                  ORDER BY a.id DESC
+              ");
+              $list_absen_kls = [];
+              if($q_absen_kls) { while ($ra = mysqli_fetch_assoc($q_absen_kls)) $list_absen_kls[] = $ra; }
+              ?>
+              
+              <h3 class="section-title">Riwayat Sesi Absensi Kelas Ini</h3>
+              <?php if(empty($list_absen_kls)): ?>
+                  <div class="empty-state"><p>Belum ada sesi absensi untuk kelas ini.</p></div>
+              <?php else: ?>
+                  <div class="class-grid">
+                      <?php foreach ($list_absen_kls as $ab): ?>
+                      <div class="class-card">
+                          <h4 style="font-size:16px; font-weight:800; color:var(--sage-800); margin-bottom:6px;"><?= e($ab['judul_absensi']) ?></h4>
+                          <p style="font-size:13px; color:var(--sage-600); font-weight:600; margin-bottom:4px;">📅 Tanggal: <?= date('d M Y', strtotime($ab['tanggal'])) ?></p>
+                          <p style="font-size:13px; color:var(--sage-600); font-weight:600; margin-bottom:4px;">⏰ Jam: <?= substr($ab['jam_mulai'],0,5) ?> - <?= substr($ab['jam_selesai'],0,5) ?> WIB</p>
+                          <p style="font-size:13px; color:var(--sage-600); font-weight:600; margin-bottom:20px;">🙋‍♂️ Hadir: <strong><?= (int)$ab['total_hadir'] ?>/<?= (int)$ab['total_murid'] ?></strong> Murid</p>
+                          
+                          <div style="display:flex; flex-direction:column; gap:8px; margin-top:auto;">
+                              <a href="guru.php?page=detail_kelas&id=<?= $detail_kelas_id ?>&tab=absensi&detail_absen=<?= (int)$ab['id'] ?>" class="btn-primary" style="font-size:12px; padding:10px 14px; text-decoration:none;">
+                                  🔍 Pantau Kehadiran (Read-Only)
+                              </a>
+                              <form method="POST" onsubmit="return confirm('Hapus sesi absensi ini?')">
+                                  <input type="hidden" name="aksi" value="hapus_absen">
+                                  <input type="hidden" name="absen_id" value="<?= (int)$ab['id'] ?>">
+                                  <input type="hidden" name="redirect_url" value="guru.php?page=detail_kelas&id=<?= $detail_kelas_id ?>&tab=absensi">
+                                  <button type="submit" class="btn-hapus" style="width:100%;">Hapus Sesi</button>
+                              </form>
+                          </div>
+                      </div>
+                      <?php endforeach; ?>
+                  </div>
+              <?php endif; ?>
+          <?php endif; ?>
       <?php endif; ?>
 
     <?php endif; ?>
@@ -1499,10 +1706,10 @@ body::after { content: ''; position: fixed; bottom: -10%; right: -5%; width: 60v
     <?php endif; ?>
 
 
-  <!-- ================= HALAMAN MENU BARU: LAPOR WAKA (2 TAB & SEARCH BOX) ================= -->
+  <!-- ================= HALAMAN MENU BARU: LAPOR WAKA ================= -->
   <?php elseif ($page === 'lapor_waka'): ?>
     <?php
-    $tab_lapor = $_GET['tab'] ?? 'murid'; // Default tab
+    $tab_lapor = $_GET['tab'] ?? 'murid';
     ?>
     <div class="card-manage" style="padding-bottom: 24px;">
         <h2 style="display:flex; align-items:center; gap:10px;">
@@ -1522,7 +1729,7 @@ body::after { content: ''; position: fixed; bottom: -10%; right: -5%; width: 60v
         </div>
     </div>
 
-    <!-- ============ TAB 1: LAPORAN MAHASISWA ============ -->
+    <!-- TAB 1: LAPORAN MURID -->
     <?php if ($tab_lapor === 'murid'): ?>
         <?php
         $q_all_murid = mysqli_query($koneksi, "SELECT id, nama, nis, jurusan FROM login WHERE jenis = 'murid' ORDER BY nama ASC");
@@ -1539,10 +1746,8 @@ body::after { content: ''; position: fixed; bottom: -10%; right: -5%; width: 60v
                 
                 <div style="margin-bottom: 16px;">
                     <label class="form-label">Cari & Pilih Murid</label>
-                    <!-- Input Live Search -->
                     <input type="text" id="cariMurid" class="input-elegant" placeholder="🔍 Ketik Nama, NIS, atau Jurusan untuk mencari..." onkeyup="filterMurid()" style="margin-bottom: 8px;">
                     
-                    <!-- Dropdown List -->
                     <select name="murid_id" id="selectMurid" class="input-elegant" style="cursor:pointer; background-color: var(--sage-body);" size="5" required>
                         <?php foreach($list_all_murid as $murid): ?>
                             <?php 
@@ -1558,16 +1763,15 @@ body::after { content: ''; position: fixed; bottom: -10%; right: -5%; width: 60v
 
                 <div style="margin-bottom: 24px;">
                     <label class="form-label">Penjelasan Detail Masalah</label>
-                    <textarea name="alasan" class="input-elegant" style="min-height: 120px; resize: vertical;" required placeholder="Jelaskan masalah siswa di sini... (Contoh: Sering bolos jam pelajaran saya, tugas tidak pernah dikerjakan)"></textarea>
+                    <textarea name="alasan" class="input-elegant" style="min-height: 120px; resize: vertical;" required placeholder="Jelaskan masalah siswa di sini..."></textarea>
                 </div>
 
-                <button type="submit" class="btn-primary" style="width: 100%; justify-content: center;" onclick="return confirm('Kirim laporan mahasiswa ini ke Waka?');">
+                <button type="submit" class="btn-primary" style="width: 100%; justify-content: center;" onclick="return confirm('Kirim laporan murid ini ke Waka?');">
                     Kirim Laporan Murid
                 </button>
             </form>
         </div>
 
-        <!-- Script Live Search HTML Native -->
         <script>
         function filterMurid() {
             var input = document.getElementById("cariMurid").value.toUpperCase();
@@ -1605,7 +1809,7 @@ body::after { content: ''; position: fixed; bottom: -10%; right: -5%; width: 60v
             </div>
         <?php endif; ?>
 
-    <!-- ============ TAB 2: LAPORAN PRIBADI GURU ============ -->
+    <!-- TAB 2: LAPORAN PRIBADI GURU -->
     <?php elseif ($tab_lapor === 'pribadi'): ?>
         <?php
         $q_riwayat_pribadi = mysqli_query($koneksi, "SELECT * FROM report_guru WHERE guru_id = $user_id ORDER BY tanggal DESC");
@@ -1653,62 +1857,179 @@ body::after { content: ''; position: fixed; bottom: -10%; right: -5%; width: 60v
 
   <!-- ================= HALAMAN ABSENSI ================= -->
   <?php elseif ($page === 'absensi'): ?>
-    <div class="card-manage">
-      <h2>Buka Sesi Absensi</h2>
-      <p>Catat kehadiran siswa berdasarkan kelas dan tanggal pertemuan hari ini atau mendatang (Judul otomatis dikonversi menjadi huruf kapital seluruhnya).</p>
-      
-      <form action="guru.php?page=absensi" method="POST" style="margin-top: 24px;">
-        <input type="hidden" name="aksi" value="buat_absen">
-        <div class="form-grid">
-          <div>
-            <label class="form-label">Judul Sesi Absensi</label>
-            <input type="text" name="judul_absensi" class="input-elegant" placeholder="CONTOH: PERTEMUAN 1 - JARINGAN DASAR" style="text-transform: uppercase;" required>
-          </div>
-          <div>
-            <label class="form-label">Pilih Kelas</label>
-            <select name="kelas_id" class="input-elegant" required style="cursor:pointer;">
-              <option value="" disabled selected>-- Tentukan Kelas --</option>
-              <?php foreach ($list_kelas as $kls): ?>
-                <option value="<?= (int)$kls['id_kelas'] ?>"><?= e($kls['nama_kelas']) ?></option>
-              <?php endforeach; ?>
-            </select>
-          </div>
-        </div>
-        <div style="margin-bottom: 24px;">
-          <label class="form-label">Tanggal Pelaksanaan (Hari Ini / Ke Depan)</label>
-          <input type="date" name="tanggal" class="input-elegant" value="<?= date('Y-m-d') ?>" min="<?= date('Y-m-d') ?>" required style="max-width: 300px;">
-        </div>
-        <button type="submit" class="btn-primary">+ Buka Sesi Absensi</button>
-      </form>
-    </div>
-
-    <h3 class="section-title">Riwayat Sesi Absensi Aktif</h3>
     <?php
-    $list_absen_sesi = [];
-    $qa = mysqli_query($koneksi, "SELECT a.id, a.judul_absensi, a.tanggal, k.nama_kelas, 
-        (SELECT COUNT(*) FROM anggota_kelas ak WHERE ak.kelas_id=a.kelas_id AND COALESCE(ak.status, 'disetujui') = 'disetujui') AS total_murid,
-        (SELECT COUNT(*) FROM absensi_hadir ah WHERE ah.absensi_id=a.id) AS total_hadir
-        FROM absensi a JOIN kelas k ON k.id=a.kelas_id WHERE a.guru_id=$user_id ORDER BY a.id DESC");
-    if($qa) { while ($ra = mysqli_fetch_assoc($qa)) $list_absen_sesi[] = $ra; }
+    $detail_absen_id = (int)($_GET['detail'] ?? 0);
     ?>
-    <?php if(empty($list_absen_sesi)): ?>
-      <div class="empty-state"><p>Belum ada sesi absensi yang dibuka.</p></div>
+
+    <?php if ($detail_absen_id > 0): ?>
+        <?php
+        $q_sesi_det = mysqli_query($koneksi, "SELECT a.*, k.nama_kelas FROM absensi a JOIN kelas k ON k.id=a.kelas_id WHERE a.id=$detail_absen_id AND a.guru_id=$user_id LIMIT 1");
+        $sesi_det = $q_sesi_det ? mysqli_fetch_assoc($q_sesi_det) : null;
+        ?>
+        <?php if (!$sesi_det): ?>
+            <div class="empty-state"><p>Sesi absensi tidak ditemukan atau Anda tidak memiliki akses.</p></div>
+        <?php else: ?>
+            <div class="card-manage" style="padding-bottom: 24px;">
+                <a href="guru.php?page=absensi" style="display:inline-flex; align-items:center; gap:6px; color:var(--sage-600); text-decoration:none; font-weight:700; font-size:13px; margin-bottom:12px;">← Kembali ke Sesi Absensi</a>
+                <h2 style="font-size:22px; margin-bottom:6px;"><?= e($sesi_det['judul_absensi']) ?></h2>
+                <p>Kelas: <strong><?= e($sesi_det['nama_kelas']) ?></strong> &nbsp;|&nbsp; Tanggal: <strong><?= date('d M Y', strtotime($sesi_det['tanggal'])) ?></strong> &nbsp;|&nbsp; Jam: <strong><?= substr($sesi_det['jam_mulai'],0,5) ?> - <?= substr($sesi_det['jam_selesai'],0,5) ?> WIB</strong></p>
+            </div>
+
+            <?php
+            $k_id = (int)$sesi_det['kelas_id'];
+            sinkronkanOtomatisAlpha($koneksi, $k_id);
+
+            $q_m_absen = mysqli_query($koneksi, "
+                SELECT l.id AS user_id, l.nama, l.nis, l.email, ah.status 
+                FROM anggota_kelas ak 
+                JOIN login l ON l.id=ak.user_id 
+                LEFT JOIN absensi_hadir ah ON ah.absensi_id=$detail_absen_id AND ah.user_id=l.id 
+                WHERE ak.kelas_id=$k_id AND COALESCE(ak.status, 'disetujui')='disetujui' 
+                ORDER BY l.nama ASC
+            ");
+            $list_m_absen = [];
+            $rekap_st = ['hadir'=>0, 'izin'=>0, 'sakit'=>0, 'alpa'=>0, 'belum_absen'=>0];
+            $now = date('Y-m-d H:i:s');
+            $waktuSelesaiSesi = $sesi_det['tanggal'] . ' ' . $sesi_det['jam_selesai'];
+
+            while ($rm = mysqli_fetch_assoc($q_m_absen)) {
+                $st = strtolower(trim($rm['status'] ?? ''));
+                if (in_array($st, ['hadir','izin','sakit','alpa'], true)) {
+                    $rekap_st[$st]++;
+                } else {
+                    if ($waktuSelesaiSesi < $now) {
+                        $rekap_st['alpa']++;
+                        $rm['status'] = 'alpa';
+                    } else {
+                        $rekap_st['belum_absen']++;
+                        $rm['status'] = '';
+                    }
+                }
+                $list_m_absen[] = $rm;
+            }
+            ?>
+
+            <!-- BADGE RINGKASAN STIKER -->
+            <div style="display:flex; gap:12px; flex-wrap:wrap; margin-bottom:24px;">
+                <span class="badge-status badge-hijau" style="font-size:13px; padding:8px 16px;">Hadir: <?= $rekap_st['hadir'] ?></span>
+                <span class="badge-status badge-kuning" style="font-size:13px; padding:8px 16px;">Izin: <?= $rekap_st['izin'] ?></span>
+                <span class="badge-status badge-biru" style="font-size:13px; padding:8px 16px;">Sakit: <?= $rekap_st['sakit'] ?></span>
+                <span class="badge-status badge-merah" style="font-size:13px; padding:8px 16px;">Alpa: <?= $rekap_st['alpa'] ?></span>
+                <span class="badge-status badge-abu" style="font-size:13px; padding:8px 16px;">Belum Absen: <?= $rekap_st['belum_absen'] ?></span>
+            </div>
+
+            <!-- PEMANTAUAN STATUS KEHADIRAN (READ-ONLY) -->
+            <div class="task-section-box">
+                <div class="task-section-header">
+                    <h3 style="font-size:16px; font-weight:800; color:var(--sage-900);">Status Kehadiran Murid (Monitoring Read-Only)</h3>
+                    <span style="font-size:12px; color:var(--sage-600); font-weight:600;">🔒 Guru tidak mengedit absen secara manual. Sistem mengunci otomatis sesuai batas waktu.</span>
+                </div>
+                <ul class="student-row-list">
+                    <?php if(empty($list_m_absen)): ?>
+                        <li class="student-row-item" style="justify-content:center; color:var(--sage-600);">Belum ada murid di kelas ini.</li>
+                    <?php else: foreach($list_m_absen as $ma): 
+                        $st_now = strtolower(trim($ma['status'] ?? ''));
+                    ?>
+                        <li class="student-row-item">
+                            <div>
+                                <strong style="font-size: 14.5px; color: var(--sage-900); display:block; margin-bottom:4px;"><?= e($ma['nama']) ?></strong>
+                                <span style="font-size: 13px; color: var(--sage-600);"><?= e($ma['email'] ?: '-') ?><?= !empty($ma['nis']) ? ' • NIS: '.e($ma['nis']) : '' ?></span>
+                            </div>
+                            <div>
+                                <?php if ($st_now === 'hadir'): ?>
+                                    <span class="badge-status badge-hijau" style="font-size:13px;">🟢 HADIR</span>
+                                <?php elseif ($st_now === 'izin'): ?>
+                                    <span class="badge-status badge-kuning" style="font-size:13px;">🟡 IZIN</span>
+                                <?php elseif ($st_now === 'sakit'): ?>
+                                    <span class="badge-status badge-biru" style="font-size:13px;">🔵 SAKIT</span>
+                                <?php elseif ($st_now === 'alpa'): ?>
+                                    <span class="badge-status badge-merah" style="font-size:13px;">🔴 ALPA</span>
+                                <?php else: ?>
+                                    <span class="badge-status badge-abu" style="font-size:13px;">⏳ BELUM ABSEN</span>
+                                <?php endif; ?>
+                            </div>
+                        </li>
+                    <?php endforeach; endif; ?>
+                </ul>
+            </div>
+        <?php endif; ?>
+
     <?php else: ?>
-      <div class="class-grid">
-        <?php foreach ($list_absen_sesi as $ab): ?>
-        <div class="class-card">
-          <h4 style="font-size:16px; font-weight:800; color:var(--sage-800); margin-bottom:6px;"><?= e($ab['judul_absensi']) ?></h4>
-          <p style="font-size:13.5px; color:var(--sage-600); font-weight:600; margin-bottom:4px;">📍 Kelas: <?= e($ab['nama_kelas']) ?></p>
-          <p style="font-size:13px; color:var(--sage-600); font-weight:600; margin-bottom:20px;">📅 Tanggal: <?= e($ab['tanggal']) ?> &nbsp;|&nbsp; 🙋‍♂️ Hadir: <strong><?= (int)$ab['total_hadir'] ?>/<?= (int)$ab['total_murid'] ?></strong></p>
+        <div class="card-manage">
+          <h2>Buka Sesi Absensi Berbasis Waktu</h2>
+          <p>Tentukan jam mulai dan batas jam selesai. Siswa yang tidak mengisi kehadiran hingga jam selesai terlewat akan otomatis ditandai ALPA oleh sistem.</p>
           
-          <form method="POST" onsubmit="return confirm('Hapus sesi absensi ini?')" style="margin-top:auto;">
-            <input type="hidden" name="aksi" value="hapus_absen">
-            <input type="hidden" name="absen_id" value="<?= (int)$ab['id'] ?>">
-            <button type="submit" class="btn-hapus" style="width:100%;">Hapus Sesi Absensi</button>
+          <form action="guru.php?page=absensi" method="POST" style="margin-top: 24px;">
+            <input type="hidden" name="aksi" value="buat_absen">
+            <div class="form-grid">
+              <div>
+                <label class="form-label">Judul Sesi Absensi</label>
+                <input type="text" name="judul_absensi" class="input-elegant" placeholder="CONTOH: PERTEMUAN 1 - JARINGAN DASAR" style="text-transform: uppercase;" required>
+              </div>
+              <div>
+                <label class="form-label">Pilih Kelas</label>
+                <select name="kelas_id" class="input-elegant" required style="cursor:pointer;">
+                  <option value="" disabled selected>-- Tentukan Kelas --</option>
+                  <?php foreach ($list_kelas as $kls): ?>
+                    <option value="<?= (int)$kls['id_kelas'] ?>"><?= e($kls['nama_kelas']) ?></option>
+                  <?php endforeach; ?>
+                </select>
+              </div>
+            </div>
+            
+            <div class="form-grid">
+              <div>
+                <label class="form-label">Tanggal Pelaksanaan</label>
+                <input type="date" name="tanggal" class="input-elegant" value="<?= date('Y-m-d') ?>" required>
+              </div>
+              <div>
+                <label class="form-label">Jam Mulai</label>
+                <input type="time" name="jam_mulai" class="input-elegant" value="<?= date('H:i') ?>" required>
+              </div>
+              <div>
+                <label class="form-label">Jam Selesai (Batas Absen Siswa)</label>
+                <input type="time" name="jam_selesai" class="input-elegant" required>
+              </div>
+            </div>
+
+            <button type="submit" class="btn-primary" style="margin-top: 12px;">+ Buka Sesi Absensi</button>
           </form>
         </div>
-        <?php endforeach; ?>
-      </div>
+
+        <h3 class="section-title">Riwayat Sesi Absensi Aktif</h3>
+        <?php
+        $list_absen_sesi = [];
+        $qa = mysqli_query($koneksi, "SELECT a.id, a.judul_absensi, a.tanggal, a.jam_mulai, a.jam_selesai, k.nama_kelas, 
+            (SELECT COUNT(*) FROM anggota_kelas ak WHERE ak.kelas_id=a.kelas_id AND COALESCE(ak.status, 'disetujui') = 'disetujui') AS total_murid,
+            (SELECT COUNT(*) FROM absensi_hadir ah WHERE ah.absensi_id=a.id AND ah.status='hadir') AS total_hadir
+            FROM absensi a JOIN kelas k ON k.id=a.kelas_id WHERE a.guru_id=$user_id ORDER BY a.id DESC");
+        if($qa) { while ($ra = mysqli_fetch_assoc($qa)) $list_absen_sesi[] = $ra; }
+        ?>
+        <?php if(empty($list_absen_sesi)): ?>
+          <div class="empty-state"><p>Belum ada sesi absensi yang dibuka.</p></div>
+        <?php else: ?>
+          <div class="class-grid">
+            <?php foreach ($list_absen_sesi as $ab): ?>
+            <div class="class-card">
+              <h4 style="font-size:16px; font-weight:800; color:var(--sage-800); margin-bottom:6px;"><?= e($ab['judul_absensi']) ?></h4>
+              <p style="font-size:13.5px; color:var(--sage-600); font-weight:600; margin-bottom:4px;">📍 Kelas: <?= e($ab['nama_kelas']) ?></p>
+              <p style="font-size:13px; color:var(--sage-600); font-weight:600; margin-bottom:4px;">📅 Tanggal: <?= date('d M Y', strtotime($ab['tanggal'])) ?></p>
+              <p style="font-size:13px; color:var(--sage-600); font-weight:600; margin-bottom:20px;">⏰ Jam: <?= substr($ab['jam_mulai'],0,5) ?> - <?= substr($ab['jam_selesai'],0,5) ?> WIB &nbsp;|&nbsp; 🙋‍♂️ Hadir: <strong><?= (int)$ab['total_hadir'] ?>/<?= (int)$ab['total_murid'] ?></strong></p>
+              
+              <div style="display:flex; flex-direction:column; gap:8px; margin-top:auto;">
+                  <a href="guru.php?page=absensi&detail=<?= (int)$ab['id'] ?>" class="btn-primary" style="font-size:12px; padding:10px 14px; text-decoration:none;">
+                      🔍 Pantau Kehadiran (Read-Only)
+                  </a>
+                  <form method="POST" onsubmit="return confirm('Hapus sesi absensi ini?')">
+                    <input type="hidden" name="aksi" value="hapus_absen">
+                    <input type="hidden" name="absen_id" value="<?= (int)$ab['id'] ?>">
+                    <button type="submit" class="btn-hapus" style="width:100%;">Hapus Sesi Absensi</button>
+                  </form>
+              </div>
+            </div>
+            <?php endforeach; ?>
+          </div>
+        <?php endif; ?>
     <?php endif; ?>
 
 
@@ -1756,7 +2077,7 @@ body::after { content: ''; position: fixed; bottom: -10%; right: -5%; width: 60v
             <a class="btn-primary" style="background:#fff;color:var(--sage-800);border:1px solid var(--sage-100);box-shadow:none" href="<?= e($query_rekap_base.'&ekspor_rekap=csv') ?>">Download CSV</a>
           </div>
         </div>
-        <p style="font-size:12px;margin-top:16px">Catatan: sesi tanggal lampau yang tidak diisi otomatis dihitung sebagai <strong>Alpa</strong>. Untuk sesi hari ini yang belum diisi, statusnya masih <strong>Belum Absen</strong>.</p>
+        <p style="font-size:12px;margin-top:16px">Catatan: sesi absensi yang batas waktunya telah terlewat dan belum diisi oleh murid akan otomatis terhitung sebagai <strong>Alpa</strong>.</p>
       </div>
       <?php if ($jumlah_sesi_rekap === 0): ?>
         <div class="empty-state"><p>Tidak ada sesi absensi untuk kelas dan rentang tanggal tersebut.</p></div>
@@ -1954,7 +2275,7 @@ body::after { content: ''; position: fixed; bottom: -10%; right: -5%; width: 60v
         <ul>
           <li><strong>Beranda:</strong> Halaman utama berisi ringkasan akses pintar, pemantauan murid, dan tugas yang harus segera dinilai.</li>
           <li><strong>Kelas:</strong> Tempat untuk membuat ruang kelas, membagikan kode gabung, serta menerima atau menolak murid yang masuk.</li>
-          <li><strong>Absensi:</strong> Fitur untuk mencatat daftar hadir siswa pada hari dan kelas tertentu.</li>
+          <li><strong>Absensi:</strong> Fitur untuk membuka sesi absensi berbasis waktu (jam mulai & selesai). Guru hanya memantau status secara read-only.</li>
           <li><strong>Rekap:</strong> Fitur otomatis untuk mencetak riwayat absensi dalam bentuk data file Excel (XLSX) / CSV.</li>
           <li><strong>Tugas:</strong> Panel untuk membagikan tugas ke murid beserta tenggat waktu (deadline), dan memberikan nilai/feedback.</li>
           <li><strong>Quiz:</strong> Membuat soal pilihan ganda interaktif, memasukkan gambar, dan memantau hasil nilai akhir siswa.</li>
