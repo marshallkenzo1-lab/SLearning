@@ -185,7 +185,7 @@ footer a:hover{color:var(--sage-900);text-decoration:underline}
   .container,.nav-inner,.hero-inner,.stats-inner{padding-left:20px;padding-right:20px}
   .nav-links,.nav-cta{display:none}
   .nav-links.open{display:flex;position:absolute;top:72px;left:12px;right:12px;background:#fff;border:1px solid var(--sage-50);box-shadow:var(--shadow-md);border-radius:var(--radius-md);padding:12px;flex-direction:column;z-index:60}
-  .nav-cta.open{display:flex;position:absolute;top:290px;left:12px;right:12px;padding:0 12px 12px;background:#fff;border:1px solid var(--sage-50);box-shadow:var(--shadow-md);border-top:none;border-radius:0 0 var(--radius-md) var(--radius-md);flex-direction:column;z-index:60}
+  .nav-cta.open{display:flex;position:absolute;top:342px;left:12px;right:12px;padding:0 12px 12px;background:#fff;border:1px solid var(--sage-50);box-shadow:var(--shadow-md);border-top:none;border-radius:0 0 var(--radius-md) var(--radius-md);flex-direction:column;z-index:60}
   .burger{display:inline-flex;align-items:center;justify-content:center}
   .grid-2,.grid-3,.grid-4{grid-template-columns:1fr}
   .stats-inner{grid-template-columns:1fr 1fr}
@@ -199,7 +199,7 @@ footer a:hover{color:var(--sage-900);text-decoration:underline}
 <!-- NAVBAR -->
 <header class="navbar">
   <div class="nav-inner">
-    <a class="brand" href="index.php" aria-label="SLearning Beranda">
+    <a class="brand" href="index.php">
       <img src="assets/img/logo-smkn7.png" alt="Logo SMK Negeri 7 Batam">
       <span class="brand-text"><strong>SLearning</strong><span>SKAJU Learning • SMKN 7</span></span>
     </a>
@@ -207,6 +207,7 @@ footer a:hover{color:var(--sage-900);text-decoration:underline}
       <a href="#fitur">Fitur</a>
       <a href="#jurusan">Jurusan</a>
       <a href="#alur">Cara Kerja</a>
+      <a href="tentang.php">Tentang</a>
       <a href="#kontak">Kontak</a>
     </nav>
     <div class="nav-cta" id="navCta">
@@ -363,6 +364,7 @@ footer a:hover{color:var(--sage-900);text-decoration:underline}
           <li><a href="#fitur">Fitur Quiziz &amp; Tugas</a></li>
           <li><a href="#jurusan">Program Keahlian</a></li>
           <li><a href="#alur">Cara Kerja</a></li>
+          <li><a href="tentang.php">Tentang Kelompok 7</a></li>
           <li><a href="login.php">Masuk / Daftar</a></li>
         </ul>
       </div>
