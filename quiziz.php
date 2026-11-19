@@ -94,9 +94,16 @@ mysqli_stmt_close($stmtSoal);
 <!DOCTYPE html>
 <html lang="id">
 <head>
+<<<<<<< HEAD
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Pratinjau Kuis — <?= e($quiz['judul']) ?></title>
+=======
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiziz — SLearning</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+>>>>>>> a4609909536712eb2d722e8c77095b9dbc912c8e
 <link rel="icon" type="image/png" href="assets/img/logo-smkn7.png">
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');

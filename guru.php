@@ -867,11 +867,14 @@ body::after { content: ''; position: fixed; bottom: -10%; right: -5%; width: 60v
     position: relative;
 }
 .modal-body li::before {
-    content: '✅';
+    content: '';
     position: absolute;
     left: 0;
-    font-size: 14px;
-    top: 2px;
+    top: 4px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #6d8c6d url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center/8px no-repeat;
 }
 .modal-body li strong { color: var(--sage-900); font-weight: 800; }
 
@@ -953,7 +956,7 @@ body::after { content: ''; position: fixed; bottom: -10%; right: -5%; width: 60v
   <?php if ($page === 'beranda'): ?>
     <div class="beranda-hero">
       <div>
-        <h1>Halo, <?= e($nama_guru) ?> 👋</h1>
+        <h1 style="display:flex; align-items:center; gap:12px;">Halo, <?= e($nama_guru) ?> <?= svg_icon('smile', 28, 2) ?></h1>
         <p>Selamat datang di panel pengajar Slearning. Pantau pemberitahuan tugas yang siap dinilai dan kehadiran murid hari ini.</p>
       </div>
       <a href="guru.php?page=kelas" class="btn-primary">Kelola Kelas</a>
@@ -961,21 +964,21 @@ body::after { content: ''; position: fixed; bottom: -10%; right: -5%; width: 60v
 
     <div class="stats-grid">
       <div class="stat-card">
-        <div class="stat-icon">🏫</div>
+        <div class="stat-icon" style="display:flex;align-items:center;justify-content:center;color:var(--sage-600);"><?= svg_icon('graduation', 24, 2) ?></div>
         <div class="stat-info">
           <h3><?= $jml_kelas ?></h3>
           <p>Total Kelas Aktif</p>
         </div>
       </div>
       <div class="stat-card">
-        <div class="stat-icon">📄</div>
+        <div class="stat-icon" style="display:flex;align-items:center;justify-content:center;color:var(--sage-600);"><?= svg_icon('file', 24, 2) ?></div>
         <div class="stat-info">
           <h3><?= $jml_tugas ?></h3>
           <p>Tugas Dipublikasi</p>
         </div>
       </div>
       <div class="stat-card">
-        <div class="stat-icon">📅</div>
+        <div class="stat-icon" style="display:flex;align-items:center;justify-content:center;color:var(--sage-600);"><?= svg_icon('calendar', 24, 2) ?></div>
         <div class="stat-info">
           <h3><?= $jml_absen ?></h3>
           <p>Sesi Absensi Dibuka</p>
@@ -1150,7 +1153,7 @@ body::after { content: ''; position: fixed; bottom: -10%; right: -5%; width: 60v
 
           <div style="display:flex;gap:8px;align-items:flex-start;margin-top:12px;flex-wrap:wrap">
             <details style="flex:1;min-width:230px">
-              <summary style="cursor:pointer;user-select:none;font-size:12px;font-weight:700;color:var(--sage-600);padding:10px 16px;border:1px solid var(--sage-100);border-radius:var(--radius-sm);background:#fff;display:flex;align-items:center;gap:6px">✏️ Ubah Nama &amp; Tahun Ajaran</summary>
+              <summary style="cursor:pointer;user-select:none;font-size:12px;font-weight:700;color:var(--sage-600);padding:10px 16px;border:1px solid var(--sage-100);border-radius:var(--radius-sm);background:#fff;display:flex;align-items:center;gap:6px"><?= svg_icon('edit', 14, 2) ?> Ubah Nama &amp; Tahun Ajaran</summary>
               <form method="POST" action="guru.php?page=kelas" style="margin-top:10px;display:grid;gap:8px">
                 <input type="hidden" name="aksi" value="ubah_kelas">
                 <input type="hidden" name="redirect_page" value="kelas">
@@ -1188,7 +1191,7 @@ body::after { content: ''; position: fixed; bottom: -10%; right: -5%; width: 60v
       <div class="empty-state"><p>Kelas tidak ditemukan atau Anda tidak memiliki akses.</p></div>
     <?php else: ?>
       <div class="card-manage" style="padding-bottom: 28px;">
-        <a href="guru.php?page=kelas" style="display:inline-flex; align-items:center; gap:6px; color:var(--sage-600); text-decoration:none; font-weight:700; font-size:13px; margin-bottom:12px;">← Kembali ke Daftar Kelas</a>
+        <a href="guru.php?page=kelas" style="display:inline-flex; align-items:center; gap:6px; color:var(--sage-600); text-decoration:none; font-weight:700; font-size:13px; margin-bottom:12px;"><?= svg_icon('arrow-left', 14, 2.5) ?> Kembali ke Daftar Kelas</a>
         <h2 style="font-size:24px; margin-bottom:8px;"><?= e($kelas_ini['nama_kelas']) ?></h2>
         <p>Tahun Ajaran: <strong><?= e($kelas_ini['tahun_ajaran'] ?? '-') ?></strong><?= !empty($kelas_ini['arsip']) ? ' • <strong style="color:#E07A5F">ARSIP</strong>' : '' ?></p>
         <p>Kode Gabung: <strong style="background:var(--nav-yellow); padding:2px 8px; border-radius:4px; color:var(--sage-800); font-family:monospace;"><?= e($kelas_ini['kode_gabung']) ?></strong></p>
@@ -1197,13 +1200,13 @@ body::after { content: ''; position: fixed; bottom: -10%; right: -5%; width: 60v
       <!-- NAVIGASI SUB-TAB RUANG KELAS -->
       <div class="sub-nav-wrapper">
           <a href="guru.php?page=detail_kelas&id=<?= $detail_kelas_id ?>&tab=murid" class="btn-sub-nav <?= $tab === 'murid' ? 'active' : '' ?>">
-              👥 Daftar Murid
+              <?= svg_icon('users', 15, 2) ?> Daftar Murid
           </a>
           <a href="guru.php?page=detail_kelas&id=<?= $detail_kelas_id ?>&tab=tugas" class="btn-sub-nav <?= $tab === 'tugas' ? 'active' : '' ?>">
-              📄 Tugas & Penilaian
+              <?= svg_icon('file', 15, 2) ?> Tugas &amp; Penilaian
           </a>
           <a href="guru.php?page=detail_kelas&id=<?= $detail_kelas_id ?>&tab=undangan" class="btn-sub-nav <?= $tab === 'undangan' ? 'active' : '' ?>">
-              📩 Undangan Masuk 
+              <?= svg_icon('mail', 15, 2) ?> Undangan Masuk
               <?php if($pending_count > 0): ?>
                   <span style="background:#E07A5F; color:#fff; border-radius:50px; padding:2px 8px; font-size:11px; margin-left:6px;"><?= $pending_count ?></span>
               <?php endif; ?>
@@ -1275,7 +1278,7 @@ body::after { content: ''; position: fixed; bottom: -10%; right: -5%; width: 60v
               <div class="task-section-box">
                   <div class="task-section-header">
                       <div>
-                          <h3 style="font-size: 17px; font-weight: 800; color: var(--sage-900); margin-bottom: 4px;">📄 <?= e($tugas['judul_tugas']) ?></h3>
+                          <h3 style="font-size: 17px; font-weight: 800; color: var(--sage-900); margin-bottom: 4px; display:flex; align-items:center; gap:8px;"><?= svg_icon('file', 18, 2) ?> <?= e($tugas['judul_tugas']) ?></h3>
                           <p style="font-size: 13px; color: var(--sage-600);">
                               Deadline: <strong style="color: <?= $is_expired ? '#C62828' : 'var(--sage-800)' ?>;"><?= $teks_deadline ?></strong> 
                               <?= $is_expired ? '<span style="color: #C62828; font-weight: bold; margin-left: 6px;">(Terkunci untuk Murid)</span>' : '' ?>
@@ -1406,12 +1409,12 @@ body::after { content: ''; position: fixed; bottom: -10%; right: -5%; width: 60v
                               <form action="guru.php?page=detail_kelas&id=<?= $detail_kelas_id ?>" method="POST">
                                   <input type="hidden" name="aksi" value="terima_izin">
                                   <input type="hidden" name="ak_id" value="<?= $u['ak_id'] ?>">
-                                  <button type="submit" class="btn-primary" style="padding: 8px 16px; font-size:12px; background:#2E7D32;">✔ Setujui</button>
+                                  <button type="submit" class="btn-primary" style="padding: 8px 16px; font-size:12px; background:#2E7D32;"><?= svg_icon('check', 13, 3) ?> Setujui</button>
                               </form>
                               <form action="guru.php?page=detail_kelas&id=<?= $detail_kelas_id ?>" method="POST" onsubmit="return confirm('Tolak permintaan murid ini?');">
                                   <input type="hidden" name="aksi" value="tolak_izin">
                                   <input type="hidden" name="ak_id" value="<?= $u['ak_id'] ?>">
-                                  <button type="submit" class="btn-primary" style="padding: 8px 16px; font-size:12px; background:#C62828;">✖ Tolak</button>
+                                  <button type="submit" class="btn-primary" style="padding: 8px 16px; font-size:12px; background:#C62828;"><?= svg_icon('x', 13, 3) ?> Tolak</button>
                               </form>
                           </div>
                       </li>
@@ -1629,7 +1632,7 @@ body::after { content: ''; position: fixed; bottom: -10%; right: -5%; width: 60v
       <div class="empty-state"><p>Data murid tidak ditemukan.</p></div>
     <?php else: ?>
       <div class="card-manage" style="margin-bottom: 24px;">
-        <a href="<?= $kelas_back_id > 0 ? 'guru.php?page=detail_kelas&id='.($kelas_back_id).'&tab=murid' : 'guru.php?page=kelas' ?>" style="display:inline-flex; align-items:center; gap:6px; color:var(--sage-600); text-decoration:none; font-weight:700; font-size:13px; margin-bottom:12px;">← Kembali ke Daftar Murid</a>
+        <a href="<?= $kelas_back_id > 0 ? 'guru.php?page=detail_kelas&id='.($kelas_back_id).'&tab=murid' : 'guru.php?page=kelas' ?>" style="display:inline-flex; align-items:center; gap:6px; color:var(--sage-600); text-decoration:none; font-weight:700; font-size:13px; margin-bottom:12px;"><?= svg_icon('arrow-left', 14, 2.5) ?> Kembali ke Daftar Murid</a>
         <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:22px; flex-wrap:wrap;">
           <div style="display:flex; gap:18px; align-items:center; flex-wrap:wrap;">
             <?php $fotoMuridPath = !empty($data_murid['foto']) ? __DIR__ . '/' . $data_murid['foto'] : ''; ?>
@@ -1695,7 +1698,7 @@ body::after { content: ''; position: fixed; bottom: -10%; right: -5%; width: 60v
           <?php while ($rep = mysqli_fetch_assoc($qr)): ?>
           <div style="background: var(--bg-card); border: 1px solid var(--sage-100); border-radius: 12px; padding: 16px; box-shadow: var(--shadow-sm);">
               <p style="font-size: 12px; color: var(--sage-500); margin-bottom: 8px; font-weight: 700;">
-                📅 Dilaporkan pada: <?= date('d M Y, H:i', strtotime($rep['tanggal'])) ?>
+                <?= svg_icon('calendar', 13, 2.2) ?> Dilaporkan pada: <?= date('d M Y, H:i', strtotime($rep['tanggal'])) ?>
               </p>
               <p style="font-size: 14px; color: var(--sage-800); line-height: 1.5; margin: 0; padding: 12px; background: var(--sage-body); border-radius: 8px; border-left: 3px solid var(--sage-300);"><?= nl2br(e($rep['alasan'])) ?></p>
           </div>
@@ -1721,10 +1724,10 @@ body::after { content: ''; position: fixed; bottom: -10%; right: -5%; width: 60v
         <!-- Navigasi Tab Laporan -->
         <div class="sub-nav-wrapper">
             <a href="guru.php?page=lapor_waka&tab=murid" class="btn-sub-nav <?= $tab_lapor === 'murid' ? 'active' : '' ?>">
-                🎓 Laporan Murid
+                <?= svg_icon('graduation', 15, 2) ?> Laporan Murid
             </a>
             <a href="guru.php?page=lapor_waka&tab=pribadi" class="btn-sub-nav <?= $tab_lapor === 'pribadi' ? 'active' : '' ?>">
-                🗣️ Laporan Pribadi Guru
+                <?= svg_icon('message', 15, 2) ?> Laporan Pribadi Guru
             </a>
         </div>
     </div>
@@ -1746,7 +1749,12 @@ body::after { content: ''; position: fixed; bottom: -10%; right: -5%; width: 60v
                 
                 <div style="margin-bottom: 16px;">
                     <label class="form-label">Cari & Pilih Murid</label>
+<<<<<<< HEAD
                     <input type="text" id="cariMurid" class="input-elegant" placeholder="🔍 Ketik Nama, NIS, atau Jurusan untuk mencari..." onkeyup="filterMurid()" style="margin-bottom: 8px;">
+=======
+                    <!-- Input Live Search -->
+                    <input type="text" id="cariMurid" class="input-elegant" placeholder="Ketik Nama, NIS, atau Jurusan untuk mencari..." onkeyup="filterMurid()" style="margin-bottom: 8px;">
+>>>>>>> a4609909536712eb2d722e8c77095b9dbc912c8e
                     
                     <select name="murid_id" id="selectMurid" class="input-elegant" style="cursor:pointer; background-color: var(--sage-body);" size="5" required>
                         <?php foreach($list_all_murid as $murid): ?>
@@ -1795,8 +1803,8 @@ body::after { content: ''; position: fixed; bottom: -10%; right: -5%; width: 60v
                 <?php while($rep = mysqli_fetch_assoc($q_riwayat_report)): ?>
                     <div style="background: #FFFFFF; border: 1px solid var(--sage-100); border-radius: var(--radius-md); padding: 20px; box-shadow: var(--shadow-sm); display:flex; justify-content:space-between; align-items:flex-start; gap:16px; flex-wrap:wrap;">
                         <div>
-                            <h4 style="font-size: 16px; color: var(--sage-900); font-weight: 800; margin-bottom: 4px;">👤 <?= e($rep['nama_murid']) ?></h4>
-                            <span style="font-size: 12px; color: var(--sage-500); font-weight:700; display:block; margin-bottom:12px;">📅 <?= date('d M Y, H:i', strtotime($rep['tanggal'])) ?></span>
+                            <h4 style="font-size: 16px; color: var(--sage-900); font-weight: 800; margin-bottom: 4px; display:flex; align-items:center; gap:8px;"><?= svg_icon('user', 16, 2) ?> <?= e($rep['nama_murid']) ?></h4>
+                            <span style="font-size: 12px; color: var(--sage-500); font-weight:700; display:flex; align-items:center; gap:6px; margin-bottom:12px;"><?= svg_icon('calendar', 13, 2.2) ?> <?= date('d M Y, H:i', strtotime($rep['tanggal'])) ?></span>
                             <p style="font-size: 14px; color: var(--sage-800); line-height: 1.6; margin:0; padding: 12px; background: var(--sage-body); border-radius: 8px; border-left: 3px solid var(--sage-300);"><?= nl2br(e($rep['alasan'])) ?></p>
                         </div>
                         <form action="guru.php" method="POST" onsubmit="return confirm('Tarik/hapus laporan ini?');">
@@ -1839,7 +1847,7 @@ body::after { content: ''; position: fixed; bottom: -10%; right: -5%; width: 60v
                 <?php while($rep = mysqli_fetch_assoc($q_riwayat_pribadi)): ?>
                     <div style="background: #FFFFFF; border: 1px solid var(--sage-100); border-radius: var(--radius-md); padding: 20px; box-shadow: var(--shadow-sm); display:flex; justify-content:space-between; align-items:flex-start; gap:16px; flex-wrap:wrap;">
                         <div style="flex: 1;">
-                            <span style="font-size: 12px; color: var(--sage-500); font-weight:800; display:block; margin-bottom:12px;">📅 Dikirim: <?= date('d M Y, H:i', strtotime($rep['tanggal'])) ?></span>
+                            <span style="font-size: 12px; color: var(--sage-500); font-weight:800; display:flex; align-items:center; gap:6px; margin-bottom:12px;"><?= svg_icon('calendar', 13, 2.2) ?> Dikirim: <?= date('d M Y, H:i', strtotime($rep['tanggal'])) ?></span>
                             <p style="font-size: 14px; color: var(--sage-800); line-height: 1.6; margin:0; padding: 12px; background: var(--sage-body); border-radius: 8px; border-left: 3px solid var(--sage-300);"><?= nl2br(e($rep['alasan'])) ?></p>
                         </div>
                         <form action="guru.php" method="POST" onsubmit="return confirm('Tarik protes ini?');">
@@ -1955,9 +1963,18 @@ body::after { content: ''; position: fixed; bottom: -10%; right: -5%; width: 60v
         <?php endif; ?>
 
     <?php else: ?>
+<<<<<<< HEAD
         <div class="card-manage">
           <h2>Buka Sesi Absensi Berbasis Waktu</h2>
           <p>Tentukan jam mulai dan batas jam selesai. Siswa yang tidak mengisi kehadiran hingga jam selesai terlewat akan otomatis ditandai ALPA oleh sistem.</p>
+=======
+      <div class="class-grid">
+        <?php foreach ($list_absen_sesi as $ab): ?>
+        <div class="class-card">
+          <h4 style="font-size:16px; font-weight:800; color:var(--sage-800); margin-bottom:6px;"><?= e($ab['judul_absensi']) ?></h4>
+          <p style="font-size:13.5px; color:var(--sage-600); font-weight:600; margin-bottom:4px; display:flex; align-items:center; gap:6px;"><?= svg_icon('map-pin', 14, 2.2) ?> Kelas: <?= e($ab['nama_kelas']) ?></p>
+          <p style="font-size:13px; color:var(--sage-600); font-weight:600; margin-bottom:20px; display:flex; align-items:center; gap:6px; flex-wrap:wrap;"><?= svg_icon('calendar', 14, 2.2) ?> Tanggal: <?= e($ab['tanggal']) ?> &nbsp;|&nbsp; <?= svg_icon('users', 14, 2.2) ?> Hadir: <strong><?= (int)$ab['total_hadir'] ?>/<?= (int)$ab['total_murid'] ?></strong></p>
+>>>>>>> a4609909536712eb2d722e8c77095b9dbc912c8e
           
           <form action="guru.php?page=absensi" method="POST" style="margin-top: 24px;">
             <input type="hidden" name="aksi" value="buat_absen">
@@ -2158,8 +2175,8 @@ body::after { content: ''; position: fixed; bottom: -10%; right: -5%; width: 60v
         <?php foreach ($list_tugas as $tg): ?>
         <div class="class-card">
           <h4 style="font-size:16px; font-weight:800; color:var(--sage-800); margin-bottom:6px;"><?= e($tg['judul']) ?></h4>
-          <p style="font-size:13px; color:var(--sage-600); font-weight:600; margin-bottom:4px;">📍 Kelas: <?= e($tg['kelas']) ?></p>
-          <p style="font-size:13px; color:var(--sage-600); font-weight:600; margin-bottom:20px;">⏳ Deadline: <?= e($tg['deadline'] ?: 'Tanpa Batas') ?> &nbsp;|&nbsp; 📥 Kumpul: <strong><?= (int)$tg['jml_kumpul'] ?>/<?= (int)$tg['jml_target'] ?></strong></p>
+          <p style="font-size:13px; color:var(--sage-600); font-weight:600; margin-bottom:4px; display:flex; align-items:center; gap:6px;"><?= svg_icon('map-pin', 14, 2.2) ?> Kelas: <?= e($tg['kelas']) ?></p>
+          <p style="font-size:13px; color:var(--sage-600); font-weight:600; margin-bottom:20px; display:flex; align-items:center; gap:6px; flex-wrap:wrap;"><?= svg_icon('hourglass', 14, 2.2) ?> Deadline: <?= e($tg['deadline'] ?: 'Tanpa Batas') ?> &nbsp;|&nbsp; <?= svg_icon('inbox', 14, 2.2) ?> Kumpul: <strong><?= (int)$tg['jml_kumpul'] ?>/<?= (int)$tg['jml_target'] ?></strong></p>
           
           <form method="POST" onsubmit="return confirm('Hapus tugas ini?')" style="margin-top:auto;">
             <input type="hidden" name="aksi" value="hapus_tugas">
@@ -2235,7 +2252,7 @@ body::after { content: ''; position: fixed; bottom: -10%; right: -5%; width: 60v
       <?php elseif (!$quizKelola): ?>
         <div class="alert error">Quiz tidak ditemukan atau bukan milik akun guru ini.</div><a class="btn-primary" href="guru.php?page=quiz">Kembali ke daftar quiz</a>
       <?php else: ?>
-        <div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:22px"><div><h3 style="font-size:20px;color:var(--sage-800)"><?= e($quizKelola['judul']) ?></h3><p><?= e($quizKelola['nama_kelas']) ?> · <?= (int)$quizKelola['durasi_menit'] ?> menit</p></div><a class="btn-primary" href="guru.php?page=quiz">← Daftar Quiz</a></div>
+        <div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:22px"><div><h3 style="font-size:20px;color:var(--sage-800)"><?= e($quizKelola['judul']) ?></h3><p><?= e($quizKelola['nama_kelas']) ?> · <?= (int)$quizKelola['durasi_menit'] ?> menit</p></div><a class="btn-primary" href="guru.php?page=quiz"><?= svg_icon('arrow-left', 15, 2.5) ?> Daftar Quiz</a></div>
         <form method="post" enctype="multipart/form-data" action="guru.php?page=quiz&kelola_quiz=<?= (int)$quizKelola['id'] ?>" style="background:#F8FAF7;border:1px solid var(--sage-100);border-radius:16px;padding:22px;margin-bottom:24px">
           <input type="hidden" name="aksi" value="tambah_soal_quiz"><input type="hidden" name="quiz_id" value="<?= (int)$quizKelola['id'] ?>">
           <h3 style="font-size:16px;color:var(--sage-800);margin-bottom:16px">Tambah Soal</h3>

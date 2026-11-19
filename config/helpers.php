@@ -58,6 +58,15 @@ if (!function_exists('svg_icon')) {
             case 'star': return '<svg '.$a.'><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg>';
             case 'info': return '<svg '.$a.'><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>';
             case 'search': return '<svg '.$a.'><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>';
+            case 'megaphone': return '<svg '.$a.'><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>';
+            case 'flag': return '<svg '.$a.'><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22v-7"/></svg>';
+            case 'game': return '<svg '.$a.'><path d="M6 11h4M8 9v4"/><path d="M15 12h.01M18 10h.01"/><path d="M17.32 5H6.68a4 4 0 0 0-3.98 3.59C2.6 9.42 2 14.46 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.41-1.41A2 2 0 0 1 9.83 16h4.34a2 2 0 0 1 1.42.59L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.54-.6-6.58-.69-7.26A4 4 0 0 0 17.32 5z"/></svg>';
+            case 'graduation': return '<svg '.$a.'><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12.3V17c3 3 9 3 12 0v-4.7"/></svg>';
+            case 'smile': return '<svg '.$a.'><circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><path d="M9 9h.01M15 9h.01"/></svg>';
+            case 'inbox': return '<svg '.$a.'><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>';
+            case 'map-pin': return '<svg '.$a.'><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>';
+            case 'hourglass': return '<svg '.$a.'><path d="M5 22h14M5 2h14"/><path d="M17 22v-4.17a2 2 0 0 0-.59-1.42L12 12l-4.41 4.41A2 2 0 0 0 7 17.83V22"/><path d="M7 2v4.17a2 2 0 0 0 .59 1.42L12 12l4.41-4.41A2 2 0 0 0 17 6.17V2"/></svg>';
+            case 'message': return '<svg '.$a.'><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>';
             default: return '<svg '.$a.'><circle cx="12" cy="12" r="9"/></svg>';
         }
     }
