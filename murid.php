@@ -1,8 +1,7 @@
 <?php
 /**
  * SLearning - Dashboard Murid
- * Versi Terintegrasi dengan Pengumuman / Broadcast Waka
- * Desain Navbar Konsisten dengan Dashboard Guru
+ * Versi Terintegrasi dengan Dashboard Guru (Absensi Berbasis Waktu, Nilai & Feedback Tugas, Quiz, & Lapor Waka)
  */
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
@@ -32,7 +31,9 @@ if (!isset($koneksi) || !($koneksi instanceof mysqli)) {
 }
 mysqli_set_charset($koneksi, 'utf8mb4');
 
-require_once __DIR__ . '/config/helpers.php';
+if (is_file(__DIR__ . '/config/helpers.php')) {
+    require_once __DIR__ . '/config/helpers.php';
+}
 
 if (!function_exists('e')) {
     function e($value): string {
@@ -49,30 +50,79 @@ if (!function_exists('tanggal_id')) {
         return $jam ? $hasil.' '.date('H:i', $waktu) : $hasil;
     }
 }
-function flash_murid(string $pesan, string $tipe = 'success', string $judul = 'Informasi'): void {
-    $_SESSION['flash_murid'] = ['pesan'=>$pesan, 'tipe'=>$tipe, 'judul'=>$judul];
+if (!function_exists('flash_murid')) {
+    function flash_murid(string $pesan, string $tipe = 'success', string $judul = 'Informasi'): void {
+        $_SESSION['flash_murid'] = ['pesan'=>$pesan, 'tipe'=>$tipe, 'judul'=>$judul];
+    }
 }
-function stmt_row(mysqli $db, string $sql, string $types = '', array $params = []): ?array {
-    $stmt = mysqli_prepare($db, $sql);
-    if (!$stmt) return null;
-    if ($types !== '') mysqli_stmt_bind_param($stmt, $types, ...$params);
-    mysqli_stmt_execute($stmt);
-    $result = mysqli_stmt_get_result($stmt);
-    $row = $result ? mysqli_fetch_assoc($result) : null;
-    mysqli_stmt_close($stmt);
-    return $row ?: null;
+if (!function_exists('stmt_row')) {
+    function stmt_row(mysqli $db, string $sql, string $types = '', array $params = []): ?array {
+        $stmt = mysqli_prepare($db, $sql);
+        if (!$stmt) return null;
+        if ($types !== '') mysqli_stmt_bind_param($stmt, $types, ...$params);
+        mysqli_stmt_execute($stmt);
+        $result = mysqli_stmt_get_result($stmt);
+        $row = $result ? mysqli_fetch_assoc($result) : null;
+        mysqli_stmt_close($stmt);
+        return $row ?: null;
+    }
 }
-function stmt_rows(mysqli $db, string $sql, string $types = '', array $params = []): array {
-    $stmt = mysqli_prepare($db, $sql);
-    if (!$stmt) return [];
-    if ($types !== '') mysqli_stmt_bind_param($stmt, $types, ...$params);
-    mysqli_stmt_execute($stmt);
-    $result = mysqli_stmt_get_result($stmt);
-    $rows = [];
-    if ($result) while ($row = mysqli_fetch_assoc($result)) $rows[] = $row;
-    mysqli_stmt_close($stmt);
-    return $rows;
+if (!function_exists('stmt_rows')) {
+    function stmt_rows(mysqli $db, string $sql, string $types = '', array $params = []): array {
+        $stmt = mysqli_prepare($db, $sql);
+        if (!$stmt) return [];
+        if ($types !== '') mysqli_stmt_bind_param($stmt, $types, ...$params);
+        mysqli_stmt_execute($stmt);
+        $result = mysqli_stmt_get_result($stmt);
+        $rows = [];
+        if ($result) while ($row = mysqli_fetch_assoc($result)) $rows[] = $row;
+        mysqli_stmt_close($stmt);
+        return $rows;
+    }
 }
+
+// HELPER SVG ICON (PERBAIKAN FUNGSI YANG HILANG)
+if (!function_exists('svg_icon')) {
+    function svg_icon(string $name, int $size = 20, float $stroke = 2.0): string {
+        $icons = [
+            'megaphone' => '<svg width="'.$size.'" height="'.$size.'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="'.$stroke.'" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>',
+            'flag' => '<svg width="'.$size.'" height="'.$size.'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="'.$stroke.'" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>',
+            'smile' => '<svg width="'.$size.'" height="'.$size.'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="'.$stroke.'" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>',
+            'clipboard' => '<svg width="'.$size.'" height="'.$size.'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="'.$stroke.'" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg>',
+            'game' => '<svg width="'.$size.'" height="'.$size.'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="'.$stroke.'" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="12" x2="10" y2="12"/><line x1="8" y1="10" x2="8" y2="14"/><circle cx="15" cy="13" r="1"/><circle cx="18" cy="11" r="1"/><rect x="2" y="6" width="20" height="12" rx="6"/></svg>',
+            'graduation' => '<svg width="'.$size.'" height="'.$size.'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="'.$stroke.'" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>'
+        ];
+        return $icons[$name] ?? '';
+    }
+}
+
+// HELPER SINKRONISASI OTOMATIS ALPHA SESI ABSENSI KADALUARSA (SINKRON DENGAN GURU.PHP)
+if (!function_exists('sinkronkanOtomatisAlpha')) {
+    function sinkronkanOtomatisAlpha(mysqli $koneksi, ?int $kelas_id = null): void {
+        $now = date('Y-m-d H:i:s');
+        $sqlSesi = "SELECT id, kelas_id FROM absensi WHERE CONCAT(tanggal, ' ', jam_selesai) < '$now'";
+        if ($kelas_id) {
+            $sqlSesi .= " AND kelas_id = " . (int)$kelas_id;
+        }
+        $qSesi = mysqli_query($koneksi, $sqlSesi);
+        if ($qSesi) {
+            while ($ss = mysqli_fetch_assoc($qSesi)) {
+                $aid = (int)$ss['id'];
+                $kid = (int)$ss['kelas_id'];
+                $qM = mysqli_query($koneksi, "SELECT ak.user_id FROM anggota_kelas ak LEFT JOIN absensi_hadir ah ON ah.absensi_id = $aid AND ah.user_id = ak.user_id WHERE ak.kelas_id = $kid AND COALESCE(ak.status, 'disetujui') = 'disetujui' AND ah.id IS NULL");
+                if ($qM) {
+                    while ($m = mysqli_fetch_assoc($qM)) {
+                        $mid = (int)$m['user_id'];
+                        mysqli_query($koneksi, "INSERT IGNORE INTO absensi_hadir (absensi_id, user_id, status) VALUES ($aid, $mid, 'alpa')");
+                    }
+                }
+            }
+        }
+    }
+}
+
+// Jalankan otomatis sync alpha setiap kali murid memuat halaman
+sinkronkanOtomatisAlpha($koneksi);
 
 /* =========================
    AUTENTIKASI
@@ -100,7 +150,7 @@ $nama_murid = $user['nama'];
 $foto_profil = $user['foto'] ?? '';
 
 /* =========================
-   PROSES FORM (Ubah Profil, Gabung Kelas, Tugas, Dll)
+   PROSES FORM (Ubah Profil, Gabung Kelas, Absen Berbasis Waktu, Tugas)
    ========================= */
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (isset($_POST['update_profil'])) {
@@ -153,7 +203,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $types .= 's';
                     $params[] = $pathFotoDB;
                     
-                    // Hapus foto lama jika ada dan bukan bawaan default
                     if (!empty($user['foto']) && is_file(__DIR__ . '/' . $user['foto'])) {
                         @unlink(__DIR__ . '/' . $user['foto']);
                     }
@@ -199,25 +248,48 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         header('Location: murid.php?page=kelas'); exit;
     }
 
+    // HANDLER ISI ABSENSI DENGAN VALIDASI WAKTU (SINKRON DENGAN GURU.PHP)
     if (isset($_POST['isi_absen'])) {
         $aid = (int)($_POST['absensi_id'] ?? 0);
-        $statusAbsen = $_POST['status'] ?? 'hadir';
+        $statusAbsen = strtolower(trim($_POST['status'] ?? 'hadir'));
         if (!in_array($statusAbsen, ['hadir','izin','sakit'], true)) $statusAbsen = 'hadir';
-        $valid = stmt_row($koneksi, "SELECT a.id FROM absensi a JOIN anggota_kelas ak ON ak.kelas_id=a.kelas_id WHERE a.id=? AND ak.user_id=? AND COALESCE(ak.status,'disetujui')='disetujui' LIMIT 1", 'ii', [$aid,$uid]);
-        if ($valid) {
-            $st = mysqli_prepare($koneksi, "INSERT INTO absensi_hadir (absensi_id,user_id,status) VALUES (?,?,?) ON DUPLICATE KEY UPDATE status=VALUES(status), waktu=CURRENT_TIMESTAMP");
-            mysqli_stmt_bind_param($st, 'iis', $aid, $uid, $statusAbsen);
-            $ok = mysqli_stmt_execute($st); mysqli_stmt_close($st);
-            flash_murid($ok ? 'Kehadiran berhasil dicatat.' : 'Absensi gagal disimpan.', $ok ? 'success' : 'error');
+        
+        $sesi = stmt_row($koneksi, "SELECT a.id, a.tanggal, a.jam_mulai, a.jam_selesai FROM absensi a JOIN anggota_kelas ak ON ak.kelas_id=a.kelas_id WHERE a.id=? AND ak.user_id=? AND COALESCE(ak.status,'disetujui')='disetujui' LIMIT 1", 'ii', [$aid,$uid]);
+        
+        if (!$sesi) {
+            flash_murid('Sesi absensi tidak ditemukan atau kamu belum disetujui di kelas ini.', 'error');
+        } else {
+            $waktuSekarang = time();
+            $waktuMulai    = strtotime($sesi['tanggal'] . ' ' . $sesi['jam_mulai']);
+            $waktuSelesai  = strtotime($sesi['tanggal'] . ' ' . $sesi['jam_selesai']);
+
+            if ($waktuSekarang < $waktuMulai) {
+                flash_murid('Sesi absensi ini belum dimulai.', 'error');
+            } elseif ($waktuSekarang > $waktuSelesai) {
+                // Sesi kadaluarsa -> Otomatis Tandai Alpha
+                $st = mysqli_prepare($koneksi, "INSERT INTO absensi_hadir (absensi_id, user_id, status) VALUES (?, ?, 'alpa') ON DUPLICATE KEY UPDATE status='alpa'");
+                mysqli_stmt_bind_param($st, 'ii', $aid, $uid);
+                mysqli_stmt_execute($st); mysqli_stmt_close($st);
+                flash_murid('Batas waktu absensi telah terlewat! Kamu otomatis ditandai ALPA.', 'error');
+            } else {
+                // Dalam rentang waktu valid
+                $st = mysqli_prepare($koneksi, "INSERT INTO absensi_hadir (absensi_id,user_id,status) VALUES (?,?,?) ON DUPLICATE KEY UPDATE status=VALUES(status), waktu=CURRENT_TIMESTAMP");
+                mysqli_stmt_bind_param($st, 'iis', $aid, $uid, $statusAbsen);
+                $ok = mysqli_stmt_execute($st); mysqli_stmt_close($st);
+                flash_murid($ok ? 'Kehadiran berhasil dicatat.' : 'Absensi gagal disimpan.', $ok ? 'success' : 'error');
+            }
         }
         header('Location: murid.php?page=absensi'); exit;
     }
 
     if (isset($_POST['kumpulkan_tugas'])) {
         $tid = (int)($_POST['tugas_id'] ?? 0);
-        $valid = stmt_row($koneksi, "SELECT t.id FROM tugas t JOIN anggota_kelas ak ON ak.kelas_id=t.kelas_id WHERE t.id=? AND ak.user_id=? AND COALESCE(ak.status,'disetujui')='disetujui' LIMIT 1", 'ii', [$tid,$uid]);
-        if (!$valid) {
+        $tugasInfo = stmt_row($koneksi, "SELECT t.id, t.deadline FROM tugas t JOIN anggota_kelas ak ON ak.kelas_id=t.kelas_id WHERE t.id=? AND ak.user_id=? AND COALESCE(ak.status,'disetujui')='disetujui' LIMIT 1", 'ii', [$tid,$uid]);
+        
+        if (!$tugasInfo) {
             flash_murid('Tugas tidak ditemukan atau akses ditolak.', 'error');
+        } elseif (!empty($tugasInfo['deadline']) && strtotime($tugasInfo['deadline']) < time()) {
+            flash_murid('Tugas ini telah melewati batas waktu (deadline) dan terkunci.', 'error');
         } elseif (!isset($_FILES['file_tugas']) || $_FILES['file_tugas']['error'] !== UPLOAD_ERR_OK) {
             flash_murid('Pilih file tugas terlebih dahulu.', 'error');
         } else {
@@ -301,7 +373,7 @@ try {
         }
     }
 } catch (mysqli_sql_exception $ex) {
-    // Tabel pengumuman belum ada / strukturnya beda: lewati, jangan matikan halaman.
+    // Abaikan jika tabel belum tersedia
 }
 
 // 3. Urutkan semua notifikasi berdasarkan tanggal paling baru (DESC)
@@ -347,7 +419,6 @@ function inisial_nama($nama) {
     --shadow-lg: 0 16px 40px rgba(109, 140, 109, 0.12);
     --radius-sm: 12px; --radius-md: 16px; --radius-lg: 24px;
     
-    /* Variabel lama untuk elemen spesifik di murid */
     --yellow: #fff8d6; --sage: #6d8c6d; --sage-dark: #577357; 
     --sage-light: #e8f0e8; --ink: #263326; --muted: #687968; --line: #dce7dc;
 }
@@ -355,43 +426,16 @@ function inisial_nama($nama) {
 body { margin: 0; background: var(--sage-body); color: var(--sage-900); font-family: 'Plus Jakarta Sans', Arial, sans-serif; min-height: 100vh; }
 a { color: inherit; text-decoration: none; }
 
-/* ================= Navbar Mirip Guru ================= */
+/* ================= Navbar Konsisten dengan Guru.php ================= */
 .header { background: linear-gradient(180deg, var(--nav-yellow) 0%, #FFFDF6 100%); position: relative; z-index: 10; padding-top: 16px; border-bottom: 1px solid var(--nav-yellow-dark); box-shadow: 0 2px 10px rgba(0,0,0,0.02); }
 .header-top { display: flex; justify-content: space-between; align-items: center; max-width: 1200px; margin: 0 auto; padding: 0 32px 16px; }
 .logo-container { display: flex; align-items: center; gap: 16px; }
 
 /* Avatar Murid */
-.murid-avatar-link {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    text-decoration: none;
-    transition: transform 0.2s ease;
-}
-.murid-avatar-link:hover {
-    transform: scale(1.05);
-}
-.murid-avatar {
-    width: 42px;
-    height: 42px;
-    border-radius: 12px; /* Agak kotak seperti profil */
-    object-fit: cover;
-    border: 2px solid var(--sage-300);
-    background-color: var(--sage-50);
-}
-.murid-avatar-placeholder {
-    width: 42px;
-    height: 42px;
-    border-radius: 12px;
-    background-color: var(--sage-100);
-    color: var(--sage-800);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-weight: 800;
-    font-size: 16px;
-    border: 2px solid var(--sage-300);
-}
+.murid-avatar-link { display: flex; align-items: center; justify-content: center; text-decoration: none; transition: transform 0.2s ease; }
+.murid-avatar-link:hover { transform: scale(1.05); }
+.murid-avatar { width: 42px; height: 42px; border-radius: 12px; object-fit: cover; border: 2px solid var(--sage-300); background-color: var(--sage-50); }
+.murid-avatar-placeholder { width: 42px; height: 42px; border-radius: 12px; background-color: var(--sage-100); color: var(--sage-800); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 16px; border: 2px solid var(--sage-300); }
 
 .logo { display: flex; align-items: center; gap: 10px; text-decoration: none; font-size: 22px; font-weight: 800; color: var(--sage-800); letter-spacing: -0.5px; }
 .logo svg { width: 30px; height: 30px; color: var(--sage-600); }
@@ -404,20 +448,7 @@ a { color: inherit; text-decoration: none; }
 
 .nav-tabs { display: flex; justify-content: flex-start; gap: 8px; max-width: 1200px; margin: 0 auto; padding: 0 32px; overflow-x: auto; white-space: nowrap; -webkit-overflow-scrolling: touch; }
 .nav-tabs::-webkit-scrollbar { display: none; }
-/* Hapus icon dan ubah padding/style agar text saja */
-.nav-tab { 
-    display: flex; 
-    align-items: center; 
-    padding: 14px 20px; 
-    text-decoration: none; 
-    color: var(--sage-600); 
-    font-size: 14px; 
-    font-weight: 700; 
-    transition: all 0.3s ease; 
-    position: relative; 
-    border-radius: var(--radius-sm) var(--radius-sm) 0 0; 
-}
-.nav-tab svg { display: none; } /* Sembunyikan ikon */
+.nav-tab { display: flex; align-items: center; padding: 14px 20px; text-decoration: none; color: var(--sage-600); font-size: 14px; font-weight: 700; transition: all 0.3s ease; position: relative; border-radius: var(--radius-sm) var(--radius-sm) 0 0; }
 .nav-tab:hover { color: var(--sage-800); background: rgba(255, 255, 255, 0.6); }
 .nav-tab.active { color: var(--sage-900); background: #FFFFFF; }
 .nav-tab.active::after { content: ''; position: absolute; bottom: 0; left: 15%; width: 70%; height: 3px; background: var(--sage-500); border-radius: 4px 4px 0 0; }
@@ -442,22 +473,32 @@ a { color: inherit; text-decoration: none; }
 .close-btn:hover { background: #E07A5F; color: #fff; }
 .modal-body ul { list-style: none; padding-left: 0; margin: 0; }
 .modal-body li { margin-bottom: 14px; font-size: 13.5px; color: var(--sage-600); line-height: 1.6; padding-left: 28px; position: relative; }
-.modal-body li::before { content: ''; position: absolute; left: 0; top: 4px; width: 14px; height: 14px; border-radius: 50%; background: #6d8c6d url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center/8px no-repeat; }
+.modal-body li::before { content: '✅'; position: absolute; left: 0; top: 2px; font-size: 14px; }
 .modal-body li strong { color: var(--sage-900); font-weight: 800; }
 
 /* ================= Body Styling ================= */
 .container{max-width:1100px;margin:30px auto;padding:0 22px 60px}
 .card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:25px;margin-bottom:18px;box-shadow:0 5px 18px #6d8c6d0c}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}.stat{display:flex;gap:15px;align-items:center}.stat-icon{font-size:25px;background:var(--yellow);padding:15px;border-radius:14px}.muted{color:var(--muted);font-size:13px}
-.btn{display:inline-block;background:var(--sage);color:#fff;border:0;border-radius:30px;padding:11px 17px;font-weight:800;font-size:13px;cursor:pointer}.btn:hover{background:var(--sage-dark)}.btn-light{background:#fff;color:var(--sage-dark);border:1px solid var(--line)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}.stat{display:flex;gap:15px;align-items:center}.stat-icon{font-size:25px;background:var(--yellow);padding:15px;border-radius:14px; display:flex; align-items:center; justify-content:center;}
+.muted{color:var(--muted);font-size:13px}
+.btn{display:inline-block;background:var(--sage);color:#fff;border:0;border-radius:30px;padding:11px 17px;font-weight:800;font-size:13px;cursor:pointer; text-decoration:none; text-align:center;}
+.btn:hover{background:var(--sage-dark)}.btn-light{background:#fff;color:var(--sage-dark);border:1px solid var(--line)}
 input,select,textarea{font:inherit;width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:#fbfdfb;margin:6px 0 14px; outline: none; transition: all 0.3s ease;}
 input:focus,select:focus,textarea:focus { border-color: var(--sage); box-shadow: 0 0 0 4px rgba(109, 140, 109, 0.1); }
 label{font-size:13px;font-weight:700}
 table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:12px;border-bottom:1px solid var(--line);font-size:13px}
-.alert{padding:13px 16px;border-radius:12px;margin-bottom:18px;background:#e8f5e9;color:#28652d}.alert.error{background:#ffefed;color:#a43b30}
-.badge{display:inline-block;padding:5px 10px;border-radius:30px;background:var(--yellow);font-size:11px;font-weight:800}
-.notif-item { padding: 14px 0; border-bottom: 1px solid var(--line); }
-.notif-item:last-child { border-bottom: none; }
+.alert{padding:13px 16px;border-radius:12px;margin-bottom:18px;background:#e8f5e9;color:#28652d; border-left:4px solid #6d8c6d;}
+.alert.error{background:#ffefed;color:#a43b30; border-left-color:#E07A5F;}
+.alert.info{background:#E3F2FD;color:#1565C0; border-left-color:#2196F3;}
+
+/* Status Badges untuk Absensi & Tugas */
+.badge-status { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; padding: 6px 12px; border-radius: 50px; }
+.badge-hijau { background: #E8F5E9; color: #2E7D32; border: 1px solid #C8E6C9; }
+.badge-kuning { background: #FFF8E1; color: #F57F17; border: 1px solid #FFE082; }
+.badge-biru { background: #E3F2FD; color: #1565C0; border: 1px solid #90CAF9; }
+.badge-merah { background: #FFEBEE; color: #C62828; border: 1px solid #FFCDD2; }
+.badge-abu { background: #F5F5F5; color: #616161; border: 1px solid #E0E0E0; }
+
 .badge-pengumuman { background: #FFECB3 !important; color: #E65100 !important; border: 1px solid #FFE082; }
 .isi-pengumuman { margin-top: 8px; font-size: 13px; color: var(--ink); line-height: 1.6; padding-left: 12px; border-left: 3px solid #FFCA28; background: #FFFAEC; padding: 10px 12px; border-radius: 0 8px 8px 0; }
 @media(max-width:768px){.header-top{padding:14px 20px;flex-wrap:wrap;gap:16px}.nav-tabs{padding:0 16px}.container{padding:0 13px}.card{padding:18px}}
@@ -523,7 +564,8 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:12px;bor
     <h2>Kelas Saya</h2>
     <p class="muted">Masukkan kode gabung dari guru untuk meminta izin masuk kelas.</p>
     <form method="post">
-      <label>Kode Gabung</label><input name="kode_gabung" placeholder="Masukkan kode kelas" required>
+      <label>Kode Gabung Kelas</label>
+      <input name="kode_gabung" placeholder="Contoh: KLS-XXXXX" style="text-transform: uppercase;" required>
       <button class="btn" name="gabung_kelas">Gabung Kelas</button>
     </form>
   </section>
@@ -531,9 +573,10 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:12px;bor
   <?php if (!$kelasSaya): ?><div class="card">Kamu belum bergabung dengan kelas mana pun.</div><?php endif; ?>
   <?php foreach ($kelasSaya as $k): ?>
     <div class="card">
-      <span class="badge"><?= e(ucfirst($k['status_izin'] ?? 'disetujui')) ?></span>
-      <h3><?= e($k['nama_kelas']) ?></h3><p class="muted">Guru: <?= e($k['nama_guru'] ?? '-') ?><?= !empty($k['tahun_ajaran']) ? ' • TA '.e($k['tahun_ajaran']) : '' ?></p>
-      <a class="btn" href="murid.php?page=detail_kelas&id=<?= (int)$k['id'] ?>">Lihat Kelas</a>
+      <span class="badge" style="background:var(--sage-100); color:var(--sage-800);"><?= e(ucfirst($k['status_izin'] ?? 'disetujui')) ?></span>
+      <h3 style="margin-top:10px; font-size:18px; color:var(--sage-900);"><?= e($k['nama_kelas']) ?></h3>
+      <p class="muted">Guru Pengampu: <strong><?= e($k['nama_guru'] ?? '-') ?></strong><?= !empty($k['tahun_ajaran']) ? ' • TA '.e($k['tahun_ajaran']) : '' ?></p>
+      <a class="btn" href="murid.php?page=detail_kelas&id=<?= (int)$k['id'] ?>" style="margin-top:12px; display:inline-block;">Lihat Detail Kelas</a>
     </div>
   <?php endforeach; ?>
   </div>
@@ -548,47 +591,241 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:12px;bor
   <?php if (!$detail): ?><h2>Kelas tidak ditemukan</h2>
   <?php elseif ($detail['status_izin']==='pending'): ?>
     <h2>⏳ Sedang Menunggu Izin Guru</h2><p>Permintaan bergabung ke kelas <b><?= e($detail['nama_kelas']) ?></b> sudah dikirim. Tunggu persetujuan guru.</p>
-    <a class="btn btn-light" href="murid.php?page=kelas">Kembali</a>
+    <a class="btn btn-light" href="murid.php?page=kelas" style="margin-top:12px;">Kembali</a>
   <?php elseif ($detail['status_izin']==='ditolak'): ?>
-    <h2>Permintaan Ditolak</h2><p>Guru belum menyetujui permintaan masuk kelas ini.</p><a class="btn" href="murid.php?page=kelas">Kembali</a>
+    <h2>Permintaan Ditolak</h2><p>Guru belum menyetujui permintaan masuk kelas ini.</p><a class="btn" href="murid.php?page=kelas" style="margin-top:12px;">Kembali</a>
   <?php else: ?>
-    <h2><?= e($detail['nama_kelas']) ?></h2><p class="muted">Guru pengampu: <?= e($detail['nama_guru']??'-') ?></p>
-    <h3>Tugas di kelas</h3>
-    <?php $daftar=stmt_rows($koneksi,"SELECT id,judul_tugas,deadline FROM tugas WHERE kelas_id=? ORDER BY id DESC",'i',[$kid]); ?>
-    <?php if (!$daftar): ?><p class="muted">Belum ada tugas.</p><?php else: foreach($daftar as $t): ?>
-      <p><?= e($t['judul_tugas']) ?> — <?= e(tanggal_id($t['deadline']??'',false)) ?></p>
+    <h2><?= e($detail['nama_kelas']) ?></h2>
+    <p class="muted" style="margin-bottom:20px;">Guru Pengampu: <strong><?= e($detail['nama_guru']??'-') ?></strong></p>
+    
+    <h3 style="font-size:16px; margin-bottom:12px; border-bottom:2px dashed var(--line); padding-bottom:8px;">📄 Daftar Tugas di Kelas Ini</h3>
+    <?php 
+    $daftar=stmt_rows($koneksi,"
+        SELECT t.id, t.judul_tugas, t.deadline, pt.nilai, pt.feedback, pt.nama_file 
+        FROM tugas t 
+        LEFT JOIN pengumpulan_tugas pt ON pt.tugas_id=t.id AND pt.user_id=? 
+        WHERE t.kelas_id=? ORDER BY t.id DESC
+    ",'ii',[$uid, $kid]); 
+    ?>
+    <?php if (!$daftar): ?>
+      <p class="muted">Belum ada tugas di kelas ini.</p>
+    <?php else: foreach($daftar as $t): 
+      $is_expired = (!empty($t['deadline']) && strtotime($t['deadline']) < time());
+    ?>
+      <div style="padding:14px; border:1px solid var(--line); border-radius:12px; margin-bottom:12px; background:#FAFCFA;">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:10px;">
+          <div>
+            <b style="font-size:15px; color:var(--sage-900);"><?= e($t['judul_tugas']) ?></b>
+            <p class="muted" style="margin-top:4px;">
+              Deadline: <strong style="color:<?= $is_expired ? '#C62828' : 'var(--sage-800)' ?>;"><?= e(tanggal_id($t['deadline']??'', true)) ?></strong>
+            </p>
+          </div>
+          <div>
+            <?php if (!empty($t['nama_file'])): ?>
+              <span class="badge-status badge-hijau">✔ Sudah Dikumpul</span>
+            <?php else: ?>
+              <span class="badge-status <?= $is_expired ? 'badge-merah' : 'badge-kuning' ?>">
+                <?= $is_expired ? '🔴 Terlewat Deadline' : '⏳ Belum Dikumpul' ?>
+              </span>
+            <?php endif; ?>
+          </div>
+        </div>
+
+        <!-- TAMPILAN NILAI & FEEDBACK DARI GURU -->
+        <?php if ($t['nilai'] !== null && $t['nilai'] !== ''): ?>
+          <div style="margin-top:12px; padding:10px 14px; background:#FFF8E1; border:1px solid #FFE082; border-radius:8px; display:flex; gap:12px; align-items:center; flex-wrap:wrap;">
+            <span style="font-size:14px; font-weight:800; color:#F57F17;">⭐ Nilai Guru: <?= (int)$t['nilai'] ?> / 100</span>
+            <?php if (!empty($t['feedback'])): ?>
+              <span style="font-size:13px; color:#5D4037;">📝 Feedback: <em>"<?= e($t['feedback']) ?>"</em></span>
+            <?php endif; ?>
+          </div>
+        <?php endif; ?>
+      </div>
     <?php endforeach; endif; ?>
   <?php endif; ?>
   </div>
 
-<!-- ================= HALAMAN ABSENSI ================= -->
+<!-- ================= HALAMAN ABSENSI (BERBASIS WAKTU) ================= -->
 <?php elseif ($page === 'absensi'): ?>
-  <div class="card"><h2>Absensi Kehadiran</h2>
-  <?php $absen=$inKelas!=='0'?stmt_rows($koneksi,"SELECT a.id,a.judul_absensi,a.tanggal,k.nama_kelas,ah.status FROM absensi a JOIN kelas k ON k.id=a.kelas_id LEFT JOIN absensi_hadir ah ON ah.absensi_id=a.id AND ah.user_id=? WHERE a.kelas_id IN ($inKelas) ORDER BY a.tanggal DESC",'i',[$uid]):[]; ?>
-  <?php if (!$absen): ?><p class="muted">Belum ada sesi absensi.</p><?php else: foreach($absen as $a): ?>
-    <div style="padding:14px 0;border-bottom:1px solid var(--line)"><b><?= e($a['judul_absensi']) ?></b><p class="muted"><?= e($a['nama_kelas']) ?> · <?= e(tanggal_id($a['tanggal'])) ?></p>
-    <?php if ($a['status']): ?><span class="badge">Sudah absen: <?= e($a['status']) ?></span><?php else: ?>
-      <form method="post"><input type="hidden" name="absensi_id" value="<?= (int)$a['id'] ?>"><select name="status"><option value="hadir">Hadir</option><option value="izin">Izin</option><option value="sakit">Sakit</option></select><button class="btn" name="isi_absen">Kirim Absen</button></form>
-    <?php endif; ?></div>
-  <?php endforeach; endif; ?></div>
+  <div class="card">
+    <h2>Absensi Kehadiran Murid</h2>
+    <p class="muted" style="margin-bottom:20px;">Isi kehadiran sesuai rentang waktu yang telah dibuka oleh guru. Sistem akan otomatis mengunci sesi dan menandai <strong>ALPA</strong> jika jam selesai terlewat.</p>
+    
+    <?php 
+    $absen = $inKelas !== '0' ? stmt_rows($koneksi, "
+        SELECT a.id, a.judul_absensi, a.tanggal, a.jam_mulai, a.jam_selesai, k.nama_kelas, ah.status 
+        FROM absensi a 
+        JOIN kelas k ON k.id=a.kelas_id 
+        LEFT JOIN absensi_hadir ah ON ah.absensi_id=a.id AND ah.user_id=? 
+        WHERE a.kelas_id IN ($inKelas) 
+        ORDER BY a.tanggal DESC, a.jam_mulai DESC
+    ", 'i', [$uid]) : []; 
+    ?>
+    
+    <?php if (!$absen): ?>
+      <p class="muted">Belum ada sesi absensi yang dibuka oleh guru.</p>
+    <?php else: foreach($absen as $a): 
+        $nowStr = date('Y-m-d H:i:s');
+        $waktuMulai = $a['tanggal'] . ' ' . $a['jam_mulai'];
+        $waktuSelesai = $a['tanggal'] . ' ' . $a['jam_selesai'];
+        
+        $belumDimulai = ($nowStr < $waktuMulai);
+        $sudahSelesai = ($nowStr > $waktuSelesai);
+        $st = strtolower(trim($a['status'] ?? ''));
+    ?>
+      <div style="padding:16px; border:1px solid var(--line); border-radius:14px; margin-bottom:14px; background:#FFFFFF; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;">
+        <div>
+          <b style="font-size:16px; color:var(--sage-900);"><?= e($a['judul_absensi']) ?></b>
+          <p class="muted" style="margin-top:4px;">
+            📍 Kelas: <strong><?= e($a['nama_kelas']) ?></strong> &nbsp;|&nbsp; 📅 <?= date('d M Y', strtotime($a['tanggal'])) ?>
+          </p>
+          <p class="muted" style="margin-top:2px;">
+            ⏰ Jam: <strong><?= substr($a['jam_mulai'],0,5) ?> - <?= substr($a['jam_selesai'],0,5) ?> WIB</strong>
+          </p>
+        </div>
 
-<!-- ================= HALAMAN TUGAS ================= -->
+        <div>
+          <?php if (!empty($st)): ?>
+            <?php if ($st === 'hadir'): ?>
+              <span class="badge-status badge-hijau" style="font-size:13px;">🟢 HADIR</span>
+            <?php elseif ($st === 'izin'): ?>
+              <span class="badge-status badge-kuning" style="font-size:13px;">🟡 IZIN</span>
+            <?php elseif ($st === 'sakit'): ?>
+              <span class="badge-status badge-biru" style="font-size:13px;">🔵 SAKIT</span>
+            <?php elseif ($st === 'alpa'): ?>
+              <span class="badge-status badge-merah" style="font-size:13px;">🔴 ALPA (Waktu Terlewat)</span>
+            <?php endif; ?>
+          <?php else: ?>
+            <?php if ($belumDimulai): ?>
+              <span class="badge-status badge-abu" style="font-size:12px;">⏳ Sesi Belum Dimulai</span>
+            <?php elseif ($sudahSelesai): ?>
+              <span class="badge-status badge-merah" style="font-size:12px;">🔴 ALPA (Batas Waktu Habis)</span>
+            <?php else: ?>
+              <form method="post" style="display:flex; gap:8px; align-items:center;">
+                <input type="hidden" name="absensi_id" value="<?= (int)$a['id'] ?>">
+                <select name="status" style="margin:0; padding:8px 12px; width:auto;">
+                  <option value="hadir">Hadir</option>
+                  <option value="izin">Izin</option>
+                  <option value="sakit">Sakit</option>
+                </select>
+                <button class="btn" name="isi_absen" style="padding:8px 16px;">Kirim Absen</button>
+              </form>
+            <?php endif; ?>
+          <?php endif; ?>
+        </div>
+      </div>
+    <?php endforeach; endif; ?>
+  </div>
+
+<!-- ================= HALAMAN TUGAS (DENGAN NILAI & FEEDBACK GURU) ================= -->
 <?php elseif ($page === 'tugas'): ?>
-  <div class="card"><h2>Daftar Tugas</h2>
-  <?php $tugas=$inKelas!=='0'?stmt_rows($koneksi,"SELECT t.id,t.judul_tugas,t.deadline,k.nama_kelas,pt.nama_file FROM tugas t JOIN kelas k ON k.id=t.kelas_id LEFT JOIN pengumpulan_tugas pt ON pt.tugas_id=t.id AND pt.user_id=? WHERE t.kelas_id IN ($inKelas) ORDER BY t.deadline ASC",'i',[$uid]):[]; ?>
-  <?php if (!$tugas): ?><p class="muted">Belum ada tugas tersedia.</p><?php else: foreach($tugas as $t): ?>
-    <div style="padding:14px 0;border-bottom:1px solid var(--line)"><b><?= e($t['judul_tugas']) ?></b><p class="muted"><?= e($t['nama_kelas']) ?> · Deadline: <?= e(tanggal_id($t['deadline']??'',false)) ?></p>
-    <span class="badge"><?= $t['nama_file']?'Sudah dikumpulkan':'Belum dikumpulkan' ?></span>
-    <form method="post" enctype="multipart/form-data"><input type="hidden" name="tugas_id" value="<?= (int)$t['id'] ?>"><input type="file" name="file_tugas" required><button class="btn" name="kumpulkan_tugas">Kumpulkan Tugas</button></form></div>
-  <?php endforeach; endif; ?></div>
+  <div class="card">
+    <h2>Daftar Tugas Murid</h2>
+    <p class="muted" style="margin-bottom:20px;">Unggah hasil pengerjaan tugasmu sebelum deadline terlewat, dan lihat nilai serta feedback dari guru pengampu.</p>
+    
+    <?php 
+    $tugas = $inKelas !== '0' ? stmt_rows($koneksi, "
+        SELECT t.id, t.judul_tugas, t.deadline, t.deskripsi, k.nama_kelas, pt.nama_file, pt.nilai, pt.feedback, pt.dikumpulkan_at 
+        FROM tugas t 
+        JOIN kelas k ON k.id=t.kelas_id 
+        LEFT JOIN pengumpulan_tugas pt ON pt.tugas_id=t.id AND pt.user_id=? 
+        WHERE t.kelas_id IN ($inKelas) 
+        ORDER BY t.id DESC
+    ", 'i', [$uid]) : []; 
+    ?>
+    
+    <?php if (!$tugas): ?>
+      <p class="muted">Belum ada tugas tersedia.</p>
+    <?php else: foreach($tugas as $t): 
+        $is_expired = (!empty($t['deadline']) && strtotime($t['deadline']) < time());
+        $sudah_kumpul = !empty($t['nama_file']);
+    ?>
+      <div style="padding:18px; border:1px solid var(--line); border-radius:14px; margin-bottom:16px; background:#FFFFFF;">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px; margin-bottom:10px;">
+          <div>
+            <b style="font-size:16px; color:var(--sage-900);"><?= e($t['judul_tugas']) ?></b>
+            <p class="muted" style="margin-top:4px;">📍 Kelas: <strong><?= e($t['nama_kelas']) ?></strong> &nbsp;|&nbsp; Deadline: <strong style="color:<?= $is_expired ? '#C62828' : 'var(--sage-800)' ?>;"><?= e(tanggal_id($t['deadline']??'', true)) ?></strong></p>
+          </div>
+          <div>
+            <?php if ($sudah_kumpul): ?>
+              <span class="badge-status badge-hijau">✔ Sudah Dikumpulkan</span>
+            <?php else: ?>
+              <span class="badge-status <?= $is_expired ? 'badge-merah' : 'badge-kuning' ?>">
+                <?= $is_expired ? '🔴 Terkunci (Terlewat Deadline)' : '⏳ Belum Dikumpulkan' ?>
+              </span>
+            <?php endif; ?>
+          </div>
+        </div>
+
+        <?php if (!empty($t['deskripsi'])): ?>
+          <p style="font-size:13.5px; color:var(--ink); background:var(--sage-body); padding:10px 14px; border-radius:8px; margin-bottom:12px; border-left:3px solid var(--sage-300);">
+            <strong>Instruksi Guru:</strong><br><?= nl2br(e($t['deskripsi'])) ?>
+          </p>
+        <?php endif; ?>
+
+        <!-- PENILAIAN DARI GURU -->
+        <?php if ($t['nilai'] !== null && $t['nilai'] !== ''): ?>
+          <div style="padding:12px 16px; background:#FFF8E1; border:1px solid #FFE082; border-radius:10px; margin-bottom:12px;">
+            <span style="font-size:14px; font-weight:800; color:#F57F17; display:block; margin-bottom:4px;">💯 Nilai Guru: <?= (int)$t['nilai'] ?> / 100</span>
+            <?php if (!empty($t['feedback'])): ?>
+              <span style="font-size:13px; color:#5D4037;">💬 Feedback: <em>"<?= e($t['feedback']) ?>"</em></span>
+            <?php endif; ?>
+          </div>
+        <?php endif; ?>
+
+        <!-- FORM KUMPULKAN TUGAS -->
+        <?php if (!$is_expired || $sudah_kumpul): ?>
+          <form method="post" enctype="multipart/form-data" style="margin-top:10px; display:flex; gap:12px; align-items:center; flex-wrap:wrap;">
+            <input type="hidden" name="tugas_id" value="<?= (int)$t['id'] ?>">
+            <input type="file" name="file_tugas" style="margin:0; width:auto; flex:1; min-width:220px;" required>
+            <button class="btn" name="kumpulkan_tugas" style="white-space:nowrap;">
+              <?= $sudah_kumpul ? 'Ubah File Tugas' : 'Kumpulkan Tugas' ?>
+            </button>
+          </form>
+        <?php else: ?>
+          <p style="font-size:12px; color:#C62828; font-weight:700; margin-top:8px;">Batas waktu telah habis. Kamu tidak dapat mengunggah berkas lagi.</p>
+        <?php endif; ?>
+      </div>
+    <?php endforeach; endif; ?>
+  </div>
 
 <!-- ================= HALAMAN QUIZ ================= -->
 <?php elseif ($page === 'quiz'): ?>
-  <div class="card"><h2>Quiz Tersedia</h2>
-  <?php $quiz=$inKelas!=='0'?stmt_rows($koneksi,"SELECT q.id,q.judul,k.nama_kelas FROM quiz q JOIN kelas k ON k.id=q.kelas_id WHERE q.kelas_id IN ($inKelas) ORDER BY q.id DESC"):[]; ?>
-  <?php if (!$quiz): ?><p class="muted">Belum ada quiz tersedia.</p><?php else: foreach($quiz as $q): ?>
-    <div style="padding:12px 0;border-bottom:1px solid var(--line)"><b><?= e($q['judul']) ?></b><p class="muted"><?= e($q['nama_kelas']) ?></p><a class="btn" href="quiziz_murid.php?id=<?= (int)$q['id'] ?>">Buka Quiz</a></div>
-  <?php endforeach; endif; ?></div>
+  <div class="card">
+    <h2>Quiz Tersedia</h2>
+    <p class="muted" style="margin-bottom:20px;">Kerjakan quiziz pilihan ganda interaktif dari gurumu dan dapatkan nilai instan.</p>
+    
+    <?php 
+    $quiz = $inKelas !== '0' ? stmt_rows($koneksi, "
+        SELECT q.id, q.judul, q.durasi_menit, k.nama_kelas, qh.skor, qh.dikerjakan_at 
+        FROM quiz q 
+        JOIN kelas k ON k.id=q.kelas_id 
+        LEFT JOIN quiz_hasil qh ON qh.quiz_id=q.id AND qh.user_id=? 
+        WHERE q.kelas_id IN ($inKelas) 
+        ORDER BY q.id DESC
+    ", 'i', [$uid]) : []; 
+    ?>
+    
+    <?php if (!$quiz): ?>
+      <p class="muted">Belum ada quiz tersedia.</p>
+    <?php else: foreach($quiz as $q): 
+        $sudah_quiz = ($q['skor'] !== null);
+    ?>
+      <div style="padding:16px; border:1px solid var(--line); border-radius:14px; margin-bottom:12px; background:#FFFFFF; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+        <div>
+          <b style="font-size:16px; color:var(--sage-900);"><?= e($q['judul']) ?></b>
+          <p class="muted" style="margin-top:4px;">📍 Kelas: <strong><?= e($q['nama_kelas']) ?></strong> &nbsp;|&nbsp; ⏱️ Durasi: <strong><?= (int)$q['durasi_menit'] ?> Menit</strong></p>
+        </div>
+        <div>
+          <?php if ($sudah_quiz): ?>
+            <span class="badge-status badge-hijau" style="font-size:14px; padding:8px 16px;">⭐ Skor: <?= (int)$q['skor'] ?> / 100</span>
+          <?php else: ?>
+            <a class="btn" href="quiziz_murid.php?id=<?= (int)$q['id'] ?>" style="padding:10px 20px;">Buka & Kerjakan Quiz →</a>
+          <?php endif; ?>
+        </div>
+      </div>
+    <?php endforeach; endif; ?>
+  </div>
 
 <!-- ================= HALAMAN NOTIFIKASI ================= -->
 <?php elseif ($page === 'notif' || $page === 'notifikasi'): ?>
@@ -621,46 +858,73 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:12px;bor
 
 <!-- ================= HALAMAN PROFIL ================= -->
 <?php elseif ($page === 'profil'): ?>
-  <div class="card"><h2>Pengaturan Profil</h2>
-  <form method="post" enctype="multipart/form-data">
-    <div style="display:flex; align-items:center; gap:20px; margin-bottom: 20px;">
-        <?php if (!empty($foto_profil) && file_exists(__DIR__ . '/' . $foto_profil)): ?>
-            <img src="<?= e($foto_profil) ?>" alt="Foto Profil" style="width: 80px; height: 80px; border-radius: 20px; object-fit: cover; border: 2px solid var(--sage-300);">
-        <?php else: ?>
-            <div style="width: 80px; height: 80px; border-radius: 20px; background: var(--sage-100); display:flex; align-items:center; justify-content:center; font-size:32px; font-weight:800; color:var(--sage-800); border: 2px solid var(--sage-300);">
-                <?= e(inisial_nama($nama_murid)) ?>
-            </div>
-        <?php endif; ?>
-        <div>
-            <label style="margin-bottom:4px; display:block;">Ubah Foto Profil</label>
-            <input type="file" name="foto" accept=".jpg,.jpeg,.png,.webp" style="margin:0; padding:8px; width:auto; border:none; background:transparent;">
-            <p class="muted" style="margin:4px 0 0 0; font-size:11px;">Format: JPG, PNG, WEBP (Maks: 2MB)</p>
-        </div>
-    </div>
-    
-    <label>Nama</label><input name="nama" value="<?= e($user['nama']) ?>" required>
-    <label>Email</label><input type="email" name="email" value="<?= e($user['email']) ?>" required>
-    
-    <hr style="border:0; border-top:1px dashed var(--line); margin: 24px 0;">
-    <h3 style="font-size:15px; margin-bottom:12px;">Ubah Kata Sandi</h3>
-    <label>Password Lama (isi jika ingin mengganti password)</label><input type="password" name="password_lama">
-    <label>Password Baru</label><input type="password" name="password_baru" minlength="8">
-    <button class="btn" name="update_profil">Simpan Perubahan</button>
-  </form></div>
+  <div class="card">
+    <h2>Pengaturan Profil Murid</h2>
+    <form method="post" enctype="multipart/form-data">
+      <div style="display:flex; align-items:center; gap:20px; margin-bottom: 20px;">
+          <?php if (!empty($foto_profil) && file_exists(__DIR__ . '/' . $foto_profil)): ?>
+              <img src="<?= e($foto_profil) ?>" alt="Foto Profil" style="width: 80px; height: 80px; border-radius: 20px; object-fit: cover; border: 2px solid var(--sage-300);">
+          <?php else: ?>
+              <div style="width: 80px; height: 80px; border-radius: 20px; background: var(--sage-100); display:flex; align-items:center; justify-content:center; font-size:32px; font-weight:800; color:var(--sage-800); border: 2px solid var(--sage-300);">
+                  <?= e(inisial_nama($nama_murid)) ?>
+              </div>
+          <?php endif; ?>
+          <div>
+              <label style="margin-bottom:4px; display:block;">Ubah Foto Profil</label>
+              <input type="file" name="foto" accept=".jpg,.jpeg,.png,.webp" style="margin:0; padding:8px; width:auto; border:none; background:transparent;">
+              <p class="muted" style="margin:4px 0 0 0; font-size:11px;">Format: JPG, PNG, WEBP (Maks: 2MB)</p>
+          </div>
+      </div>
+      
+      <label>Nama Lengkap</label>
+      <input name="nama" value="<?= e($user['nama']) ?>" required>
+      
+      <label>Email</label>
+      <input type="email" name="email" value="<?= e($user['email']) ?>" required>
+      
+      <hr style="border:0; border-top:1px dashed var(--line); margin: 24px 0;">
+      <h3 style="font-size:15px; margin-bottom:12px;">Ubah Kata Sandi</h3>
+      
+      <label>Password Lama (isi jika ingin mengganti password)</label>
+      <input type="password" name="password_lama">
+      
+      <label>Password Baru</label>
+      <input type="password" name="password_baru" minlength="8">
+      
+      <button class="btn" name="update_profil">Simpan Perubahan Profil</button>
+    </form>
+  </div>
 
 <!-- ================= HALAMAN LAPORAN ================= -->
 <?php elseif ($page === 'laporan'): ?>
-  <div class="card"><h2 style="display:flex;align-items:center;gap:10px;"><?= svg_icon('flag', 22, 2) ?> Lapor Pelanggaran</h2>
-  <form method="post">
-    <label>Pengguna yang dilaporkan</label>
-    <select name="terlapor_id" required><option value="">Pilih pengguna</option>
-    <?php foreach(stmt_rows($koneksi,"SELECT id,nama,jenis FROM login WHERE jenis IN ('guru','murid') AND id<>? ORDER BY nama",'i',[$uid]) as $x): ?>
-      <option value="<?= (int)$x['id'] ?>"><?= e($x['nama']) ?> (<?= e($x['jenis']) ?>)</option>
-    <?php endforeach; ?></select>
-    <label>Kategori</label><select name="kategori" required><option value="">Pilih kategori</option><option>Perkataan Kasar / Bullying</option><option>Pelecehan / Tindak Kekerasan</option><option>Kecurangan / Menyontek</option><option>Sikap Tidak Profesional</option><option>Lainnya</option></select>
-    <label>Keterangan</label><textarea name="deskripsi" rows="4" required></textarea>
-    <button class="btn" name="kirim_laporan" style="background: #C62828;">Kirim Laporan</button>
-  </form>
+  <div class="card">
+    <h2 style="display:flex; align-items:center; gap:10px;"><?= svg_icon('flag', 22, 2) ?> Lapor Pelanggaran</h2>
+    <p class="muted" style="margin-bottom:20px;">Laporkan tindak kecurangan, bullying, atau masalah lain langsung ke pihak sekolah secara rahasia.</p>
+    
+    <form method="post">
+      <label>Pengguna yang dilaporkan</label>
+      <select name="terlapor_id" required>
+        <option value="">-- Pilih Pengguna --</option>
+        <?php foreach(stmt_rows($koneksi,"SELECT id,nama,jenis FROM login WHERE jenis IN ('guru','murid') AND id<>? ORDER BY nama",'i',[$uid]) as $x): ?>
+          <option value="<?= (int)$x['id'] ?>"><?= e($x['nama']) ?> (<?= e(ucfirst($x['jenis'])) ?>)</option>
+        <?php endforeach; ?>
+      </select>
+      
+      <label>Kategori Masalah</label>
+      <select name="kategori" required>
+        <option value="">-- Pilih Kategori --</option>
+        <option>Perkataan Kasar / Bullying</option>
+        <option>Pelecehan / Tindak Kekerasan</option>
+        <option>Kecurangan / Menyontek</option>
+        <option>Sikap Tidak Profesional</option>
+        <option>Lainnya</option>
+      </select>
+      
+      <label>Keterangan & Detail Masalah</label>
+      <textarea name="deskripsi" rows="4" placeholder="Jelaskan kronologi kejadian secara detail..." required></textarea>
+      
+      <button class="btn" name="kirim_laporan" style="background: #C62828;">Kirim Laporan</button>
+    </form>
   </div>
 
 <!-- ================= HALAMAN BERANDA ================= -->
@@ -681,7 +945,7 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:12px;bor
       <?php if (!$notifikasi): ?>
           <p class="muted">Belum ada aktivitas atau pengumuman baru.</p>
       <?php else: 
-          $tampil_beranda = array_slice($notifikasi, 0, 5); // Tampilkan 5 pemberitahuan teratas
+          $tampil_beranda = array_slice($notifikasi, 0, 5);
           foreach($tampil_beranda as $n): 
               $is_pengumuman = ($n['tipe'] === 'pengumuman');
       ?>
@@ -723,10 +987,10 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:12px;bor
       <ul>
         <li><strong>Beranda:</strong> Halaman utama berisi ringkasan tugas aktif, quiz, dan pengumuman sekolah.</li>
         <li><strong>Kelas:</strong> Tempat untuk meminta izin bergabung kelas menggunakan kode dari guru.</li>
-        <li><strong>Absensi:</strong> Fitur untuk mengisi kehadiran (Hadir/Izin/Sakit) pada sesi absensi yang telah dibuka.</li>
-        <li><strong>Tugas:</strong> Panel untuk melihat instruksi tugas yang diberikan dan mengunggah file jawaban.</li>
-        <li><strong>Quiz:</strong> Mengerjakan kuis pilihan ganda yang disiapkan oleh guru pengampu.</li>
-        <li><strong>Lapor:</strong> Mengirimkan laporan pelanggaran tata tertib langsung ke pihak sekolah/waka.</li>
+        <li><strong>Absensi:</strong> Fitur untuk mengisi kehadiran (Hadir/Izin/Sakit) pada sesi absensi berbasis waktu yang telah dibuka.</li>
+        <li><strong>Tugas:</strong> Panel untuk melihat instruksi tugas, deadline, mengunggah jawaban, serta melihat nilai & feedback dari guru.</li>
+        <li><strong>Quiz:</strong> Mengerjakan kuis pilihan ganda interaktif yang disiapkan oleh guru pengampu.</li>
+        <li><strong>Lapor:</strong> Mengirimkan laporan pelanggaran tata tertib secara rahasia langsung ke pihak sekolah/waka.</li>
       </ul>
     </div>
   </div>
