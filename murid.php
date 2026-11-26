@@ -316,7 +316,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 }
             }
         }
-        header('Location: murid.php?page=tugas'); exit;
+        header('Location: murid.php?page=tugas'.($tid > 0 ? '&open='.$tid : '')); exit;
     }
 
     if (isset($_POST['kirim_laporan'])) {
@@ -496,12 +496,195 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:12px;bor
 .badge-hijau { background: #E8F5E9; color: #2E7D32; border: 1px solid #C8E6C9; }
 .badge-kuning { background: #FFF8E1; color: #F57F17; border: 1px solid #FFE082; }
 .badge-biru { background: #E3F2FD; color: #1565C0; border: 1px solid #90CAF9; }
+.badge-sage { background: #EEF5EE; color: #4F6B4F; border: 1px solid #DCE7DC; }
 .badge-merah { background: #FFEBEE; color: #C62828; border: 1px solid #FFCDD2; }
 .badge-abu { background: #F5F5F5; color: #616161; border: 1px solid #E0E0E0; }
 
 .badge-pengumuman { background: #FFECB3 !important; color: #E65100 !important; border: 1px solid #FFE082; }
 .isi-pengumuman { margin-top: 8px; font-size: 13px; color: var(--ink); line-height: 1.6; padding-left: 12px; border-left: 3px solid #FFCA28; background: #FFFAEC; padding: 10px 12px; border-radius: 0 8px 8px 0; }
-@media(max-width:768px){.header-top{padding:14px 20px;flex-wrap:wrap;gap:16px}.nav-tabs{padding:0 16px}.container{padding:0 13px}.card{padding:18px}}
+
+/* ================= BERANDA MURID (SENADA DENGAN WAKA) ================= */
+.murid-hero { background: var(--sage-900); border-radius: var(--radius-lg); padding: 46px 44px; color: #fff; display: flex; justify-content: space-between; align-items: center; margin-bottom: 32px; position: relative; overflow: hidden; box-shadow: 0 20px 50px rgba(29, 38, 29, 0.25); }
+.murid-hero::before { content: ''; position: absolute; right: -5%; top: -50%; width: 400px; height: 400px; background: radial-gradient(circle, rgba(109, 140, 109, 0.35) 0%, transparent 70%); border-radius: 50%; }
+.murid-hero::after { content: ''; position: absolute; left: -10%; bottom: -50%; width: 300px; height: 300px; background: radial-gradient(circle, rgba(255, 248, 214, 0.12) 0%, transparent 70%); border-radius: 50%; }
+.murid-hero-content { position: relative; z-index: 2; max-width: 650px; }
+.murid-hero h1 { color: #fff; font-size: 34px; margin: 0 0 14px; font-weight: 800; letter-spacing: -0.5px; }
+.murid-hero h1 span { color: var(--nav-yellow); }
+.murid-hero p { font-size: 15.5px; color: #b9c4b9; margin: 0 0 24px; line-height: 1.7; font-weight: 500; }
+.murid-hero-btn { background: #fff; color: var(--sage-900); padding: 13px 24px; border-radius: 50px; font-weight: 700; font-size: 13.5px; display: inline-flex; align-items: center; gap: 9px; transition: 0.25s; }
+.murid-hero-btn:hover { transform: translateY(-3px); box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25); background: var(--nav-yellow); }
+.murid-hero-btn svg { color: var(--sage-600); }
+.murid-hero-date { position: absolute; top: 30px; right: 38px; background: rgba(255, 255, 255, 0.1); backdrop-filter: blur(10px); padding: 8px 16px; border-radius: 50px; font-size: 12px; font-weight: 600; border: 1px solid rgba(255, 255, 255, 0.12); display: flex; align-items: center; gap: 7px; color: #fff; z-index: 2; }
+.murid-hero-date svg { color: var(--nav-yellow); }
+
+.grid-stat { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; margin-bottom: 32px; }
+.stat-box { background: #fff; border: 1px solid var(--sage-50); border-radius: var(--radius-lg); padding: 26px 24px; display: flex; flex-direction: column; transition: 0.25s; box-shadow: var(--shadow-sm); position: relative; overflow: hidden; }
+.stat-box:hover { transform: translateY(-4px); box-shadow: var(--shadow-md); }
+.stat-box .stat-icon { width: 48px; height: 48px; padding: 0; background: var(--sage-50); color: var(--sage-600); border-radius: 14px; display: flex; align-items: center; justify-content: center; margin-bottom: 18px; }
+.stat-box h3 { margin: 0 0 4px; font-size: 34px; color: var(--sage-900); font-weight: 800; line-height: 1; }
+.stat-box p { margin: 0; font-size: 13px; color: var(--sage-600); font-weight: 600; }
+
+.beranda-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 32px; }
+.panel-section { background: #fff; border-radius: var(--radius-lg); border: 1px solid var(--sage-50); padding: 30px; box-shadow: var(--shadow-sm); }
+.panel-title { font-size: 17px; font-weight: 800; color: var(--sage-900); margin-bottom: 22px; display: flex; align-items: center; justify-content: space-between; letter-spacing: -0.2px; gap: 12px; }
+.panel-title a { font-size: 12.5px; color: var(--sage-600); font-weight: 700; padding: 6px 12px; background: var(--sage-50); border-radius: 50px; transition: 0.2s; white-space: nowrap; }
+.panel-title a:hover { background: var(--sage-100); color: var(--sage-800); }
+
+.quick-action-list { display: flex; flex-direction: column; gap: 14px; }
+.quick-action-item { display: flex; align-items: center; gap: 16px; padding: 18px 20px; border-radius: var(--radius-md); border: 1px solid var(--sage-50); background: var(--sage-body); transition: 0.25s; }
+.quick-action-item:hover { background: #fff; border-color: var(--sage-300); transform: translateX(6px); box-shadow: var(--shadow-sm); }
+.quick-action-item .qa-icon { width: 48px; height: 48px; min-width: 48px; border-radius: 14px; background: #fff; color: var(--sage-600); display: flex; align-items: center; justify-content: center; box-shadow: var(--shadow-sm); }
+.quick-action-item .qa-text h4 { margin: 0 0 5px; font-size: 14.5px; color: var(--sage-900); font-weight: 700; }
+.quick-action-item .qa-text p { margin: 0; font-size: 12.5px; color: var(--sage-600); font-weight: 500; line-height: 1.45; }
+
+.mini-feed-item { padding: 15px 0; border-bottom: 1px solid var(--sage-50); display: flex; gap: 14px; align-items: flex-start; }
+.mini-feed-item:last-child { border-bottom: none; padding-bottom: 0; }
+.mini-feed-icon { width: 40px; height: 40px; min-width: 40px; border-radius: 12px; background: var(--sage-50); color: var(--sage-600); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.mini-feed-icon.pengumuman { background: var(--nav-yellow); color: #77651f; border: 1px solid var(--nav-yellow-dark); }
+.mini-feed-icon.quiz { background: #E3F2FD; color: #1565C0; }
+.mini-feed-content { flex: 1; min-width: 0; }
+.mini-feed-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 5px; }
+.mini-feed-content h5 { margin: 0; font-size: 14px; color: var(--sage-900); font-weight: 700; line-height: 1.4; }
+.mini-feed-content p { margin: 0; font-size: 12px; color: var(--sage-600); font-weight: 500; }
+.feed-type { font-size: 10px; padding: 3px 8px; border-radius: 6px; font-weight: 800; letter-spacing: 0.5px; text-transform: uppercase; flex-shrink: 0; background: var(--sage-50); color: var(--sage-600); }
+.feed-type.pengumuman { background: var(--nav-yellow); color: #77651f; border: 1px solid var(--nav-yellow-dark); }
+.feed-type.quiz { background: #E3F2FD; color: #1565C0; }
+.feed-empty { padding: 14px; background: var(--sage-body); border-radius: var(--radius-sm); text-align: center; font-size: 13px; color: var(--sage-300); font-weight: 600; }
+
+/* ================= DETAIL KELAS MURID ================= */
+.kelas-hero { position: relative; overflow: hidden; background: linear-gradient(135deg, #101711 0%, #1d261d 48%, #2f402f 100%); border-radius: var(--radius-lg); padding: 38px 40px; color: #fff; margin-bottom: 26px; box-shadow: 0 20px 45px rgba(16, 23, 17, 0.28); }
+.kelas-hero::before { content: ''; position: absolute; right: -6%; top: -55%; width: 360px; height: 360px; background: radial-gradient(circle, rgba(255, 248, 214, 0.18) 0%, transparent 68%); border-radius: 50%; }
+.kelas-hero::after { content: ''; position: absolute; left: -8%; bottom: -60%; width: 320px; height: 320px; background: radial-gradient(circle, rgba(109, 140, 109, 0.4) 0%, transparent 70%); border-radius: 50%; }
+.kelas-hero-mark { position: absolute; right: 26px; bottom: -24px; z-index: 1; color: rgba(255, 248, 214, 0.1); pointer-events: none; }
+.kelas-hero-top { position: relative; z-index: 2; display: flex; justify-content: space-between; align-items: center; gap: 14px; margin-bottom: 22px; }
+.kelas-back { display: inline-flex; align-items: center; gap: 7px; font-size: 12.5px; font-weight: 700; color: #dfe7df; padding: 7px 13px; border-radius: 50px; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.12); transition: 0.2s; }
+.kelas-back:hover { background: rgba(255, 255, 255, 0.16); color: #fff; }
+.kelas-status-chip { background: var(--nav-yellow); color: #77651f; border: 1px solid var(--nav-yellow-dark); padding: 6px 13px; border-radius: 50px; font-size: 11px; font-weight: 800; letter-spacing: 0.4px; text-transform: uppercase; white-space: nowrap; }
+.kelas-hero-content { position: relative; z-index: 2; max-width: 720px; }
+.kelas-eyebrow { display: inline-flex; align-items: center; gap: 7px; font-size: 11.5px; font-weight: 800; letter-spacing: 1.2px; text-transform: uppercase; color: var(--nav-yellow); margin-bottom: 10px; }
+.kelas-hero h1 { margin: 0 0 16px; font-size: 32px; line-height: 1.2; letter-spacing: -0.5px; color: #fff; font-weight: 800; }
+.kelas-hero-meta { display: flex; flex-wrap: wrap; gap: 10px; }
+.kelas-meta-item { display: inline-flex; align-items: center; gap: 7px; padding: 7px 12px; border-radius: 50px; background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.1); font-size: 12px; font-weight: 600; color: #dfe7df; }
+.kelas-meta-item svg { color: var(--nav-yellow); flex-shrink: 0; }
+.kelas-meta-item strong { color: #fff; font-weight: 700; }
+
+.kelas-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 22px; }
+.kelas-stat { background: #fff; border: 1px solid var(--sage-50); border-radius: var(--radius-md); padding: 20px; display: flex; align-items: center; gap: 15px; box-shadow: var(--shadow-sm); transition: 0.25s; }
+.kelas-stat:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); }
+.kelas-stat-icon { width: 46px; height: 46px; min-width: 46px; border-radius: 13px; display: flex; align-items: center; justify-content: center; background: var(--nav-yellow); color: #77651f; border: 1px solid var(--nav-yellow-dark); }
+.kelas-stat-icon.dark { background: var(--sage-900); color: var(--nav-yellow); border-color: var(--sage-900); }
+.kelas-stat-icon.green { background: var(--sage-50); color: var(--sage-600); border-color: var(--sage-100); }
+.kelas-stat-icon.warn { background: #FFF4D6; color: #b7791f; border-color: #F0D9A8; }
+.kelas-stat h3 { margin: 0 0 3px; font-size: 28px; line-height: 1; color: var(--sage-900); font-weight: 800; }
+.kelas-stat p { margin: 0; font-size: 12px; font-weight: 700; color: var(--sage-600); }
+
+.kkm-card { background: var(--nav-yellow); border: 1px solid var(--nav-yellow-dark); border-radius: var(--radius-lg); padding: 28px 30px; margin-bottom: 28px; display: grid; grid-template-columns: 0.9fr 1.4fr; gap: 28px; align-items: center; position: relative; overflow: hidden; box-shadow: var(--shadow-sm); }
+.kkm-card::after { content: ''; position: absolute; right: -40px; top: -60px; width: 180px; height: 180px; border-radius: 50%; background: rgba(255, 255, 255, 0.35); }
+.kkm-left, .kkm-right { position: relative; z-index: 2; }
+.kkm-eyebrow { display: inline-flex; align-items: center; gap: 7px; font-size: 11px; font-weight: 800; letter-spacing: 1.2px; text-transform: uppercase; color: #77651f; margin-bottom: 8px; }
+.kkm-left h2 { margin: 0 0 8px; font-size: 26px; color: var(--sage-900); font-weight: 800; letter-spacing: -0.4px; display: flex; align-items: center; gap: 9px; }
+.kkm-left h2 span { display: inline-flex; align-items: center; justify-content: center; min-width: 58px; padding: 3px 12px; border-radius: 50px; background: var(--sage-900); color: var(--nav-yellow); font-size: 22px; }
+.kkm-left p { margin: 0 0 8px; font-size: 13px; color: #5f5527; line-height: 1.6; font-weight: 500; }
+.kkm-note { font-size: 11.5px; color: #77651f; font-weight: 700; }
+.kkm-right { background: rgba(255, 255, 255, 0.6); border: 1px solid rgba(242, 231, 181, 0.9); border-radius: var(--radius-md); padding: 20px 22px; }
+.kkm-numbers { display: flex; gap: 26px; margin-bottom: 16px; }
+.kkm-num strong { display: block; font-size: 28px; line-height: 1; font-weight: 800; color: var(--sage-900); }
+.kkm-num span { font-size: 11.5px; font-weight: 700; color: var(--sage-600); }
+.kkm-num.tuntas strong { color: #15803d; }
+.kkm-num.tidak strong { color: #b7791f; }
+.kkm-progress-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 7px; font-size: 11.5px; font-weight: 700; color: #5f5527; }
+.kkm-progress-head strong { color: var(--sage-900); }
+.kkm-track { height: 9px; background: #fff; border: 1px solid #e8ddb4; border-radius: 50px; overflow: hidden; }
+.kkm-fill { height: 100%; background: linear-gradient(90deg, var(--sage-500), var(--sage-800)); border-radius: 50px; transition: width 0.4s ease; }
+.kkm-progress-note { margin: 8px 0 0; font-size: 11px; color: #77651f; font-weight: 600; }
+
+.tugas-section { background: #fff; border: 1px solid var(--sage-50); border-radius: var(--radius-lg); padding: 30px; box-shadow: var(--shadow-sm); }
+.tugas-section-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 22px; }
+.tugas-section-head h2 { margin: 0 0 5px; font-size: 20px; color: var(--sage-900); font-weight: 800; letter-spacing: -0.3px; }
+.tugas-section-head p { margin: 0; font-size: 13px; color: var(--sage-600); font-weight: 500; }
+.tugas-count { flex-shrink: 0; font-size: 11.5px; font-weight: 800; color: #77651f; background: var(--nav-yellow); border: 1px solid var(--nav-yellow-dark); padding: 7px 13px; border-radius: 50px; }
+.tugas-item { border: 1px solid var(--sage-50); border-left: 4px solid var(--sage-300); border-radius: var(--radius-md); padding: 18px 20px; margin-bottom: 14px; background: #fff; transition: 0.2s; }
+.tugas-item:last-child { margin-bottom: 0; }
+.tugas-item:hover { border-color: var(--sage-100); box-shadow: var(--shadow-sm); }
+.tugas-item.is-tidak-tuntas { border-left-color: #e3b04b; }
+.tugas-item-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; flex-wrap: wrap; }
+.tugas-item-title { display: flex; gap: 12px; align-items: flex-start; }
+.tugas-item-title > div { min-width: 0; }
+.tugas-item-icon { width: 38px; height: 38px; min-width: 38px; border-radius: 11px; background: var(--nav-yellow); color: #77651f; border: 1px solid var(--nav-yellow-dark); display: flex; align-items: center; justify-content: center; }
+.tugas-item-title h3 { margin: 0 0 5px; font-size: 15px; font-weight: 800; color: var(--sage-900); overflow-wrap: anywhere; }
+.tugas-meta { display: flex; flex-wrap: wrap; gap: 10px; font-size: 12px; color: var(--sage-600); font-weight: 600; }
+.tugas-meta span { display: inline-flex; align-items: center; gap: 5px; }
+.tugas-meta strong { color: var(--sage-800); }
+.tugas-meta .deadline-lewat { color: #b7791f; }
+.tugas-badges { display: flex; flex-wrap: wrap; gap: 7px; justify-content: flex-end; }
+.tugas-nilai { margin-top: 14px; padding: 12px 15px; background: var(--nav-yellow); border: 1px solid var(--nav-yellow-dark); border-radius: 12px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.tugas-nilai.is-tidak-tuntas { background: #FFFAF0; border-color: #F0D9A8; }
+.tugas-nilai-score { display: flex; align-items: baseline; gap: 3px; flex-shrink: 0; }
+.tugas-nilai-score span { font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.6px; color: #77651f; margin-right: 4px; }
+.tugas-nilai-score strong { font-size: 24px; line-height: 1; font-weight: 800; color: var(--sage-900); }
+.tugas-nilai-score small { font-size: 11px; font-weight: 700; color: #77651f; }
+.tugas-nilai-info { flex: 1; min-width: 200px; font-size: 12.5px; font-weight: 700; color: #5f5527; }
+.tugas-nilai-info .status-tuntas { color: #15803d; }
+.tugas-nilai-info .status-tidak { color: #b7791f; }
+.tugas-nilai-info em { display: block; margin-top: 4px; font-size: 12px; font-weight: 500; color: #5d4037; }
+.tugas-empty { text-align: center; padding: 40px 20px; background: var(--sage-body); border-radius: var(--radius-md); color: var(--sage-600); font-size: 13.5px; font-weight: 600; }
+
+/* ================= HALAMAN ABSENSI ================= */
+.absensi-stats, .tugas-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 16px; margin-bottom: 22px; }
+.kelas-stat-icon.soft { background: #EEF5EE; color: #4F6B4F; border-color: #DCE7DC; }
+.absen-form-wrap { margin-top: 14px; padding: 12px 15px; background: var(--nav-yellow); border: 1px solid var(--nav-yellow-dark); border-radius: 12px; }
+.absen-form { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.absen-form-label { font-size: 12px; font-weight: 700; color: #77651f; }
+.absen-form select { margin: 0; padding: 9px 13px; width: auto; min-width: 150px; background: #fff; border-color: var(--nav-yellow-dark); }
+.absen-form .btn { padding: 9px 18px; box-shadow: none; }
+.absen-note { margin: 12px 0 0; font-size: 12px; font-weight: 600; color: #b7791f; background: #FFFAF0; border: 1px solid #F0D9A8; border-radius: 10px; padding: 9px 13px; }
+
+/* ================= REKAP KEHADIRAN DI DETAIL KELAS ================= */
+.kehadiran-panel { background: #fff; border: 1px solid var(--sage-50); border-radius: var(--radius-lg); padding: 26px 30px; margin-bottom: 28px; box-shadow: var(--shadow-sm); }
+.kehadiran-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 20px; }
+.kehadiran-head h2 { margin: 0 0 5px; font-size: 20px; font-weight: 800; color: var(--sage-900); letter-spacing: -0.3px; }
+.kehadiran-head p { margin: 0; font-size: 13px; color: var(--sage-600); font-weight: 500; }
+.kehadiran-badge { flex-shrink: 0; font-size: 11.5px; font-weight: 800; color: #77651f; background: var(--nav-yellow); border: 1px solid var(--nav-yellow-dark); padding: 7px 13px; border-radius: 50px; }
+.kehadiran-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.kehadiran-item { padding: 16px; border-radius: var(--radius-md); border: 1px solid var(--sage-50); background: var(--sage-body); text-align: center; }
+.kehadiran-item strong { display: block; font-size: 24px; line-height: 1; font-weight: 800; color: var(--sage-900); margin-bottom: 5px; }
+.kehadiran-item span { font-size: 11.5px; font-weight: 700; color: var(--sage-600); }
+.kehadiran-item.hadir { background: #EEF8F0; border-color: #C8E6C9; }
+.kehadiran-item.hadir strong { color: #15803d; }
+.kehadiran-item.izin { background: var(--nav-yellow); border-color: var(--nav-yellow-dark); }
+.kehadiran-item.izin strong { color: #b7791f; }
+.kehadiran-item.sakit { background: #EEF5EE; border-color: #DCE7DC; }
+.kehadiran-item.alpa { background: #FFF4E5; border-color: #F0D9A8; }
+.kehadiran-item.alpa strong { color: #b7791f; }
+.kehadiran-note { margin: 14px 0 0; font-size: 11.5px; color: var(--sage-600); font-weight: 600; }
+
+/* ================= HALAMAN TUGAS ================= */
+.tugas-accordion { border: 1px solid var(--sage-50); border-left: 4px solid var(--sage-300); border-radius: var(--radius-md); margin-bottom: 14px; background: #fff; overflow: hidden; transition: 0.2s; }
+.tugas-accordion[open] { border-color: var(--sage-100); border-left-color: var(--sage-500); box-shadow: var(--shadow-sm); }
+.tugas-accordion:last-child { margin-bottom: 0; }
+.tugas-accordion summary { list-style: none; cursor: pointer; padding: 18px 20px; display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; flex-wrap: wrap; }
+.tugas-accordion summary::-webkit-details-marker { display: none; }
+.tugas-accordion summary::marker { content: ''; }
+.tugas-accordion summary:hover { background: #FAFCFA; }
+.tugas-accordion summary:focus-visible { outline: 2px solid var(--sage-300); outline-offset: -2px; }
+.tugas-accordion-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.tugas-chevron { width: 32px; height: 32px; min-width: 32px; border-radius: 50%; background: var(--sage-body); color: var(--sage-600); display: flex; align-items: center; justify-content: center; transition: transform 0.25s ease, background 0.25s ease, color 0.25s ease; }
+.tugas-accordion[open] .tugas-chevron { transform: rotate(180deg); background: var(--nav-yellow); color: #77651f; }
+.tugas-accordion-body { padding: 16px 20px 20px; border-top: 1px dashed var(--sage-50); }
+.tugas-detail-desc { margin: 0 0 14px; font-size: 13.5px; color: var(--ink); background: var(--sage-body); padding: 12px 15px; border-radius: 10px; border-left: 3px solid var(--sage-300); line-height: 1.6; }
+.tugas-detail-desc strong { display: block; margin-bottom: 4px; color: var(--sage-900); }
+.tugas-grade { padding: 12px 16px; background: var(--nav-yellow); border: 1px solid var(--nav-yellow-dark); border-radius: 12px; margin-bottom: 14px; }
+.tugas-grade-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 5px; }
+.tugas-grade-head strong { font-size: 14px; font-weight: 800; color: #77651f; }
+.tugas-grade p { margin: 0; font-size: 13px; color: #5d4037; line-height: 1.6; }
+.tugas-upload-wrap { margin-top: 14px; padding: 13px 15px; background: var(--sage-body); border: 1px dashed var(--sage-100); border-radius: 12px; }
+.tugas-upload-form { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 0; }
+.tugas-upload-form input[type="file"] { margin: 0; padding: 9px 11px; width: auto; flex: 1; min-width: 220px; background: #fff; }
+.tugas-upload-form .btn { padding: 10px 18px; white-space: nowrap; }
+.tugas-upload-note { margin: 10px 0 0; font-size: 11.5px; color: var(--sage-600); font-weight: 600; }
+.tugas-locked { margin: 12px 0 0; font-size: 12px; font-weight: 700; color: #b42318; background: #FFF4F2; border: 1px solid #FFD5CC; border-radius: 10px; padding: 10px 13px; }
+
+@media(max-width:768px){.header-top{padding:14px 20px;flex-wrap:wrap;gap:16px}.nav-tabs{padding:0 16px}.container{padding:0 13px}.card{padding:18px}.murid-hero{padding:32px 26px;flex-direction:column;align-items:flex-start}.murid-hero-date{position:relative;top:0;right:0;display:inline-flex;margin-bottom:18px}.murid-hero-content{margin:0 auto}.murid-hero h1{font-size:28px}.beranda-grid{grid-template-columns:1fr}.panel-section{padding:22px}.kelas-hero{padding:28px 24px}.kelas-hero h1{font-size:26px}.kelas-hero-top{flex-wrap:wrap}.kelas-hero-mark{display:none}.kkm-card{grid-template-columns:1fr;padding:24px;gap:18px}.tugas-section{padding:22px}.tugas-section-head{flex-direction:column}.tugas-badges{justify-content:flex-start}.kehadiran-panel{padding:22px}.kehadiran-head{flex-direction:column}.kehadiran-grid{grid-template-columns:1fr 1fr}.tugas-accordion summary{padding:16px}.tugas-accordion-body{padding:14px 16px 18px}.tugas-accordion-right{width:100%;justify-content:space-between}.tugas-upload-form input[type="file"]{min-width:100%}}
 </style>
 </head>
 <body>
@@ -584,209 +767,651 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:12px;bor
 <!-- ================= HALAMAN DETAIL KELAS ================= -->
 <?php elseif ($page === 'detail_kelas'): ?>
   <?php
-  $kid=(int)($_GET['id']??0);
-  $detail=stmt_row($koneksi,"SELECT k.*,l.nama nama_guru,COALESCE(ak.status,'disetujui') status_izin FROM kelas k JOIN anggota_kelas ak ON ak.kelas_id=k.id LEFT JOIN login l ON l.id=k.guru_id WHERE k.id=? AND ak.user_id=?",'ii',[$kid,$uid]);
+  $kid = (int)($_GET['id'] ?? 0);
+  $detail = stmt_row($koneksi, "SELECT k.*, l.nama nama_guru, COALESCE(ak.status,'disetujui') status_izin FROM kelas k JOIN anggota_kelas ak ON ak.kelas_id=k.id LEFT JOIN login l ON l.id=k.guru_id WHERE k.id=? AND ak.user_id=? LIMIT 1", 'ii', [$kid, $uid]);
   ?>
-  <div class="card">
-  <?php if (!$detail): ?><h2>Kelas tidak ditemukan</h2>
-  <?php elseif ($detail['status_izin']==='pending'): ?>
-    <h2>⏳ Sedang Menunggu Izin Guru</h2><p>Permintaan bergabung ke kelas <b><?= e($detail['nama_kelas']) ?></b> sudah dikirim. Tunggu persetujuan guru.</p>
-    <a class="btn btn-light" href="murid.php?page=kelas" style="margin-top:12px;">Kembali</a>
-  <?php elseif ($detail['status_izin']==='ditolak'): ?>
-    <h2>Permintaan Ditolak</h2><p>Guru belum menyetujui permintaan masuk kelas ini.</p><a class="btn" href="murid.php?page=kelas" style="margin-top:12px;">Kembali</a>
+  <?php if (!$detail): ?>
+    <div class="card">
+      <h2>Kelas tidak ditemukan</h2>
+      <p class="muted">Kelas ini tidak tersedia atau kamu belum terdaftar di dalamnya.</p>
+      <a class="btn btn-light" href="murid.php?page=kelas" style="margin-top:12px;">Kembali ke Kelas</a>
+    </div>
+  <?php elseif ($detail['status_izin'] === 'pending'): ?>
+    <div class="card" style="text-align:center; padding:48px 28px;">
+      <h2>⏳ Sedang Menunggu Izin Guru</h2>
+      <p class="muted">Permintaan bergabung ke kelas <b><?= e($detail['nama_kelas']) ?></b> sudah dikirim. Tunggu persetujuan guru.</p>
+      <a class="btn btn-light" href="murid.php?page=kelas" style="margin-top:12px;">Kembali</a>
+    </div>
+  <?php elseif ($detail['status_izin'] === 'ditolak'): ?>
+    <div class="card" style="text-align:center; padding:48px 28px;">
+      <h2>Permintaan Ditolak</h2>
+      <p class="muted">Guru belum menyetujui permintaan masuk kelas ini.</p>
+      <a class="btn" href="murid.php?page=kelas" style="margin-top:12px;">Kembali</a>
+    </div>
   <?php else: ?>
-    <h2><?= e($detail['nama_kelas']) ?></h2>
-    <p class="muted" style="margin-bottom:20px;">Guru Pengampu: <strong><?= e($detail['nama_guru']??'-') ?></strong></p>
-    
-    <h3 style="font-size:16px; margin-bottom:12px; border-bottom:2px dashed var(--line); padding-bottom:8px;">📄 Daftar Tugas di Kelas Ini</h3>
-    <?php 
-    $daftar=stmt_rows($koneksi,"
-        SELECT t.id, t.judul_tugas, t.deadline, pt.nilai, pt.feedback, pt.nama_file 
-        FROM tugas t 
-        LEFT JOIN pengumpulan_tugas pt ON pt.tugas_id=t.id AND pt.user_id=? 
+    <?php
+    // KKM sementara di-hardcode 75. Nanti bisa diambil dari pengaturan guru.
+    $kkm = 75;
+
+    $daftar = stmt_rows($koneksi, "
+        SELECT t.id, t.judul_tugas, t.deadline, pt.nilai, pt.feedback, pt.nama_file, pt.dikumpulkan_at
+        FROM tugas t
+        LEFT JOIN pengumpulan_tugas pt ON pt.tugas_id=t.id AND pt.user_id=?
         WHERE t.kelas_id=? ORDER BY t.id DESC
-    ",'ii',[$uid, $kid]); 
+    ", 'ii', [$uid, $kid]);
+
+    $rowAnggota = stmt_row($koneksi, "SELECT COUNT(*) jml FROM anggota_kelas WHERE kelas_id=? AND COALESCE(status,'disetujui')='disetujui'", 'i', [$kid]);
+    $jumlahAnggota = (int)($rowAnggota['jml'] ?? 0);
+
+    $totalTugas = count($daftar);
+    $sudahKumpul = 0;
+    $belumKumpul = 0;
+    $tuntas = 0;
+    $tidakTuntas = 0;
+
+    foreach ($daftar as $t) {
+        if (!empty($t['nama_file'])) { $sudahKumpul++; } else { $belumKumpul++; }
+        if ($t['nilai'] !== null && $t['nilai'] !== '') {
+            if ((float)$t['nilai'] < $kkm) { $tidakTuntas++; } else { $tuntas++; }
+        }
+    }
+    $sudahDinilai = $tuntas + $tidakTuntas;
+    $persenTuntas = $sudahDinilai > 0 ? (int)round(($tuntas / $sudahDinilai) * 100) : 0;
+
+    $absenKelas = stmt_rows($koneksi, "
+        SELECT a.id, a.tanggal, a.jam_selesai, ah.status
+        FROM absensi a
+        LEFT JOIN absensi_hadir ah ON ah.absensi_id=a.id AND ah.user_id=?
+        WHERE a.kelas_id=?
+    ", 'ii', [$uid, $kid]);
+
+    $hadirKelas = 0; $izinKelas = 0; $sakitKelas = 0; $alpaKelas = 0; $belumAbsenKelas = 0;
+    foreach ($absenKelas as $a) {
+        $st = strtolower(trim($a['status'] ?? ''));
+        if ($st === '' && !empty($a['jam_selesai'])) {
+            $selesai = strtotime(($a['tanggal'] ?? '') . ' ' . $a['jam_selesai']);
+            if ($selesai && time() > $selesai) { $st = 'alpa'; }
+        }
+        if ($st === 'hadir') { $hadirKelas++; }
+        elseif ($st === 'izin') { $izinKelas++; }
+        elseif ($st === 'sakit') { $sakitKelas++; }
+        elseif ($st === 'alpa') { $alpaKelas++; }
+        else { $belumAbsenKelas++; }
+    }
+    $totalAbsenKelas = count($absenKelas);
+    $tercatatKelas = $hadirKelas + $izinKelas + $sakitKelas + $alpaKelas;
+    $persenHadirKelas = $tercatatKelas > 0 ? (int)round(($hadirKelas / $tercatatKelas) * 100) : 0;
     ?>
-    <?php if (!$daftar): ?>
-      <p class="muted">Belum ada tugas di kelas ini.</p>
-    <?php else: foreach($daftar as $t): 
-      $is_expired = (!empty($t['deadline']) && strtotime($t['deadline']) < time());
-    ?>
-      <div style="padding:14px; border:1px solid var(--line); border-radius:12px; margin-bottom:12px; background:#FAFCFA;">
-        <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:10px;">
-          <div>
-            <b style="font-size:15px; color:var(--sage-900);"><?= e($t['judul_tugas']) ?></b>
-            <p class="muted" style="margin-top:4px;">
-              Deadline: <strong style="color:<?= $is_expired ? '#C62828' : 'var(--sage-800)' ?>;"><?= e(tanggal_id($t['deadline']??'', true)) ?></strong>
-            </p>
-          </div>
-          <div>
-            <?php if (!empty($t['nama_file'])): ?>
-              <span class="badge-status badge-hijau">✔ Sudah Dikumpul</span>
-            <?php else: ?>
-              <span class="badge-status <?= $is_expired ? 'badge-merah' : 'badge-kuning' ?>">
-                <?= $is_expired ? '🔴 Terlewat Deadline' : '⏳ Belum Dikumpul' ?>
-              </span>
-            <?php endif; ?>
-          </div>
+
+    <div class="kelas-hero">
+        <div class="kelas-hero-mark"><?= svg_icon('graduation', 160, 1.2) ?></div>
+        <div class="kelas-hero-top">
+            <a href="murid.php?page=kelas" class="kelas-back">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+                Kembali ke Kelas
+            </a>
+            <span class="kelas-status-chip">Kelas Aktif</span>
+        </div>
+        <div class="kelas-hero-content">
+            <span class="kelas-eyebrow">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                Detail Kelas
+            </span>
+            <h1><?= e($detail['nama_kelas']) ?></h1>
+            <div class="kelas-hero-meta">
+                <span class="kelas-meta-item">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                    Guru: <strong><?= e($detail['nama_guru'] ?? '-') ?></strong>
+                </span>
+                <?php if (!empty($detail['tahun_ajaran'])): ?>
+                    <span class="kelas-meta-item">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                        TA <strong><?= e($detail['tahun_ajaran']) ?></strong>
+                    </span>
+                <?php endif; ?>
+                <span class="kelas-meta-item">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                    <strong><?= $jumlahAnggota ?></strong> Anggota
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <div class="kelas-stats">
+        <div class="kelas-stat">
+            <div class="kelas-stat-icon dark">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            </div>
+            <div><h3><?= $jumlahAnggota ?></h3><p>Anggota Kelas</p></div>
+        </div>
+        <div class="kelas-stat">
+            <div class="kelas-stat-icon"><?= svg_icon('clipboard', 22, 2) ?></div>
+            <div><h3><?= $totalTugas ?></h3><p>Total Tugas</p></div>
+        </div>
+        <div class="kelas-stat">
+            <div class="kelas-stat-icon green">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            </div>
+            <div><h3><?= $sudahKumpul ?></h3><p>Sudah Dikumpulkan</p></div>
+        </div>
+        <div class="kelas-stat">
+            <div class="kelas-stat-icon warn">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            </div>
+            <div><h3><?= $belumKumpul ?></h3><p>Belum Dikumpulkan</p></div>
+        </div>
+    </div>
+
+    <div class="kkm-card">
+        <div class="kkm-left">
+            <span class="kkm-eyebrow">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+                Ketuntasan Nilai
+            </span>
+            <h2>KKM <span><?= $kkm ?></span></h2>
+            <p>Ambang batas ketuntasan nilai tugas saat ini. Nilai di bawah KKM dihitung belum tuntas.</p>
+            <span class="kkm-note">⚙️ KKM dapat diatur oleh guru.</span>
+        </div>
+        <div class="kkm-right">
+            <div class="kkm-numbers">
+                <div class="kkm-num tuntas"><strong><?= $tuntas ?></strong><span>Tuntas</span></div>
+                <div class="kkm-num tidak"><strong><?= $tidakTuntas ?></strong><span>Belum Tuntas</span></div>
+            </div>
+            <div class="kkm-progress">
+                <div class="kkm-progress-head"><span>Progres Ketuntasan</span><strong><?= $persenTuntas ?>%</strong></div>
+                <div class="kkm-track"><div class="kkm-fill" style="width: <?= $persenTuntas ?>%;"></div></div>
+                <p class="kkm-progress-note"><?= $sudahDinilai ?> tugas sudah dinilai dari <?= $totalTugas ?> tugas di kelas ini.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="kehadiran-panel">
+        <div class="kehadiran-head">
+            <div>
+                <span class="kkm-eyebrow">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                    Kehadiran Saya
+                </span>
+                <h2>Rekap Absensi di Kelas Ini</h2>
+                <p>Ringkasan kehadiranmu pada sesi absensi kelas <?= e($detail['nama_kelas']) ?>.</p>
+            </div>
+            <span class="kehadiran-badge"><?= $persenHadirKelas ?>% Hadir</span>
+        </div>
+        <div class="kehadiran-grid">
+            <div class="kehadiran-item hadir"><strong><?= $hadirKelas ?></strong><span>Hadir</span></div>
+            <div class="kehadiran-item izin"><strong><?= $izinKelas ?></strong><span>Izin</span></div>
+            <div class="kehadiran-item sakit"><strong><?= $sakitKelas ?></strong><span>Sakit</span></div>
+            <div class="kehadiran-item alpa"><strong><?= $alpaKelas ?></strong><span>Alpa</span></div>
+        </div>
+        <p class="kehadiran-note"><?= $tercatatKelas ?> sesi tercatat dari <?= $totalAbsenKelas ?> sesi · <?= $belumAbsenKelas ?> sesi belum diisi.</p>
+    </div>
+
+    <div class="tugas-section">
+        <div class="tugas-section-head">
+            <div>
+                <h2>Daftar Tugas</h2>
+                <p>Pantau deadline, status pengumpulan, dan nilai tugasmu di kelas ini.</p>
+            </div>
+            <span class="tugas-count"><?= $totalTugas ?> Tugas</span>
         </div>
 
-        <!-- TAMPILAN NILAI & FEEDBACK DARI GURU -->
-        <?php if ($t['nilai'] !== null && $t['nilai'] !== ''): ?>
-          <div style="margin-top:12px; padding:10px 14px; background:#FFF8E1; border:1px solid #FFE082; border-radius:8px; display:flex; gap:12px; align-items:center; flex-wrap:wrap;">
-            <span style="font-size:14px; font-weight:800; color:#F57F17;">⭐ Nilai Guru: <?= (int)$t['nilai'] ?> / 100</span>
-            <?php if (!empty($t['feedback'])): ?>
-              <span style="font-size:13px; color:#5D4037;">📝 Feedback: <em>"<?= e($t['feedback']) ?>"</em></span>
-            <?php endif; ?>
-          </div>
-        <?php endif; ?>
-      </div>
-    <?php endforeach; endif; ?>
+        <?php if (!$daftar): ?>
+            <div class="tugas-empty">Belum ada tugas di kelas ini.</div>
+        <?php else: foreach($daftar as $t):
+            $is_expired = (!empty($t['deadline']) && strtotime($t['deadline']) < time());
+            $nilai = ($t['nilai'] !== null && $t['nilai'] !== '') ? (float)$t['nilai'] : null;
+            $is_tuntas = ($nilai !== null && $nilai >= $kkm);
+            $is_tidak_tuntas = ($nilai !== null && $nilai < $kkm);
+        ?>
+            <div class="tugas-item <?= $is_tidak_tuntas ? 'is-tidak-tuntas' : '' ?>">
+                <div class="tugas-item-top">
+                    <div class="tugas-item-title">
+                        <div class="tugas-item-icon"><?= svg_icon('clipboard', 18, 2) ?></div>
+                        <div>
+                            <h3><?= e($t['judul_tugas']) ?></h3>
+                            <div class="tugas-meta">
+                                <span>
+                                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                                    Deadline: <strong class="<?= $is_expired ? 'deadline-lewat' : '' ?>"><?= e(tanggal_id($t['deadline'] ?? '', true)) ?></strong>
+                                </span>
+                                <?php if (!empty($t['dikumpulkan_at'])): ?>
+                                    <span>
+                                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                                        Dikumpulkan: <strong><?= e(tanggal_id($t['dikumpulkan_at'], true)) ?></strong>
+                                    </span>
+                                <?php endif; ?>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="tugas-badges">
+                        <?php if (!empty($t['nama_file'])): ?>
+                            <span class="badge-status badge-hijau">✔ Sudah Dikumpul</span>
+                        <?php else: ?>
+                            <span class="badge-status <?= $is_expired ? 'badge-merah' : 'badge-kuning' ?>">
+                                <?= $is_expired ? '🔴 Terlewat Deadline' : '⏳ Belum Dikumpul' ?>
+                            </span>
+                        <?php endif; ?>
+                    </div>
+                </div>
+
+                <?php if ($nilai !== null): ?>
+                    <div class="tugas-nilai <?= $is_tuntas ? '' : 'is-tidak-tuntas' ?>">
+                        <div class="tugas-nilai-score">
+                            <span>Nilai</span>
+                            <strong><?= (int)$t['nilai'] ?></strong>
+                            <small>/100</small>
+                        </div>
+                        <div class="tugas-nilai-info">
+                            <span class="<?= $is_tuntas ? 'status-tuntas' : 'status-tidak' ?>">
+                                <?= $is_tuntas ? '✅ Tuntas KKM ('.$kkm.')' : '⚠️ Belum tuntas KKM ('.$kkm.')' ?>
+                            </span>
+                            <?php if (!empty($t['feedback'])): ?>
+                                <em>“<?= e($t['feedback']) ?>”</em>
+                            <?php endif; ?>
+                        </div>
+                    </div>
+                <?php endif; ?>
+            </div>
+        <?php endforeach; endif; ?>
+    </div>
   <?php endif; ?>
-  </div>
 
 <!-- ================= HALAMAN ABSENSI (BERBASIS WAKTU) ================= -->
 <?php elseif ($page === 'absensi'): ?>
-  <div class="card">
-    <h2>Absensi Kehadiran Murid</h2>
-    <p class="muted" style="margin-bottom:20px;">Isi kehadiran sesuai rentang waktu yang telah dibuka oleh guru. Sistem akan otomatis mengunci sesi dan menandai <strong>ALPA</strong> jika jam selesai terlewat.</p>
-    
-    <?php 
-    $absen = $inKelas !== '0' ? stmt_rows($koneksi, "
-        SELECT a.id, a.judul_absensi, a.tanggal, a.jam_mulai, a.jam_selesai, k.nama_kelas, ah.status 
-        FROM absensi a 
-        JOIN kelas k ON k.id=a.kelas_id 
-        LEFT JOIN absensi_hadir ah ON ah.absensi_id=a.id AND ah.user_id=? 
-        WHERE a.kelas_id IN ($inKelas) 
-        ORDER BY a.tanggal DESC, a.jam_mulai DESC
-    ", 'i', [$uid]) : []; 
-    ?>
-    
-    <?php if (!$absen): ?>
-      <p class="muted">Belum ada sesi absensi yang dibuka oleh guru.</p>
-    <?php else: foreach($absen as $a): 
-        $nowStr = date('Y-m-d H:i:s');
-        $waktuMulai = $a['tanggal'] . ' ' . $a['jam_mulai'];
-        $waktuSelesai = $a['tanggal'] . ' ' . $a['jam_selesai'];
-        
-        $belumDimulai = ($nowStr < $waktuMulai);
-        $sudahSelesai = ($nowStr > $waktuSelesai);
-        $st = strtolower(trim($a['status'] ?? ''));
-    ?>
-      <div style="padding:16px; border:1px solid var(--line); border-radius:14px; margin-bottom:14px; background:#FFFFFF; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;">
-        <div>
-          <b style="font-size:16px; color:var(--sage-900);"><?= e($a['judul_absensi']) ?></b>
-          <p class="muted" style="margin-top:4px;">
-            📍 Kelas: <strong><?= e($a['nama_kelas']) ?></strong> &nbsp;|&nbsp; 📅 <?= date('d M Y', strtotime($a['tanggal'])) ?>
-          </p>
-          <p class="muted" style="margin-top:2px;">
-            ⏰ Jam: <strong><?= substr($a['jam_mulai'],0,5) ?> - <?= substr($a['jam_selesai'],0,5) ?> WIB</strong>
-          </p>
-        </div>
+  <?php
+  $absen = $inKelas !== '0' ? stmt_rows($koneksi, "
+      SELECT a.id, a.judul_absensi, a.tanggal, a.jam_mulai, a.jam_selesai, k.nama_kelas, ah.status
+      FROM absensi a
+      JOIN kelas k ON k.id=a.kelas_id
+      LEFT JOIN absensi_hadir ah ON ah.absensi_id=a.id AND ah.user_id=?
+      WHERE a.kelas_id IN ($inKelas)
+      ORDER BY a.tanggal DESC, a.jam_mulai DESC
+  ", 'i', [$uid]) : [];
 
-        <div>
-          <?php if (!empty($st)): ?>
-            <?php if ($st === 'hadir'): ?>
-              <span class="badge-status badge-hijau" style="font-size:13px;">🟢 HADIR</span>
-            <?php elseif ($st === 'izin'): ?>
-              <span class="badge-status badge-kuning" style="font-size:13px;">🟡 IZIN</span>
-            <?php elseif ($st === 'sakit'): ?>
-              <span class="badge-status badge-biru" style="font-size:13px;">🔵 SAKIT</span>
-            <?php elseif ($st === 'alpa'): ?>
-              <span class="badge-status badge-merah" style="font-size:13px;">🔴 ALPA (Waktu Terlewat)</span>
-            <?php endif; ?>
-          <?php else: ?>
-            <?php if ($belumDimulai): ?>
-              <span class="badge-status badge-abu" style="font-size:12px;">⏳ Sesi Belum Dimulai</span>
-            <?php elseif ($sudahSelesai): ?>
-              <span class="badge-status badge-merah" style="font-size:12px;">🔴 ALPA (Batas Waktu Habis)</span>
-            <?php else: ?>
-              <form method="post" style="display:flex; gap:8px; align-items:center;">
-                <input type="hidden" name="absensi_id" value="<?= (int)$a['id'] ?>">
-                <select name="status" style="margin:0; padding:8px 12px; width:auto;">
-                  <option value="hadir">Hadir</option>
-                  <option value="izin">Izin</option>
-                  <option value="sakit">Sakit</option>
-                </select>
-                <button class="btn" name="isi_absen" style="padding:8px 16px;">Kirim Absen</button>
-              </form>
-            <?php endif; ?>
-          <?php endif; ?>
-        </div>
+  $totalSesi = count($absen);
+  $jumlahHadir = 0;
+  $jumlahIzin = 0;
+  $jumlahSakit = 0;
+  $jumlahAlpa = 0;
+  $belumDiisi = 0;
+
+  foreach ($absen as $a) {
+      $st = strtolower(trim($a['status'] ?? ''));
+      if ($st === '' && !empty($a['jam_selesai'])) {
+          $selesai = strtotime(($a['tanggal'] ?? '') . ' ' . $a['jam_selesai']);
+          if ($selesai && time() > $selesai) { $st = 'alpa'; }
+      }
+      if ($st === 'hadir') { $jumlahHadir++; }
+      elseif ($st === 'izin') { $jumlahIzin++; }
+      elseif ($st === 'sakit') { $jumlahSakit++; }
+      elseif ($st === 'alpa') { $jumlahAlpa++; }
+      else { $belumDiisi++; }
+  }
+  $totalTercatat = $jumlahHadir + $jumlahIzin + $jumlahSakit + $jumlahAlpa;
+  $persenHadir = $totalTercatat > 0 ? (int)round(($jumlahHadir / $totalTercatat) * 100) : 0;
+  $jumlahTidakHadir = $jumlahIzin + $jumlahSakit + $jumlahAlpa;
+  ?>
+
+  <div class="kelas-hero">
+      <div class="kelas-hero-mark">
+          <svg width="160" height="160" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
       </div>
-    <?php endforeach; endif; ?>
+      <div class="kelas-hero-top">
+          <a href="murid.php?page=beranda" class="kelas-back">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+              Kembali ke Beranda
+          </a>
+          <span class="kelas-status-chip">Kehadiran <?= $persenHadir ?>%</span>
+      </div>
+      <div class="kelas-hero-content">
+          <span class="kelas-eyebrow">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              Absensi Kehadiran
+          </span>
+          <h1>Rekap Absensi Saya</h1>
+          <p>Pantau kehadiranmu di setiap sesi yang dibuka guru. Sesi yang terlewat otomatis ditandai <strong style="color: var(--nav-yellow);">ALPA</strong>.</p>
+          <div class="kelas-hero-meta">
+              <span class="kelas-meta-item">Total <strong><?= $totalSesi ?></strong> Sesi</span>
+              <span class="kelas-meta-item">Hadir <strong><?= $jumlahHadir ?></strong> Sesi</span>
+              <span class="kelas-meta-item">Tercatat <strong><?= $totalTercatat ?></strong> Sesi</span>
+          </div>
+      </div>
+  </div>
+
+  <div class="absensi-stats">
+      <div class="kelas-stat">
+          <div class="kelas-stat-icon dark">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          </div>
+          <div><h3><?= $totalSesi ?></h3><p>Total Absensi</p></div>
+      </div>
+      <div class="kelas-stat">
+          <div class="kelas-stat-icon green">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+          </div>
+          <div><h3><?= $jumlahHadir ?></h3><p>Hadir</p></div>
+      </div>
+      <div class="kelas-stat">
+          <div class="kelas-stat-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          </div>
+          <div><h3><?= $jumlahIzin ?></h3><p>Izin</p></div>
+      </div>
+      <div class="kelas-stat">
+          <div class="kelas-stat-icon soft">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+          </div>
+          <div><h3><?= $jumlahSakit ?></h3><p>Sakit</p></div>
+      </div>
+      <div class="kelas-stat">
+          <div class="kelas-stat-icon warn">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          </div>
+          <div><h3><?= $jumlahAlpa ?></h3><p>Alpa</p></div>
+      </div>
+  </div>
+
+  <div class="kkm-card">
+      <div class="kkm-left">
+          <span class="kkm-eyebrow">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+              Rekap Kehadiran
+          </span>
+          <h2>Hadir <span><?= $persenHadir ?>%</span></h2>
+          <p>Persentase dihitung dari sesi absensi yang sudah memiliki status kehadiran.</p>
+          <span class="kkm-note">🔔 Sesi yang melewati batas waktu otomatis ditandai ALPA.</span>
+      </div>
+      <div class="kkm-right">
+          <div class="kkm-numbers">
+              <div class="kkm-num tuntas"><strong><?= $jumlahHadir ?></strong><span>Hadir</span></div>
+              <div class="kkm-num tidak"><strong><?= $jumlahTidakHadir ?></strong><span>Tidak Hadir</span></div>
+          </div>
+          <div class="kkm-progress">
+              <div class="kkm-progress-head"><span>Progres Kehadiran</span><strong><?= $persenHadir ?>%</strong></div>
+              <div class="kkm-track"><div class="kkm-fill" style="width: <?= $persenHadir ?>%;"></div></div>
+              <p class="kkm-progress-note"><?= $totalTercatat ?> sesi tercatat dari <?= $totalSesi ?> sesi · <?= $belumDiisi ?> sesi belum diisi.</p>
+          </div>
+      </div>
+  </div>
+
+  <div class="tugas-section">
+      <div class="tugas-section-head">
+          <div>
+              <h2>Riwayat Sesi Absensi</h2>
+              <p>Isi kehadiran sesuai rentang waktu yang dibuka guru. Sesi yang terlewat otomatis ditandai ALPA.</p>
+          </div>
+          <span class="tugas-count"><?= $totalSesi ?> Sesi</span>
+      </div>
+
+      <?php if (!$absen): ?>
+          <div class="tugas-empty">Belum ada sesi absensi yang dibuka oleh guru.</div>
+      <?php else: foreach($absen as $a):
+          $nowStr = date('Y-m-d H:i:s');
+          $punyaWaktu = !empty($a['jam_mulai']) && !empty($a['jam_selesai']);
+          $waktuMulai = $a['tanggal'] . ' ' . $a['jam_mulai'];
+          $waktuSelesai = $a['tanggal'] . ' ' . $a['jam_selesai'];
+          $belumDimulai = $punyaWaktu && ($nowStr < $waktuMulai);
+          $sudahSelesai = $punyaWaktu && ($nowStr > $waktuSelesai);
+          $st = strtolower(trim($a['status'] ?? ''));
+      ?>
+          <div class="tugas-item">
+              <div class="tugas-item-top">
+                  <div class="tugas-item-title">
+                      <div class="tugas-item-icon">
+                          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+                      </div>
+                      <div>
+                          <h3><?= e($a['judul_absensi']) ?></h3>
+                          <div class="tugas-meta">
+                              <span>📍 Kelas: <strong><?= e($a['nama_kelas']) ?></strong></span>
+                              <span>📅 <?= date('d M Y', strtotime($a['tanggal'])) ?></span>
+                              <?php if (!empty($a['jam_mulai']) && !empty($a['jam_selesai'])): ?>
+                                  <span>⏰ <strong><?= substr($a['jam_mulai'],0,5) ?> - <?= substr($a['jam_selesai'],0,5) ?> WIB</strong></span>
+                              <?php endif; ?>
+                          </div>
+                      </div>
+                  </div>
+                  <div class="tugas-badges">
+                      <?php if ($st === 'hadir'): ?>
+                          <span class="badge-status badge-hijau">🟢 HADIR</span>
+                      <?php elseif ($st === 'izin'): ?>
+                          <span class="badge-status badge-kuning">🟡 IZIN</span>
+                      <?php elseif ($st === 'sakit'): ?>
+                          <span class="badge-status badge-sage">🩺 SAKIT</span>
+                      <?php elseif ($st === 'alpa'): ?>
+                          <span class="badge-status badge-merah">🔴 ALPA</span>
+                      <?php elseif ($belumDimulai): ?>
+                          <span class="badge-status badge-abu">⏳ Belum Dimulai</span>
+                      <?php elseif ($sudahSelesai): ?>
+                          <span class="badge-status badge-merah">🔴 ALPA (Waktu Habis)</span>
+                      <?php else: ?>
+                          <span class="badge-status badge-kuning">⏳ Belum Diisi</span>
+                      <?php endif; ?>
+                  </div>
+              </div>
+
+              <?php if (empty($st) && !$belumDimulai && !$sudahSelesai): ?>
+                  <div class="absen-form-wrap">
+                      <form method="post" class="absen-form">
+                          <input type="hidden" name="absensi_id" value="<?= (int)$a['id'] ?>">
+                          <span class="absen-form-label">Pilih status kehadiran:</span>
+                          <select name="status" aria-label="Status kehadiran">
+                              <option value="hadir">Hadir</option>
+                              <option value="izin">Izin</option>
+                              <option value="sakit">Sakit</option>
+                          </select>
+                          <button class="btn" name="isi_absen">Kirim Absen</button>
+                      </form>
+                  </div>
+              <?php elseif ($st === 'alpa'): ?>
+                  <p class="absen-note">Sesi ini sudah ditutup dan kamu tercatat ALPA karena melewati batas waktu.</p>
+              <?php endif; ?>
+          </div>
+      <?php endforeach; endif; ?>
   </div>
 
 <!-- ================= HALAMAN TUGAS (DENGAN NILAI & FEEDBACK GURU) ================= -->
 <?php elseif ($page === 'tugas'): ?>
-  <div class="card">
-    <h2>Daftar Tugas Murid</h2>
-    <p class="muted" style="margin-bottom:20px;">Unggah hasil pengerjaan tugasmu sebelum deadline terlewat, dan lihat nilai serta feedback dari guru pengampu.</p>
-    
-    <?php 
-    $tugas = $inKelas !== '0' ? stmt_rows($koneksi, "
-        SELECT t.id, t.judul_tugas, t.deadline, t.deskripsi, k.nama_kelas, pt.nama_file, pt.nilai, pt.feedback, pt.dikumpulkan_at 
-        FROM tugas t 
-        JOIN kelas k ON k.id=t.kelas_id 
-        LEFT JOIN pengumpulan_tugas pt ON pt.tugas_id=t.id AND pt.user_id=? 
-        WHERE t.kelas_id IN ($inKelas) 
-        ORDER BY t.id DESC
-    ", 'i', [$uid]) : []; 
-    ?>
-    
-    <?php if (!$tugas): ?>
-      <p class="muted">Belum ada tugas tersedia.</p>
-    <?php else: foreach($tugas as $t): 
-        $is_expired = (!empty($t['deadline']) && strtotime($t['deadline']) < time());
-        $sudah_kumpul = !empty($t['nama_file']);
-    ?>
-      <div style="padding:18px; border:1px solid var(--line); border-radius:14px; margin-bottom:16px; background:#FFFFFF;">
-        <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px; margin-bottom:10px;">
-          <div>
-            <b style="font-size:16px; color:var(--sage-900);"><?= e($t['judul_tugas']) ?></b>
-            <p class="muted" style="margin-top:4px;">📍 Kelas: <strong><?= e($t['nama_kelas']) ?></strong> &nbsp;|&nbsp; Deadline: <strong style="color:<?= $is_expired ? '#C62828' : 'var(--sage-800)' ?>;"><?= e(tanggal_id($t['deadline']??'', true)) ?></strong></p>
-          </div>
-          <div>
-            <?php if ($sudah_kumpul): ?>
-              <span class="badge-status badge-hijau">✔ Sudah Dikumpulkan</span>
-            <?php else: ?>
-              <span class="badge-status <?= $is_expired ? 'badge-merah' : 'badge-kuning' ?>">
-                <?= $is_expired ? '🔴 Terkunci (Terlewat Deadline)' : '⏳ Belum Dikumpulkan' ?>
-              </span>
-            <?php endif; ?>
-          </div>
-        </div>
+  <?php
+  $tugas = $inKelas !== '0' ? stmt_rows($koneksi, "
+      SELECT t.id, t.judul_tugas, t.deadline, t.deskripsi, k.nama_kelas, pt.nama_file, pt.nilai, pt.feedback, pt.dikumpulkan_at
+      FROM tugas t
+      JOIN kelas k ON k.id=t.kelas_id
+      LEFT JOIN pengumpulan_tugas pt ON pt.tugas_id=t.id AND pt.user_id=?
+      WHERE t.kelas_id IN ($inKelas)
+      ORDER BY t.id DESC
+  ", 'i', [$uid]) : [];
 
-        <?php if (!empty($t['deskripsi'])): ?>
-          <p style="font-size:13.5px; color:var(--ink); background:var(--sage-body); padding:10px 14px; border-radius:8px; margin-bottom:12px; border-left:3px solid var(--sage-300);">
-            <strong>Instruksi Guru:</strong><br><?= nl2br(e($t['deskripsi'])) ?>
-          </p>
-        <?php endif; ?>
+  // KKM sementara di-hardcode 75. Nanti bisa diambil dari pengaturan guru.
+  $kkm = 75;
+  $totalTugas = count($tugas);
+  $sudahKumpulTugas = 0;
+  $belumKumpulTugas = 0;
+  $tuntasTugas = 0;
+  $tidakTuntasTugas = 0;
 
-        <!-- PENILAIAN DARI GURU -->
-        <?php if ($t['nilai'] !== null && $t['nilai'] !== ''): ?>
-          <div style="padding:12px 16px; background:#FFF8E1; border:1px solid #FFE082; border-radius:10px; margin-bottom:12px;">
-            <span style="font-size:14px; font-weight:800; color:#F57F17; display:block; margin-bottom:4px;">💯 Nilai Guru: <?= (int)$t['nilai'] ?> / 100</span>
-            <?php if (!empty($t['feedback'])): ?>
-              <span style="font-size:13px; color:#5D4037;">💬 Feedback: <em>"<?= e($t['feedback']) ?>"</em></span>
-            <?php endif; ?>
-          </div>
-        <?php endif; ?>
+  foreach ($tugas as $t) {
+      if (!empty($t['nama_file'])) { $sudahKumpulTugas++; } else { $belumKumpulTugas++; }
+      if ($t['nilai'] !== null && $t['nilai'] !== '') {
+          if ((float)$t['nilai'] < $kkm) { $tidakTuntasTugas++; } else { $tuntasTugas++; }
+      }
+  }
+  $sudahDinilaiTugas = $tuntasTugas + $tidakTuntasTugas;
+  $persenTuntasTugas = $sudahDinilaiTugas > 0 ? (int)round(($tuntasTugas / $sudahDinilaiTugas) * 100) : 0;
+  $persenKumpul = $totalTugas > 0 ? (int)round(($sudahKumpulTugas / $totalTugas) * 100) : 0;
+  ?>
 
-        <!-- FORM KUMPULKAN TUGAS -->
-        <?php if (!$is_expired || $sudah_kumpul): ?>
-          <form method="post" enctype="multipart/form-data" style="margin-top:10px; display:flex; gap:12px; align-items:center; flex-wrap:wrap;">
-            <input type="hidden" name="tugas_id" value="<?= (int)$t['id'] ?>">
-            <input type="file" name="file_tugas" style="margin:0; width:auto; flex:1; min-width:220px;" required>
-            <button class="btn" name="kumpulkan_tugas" style="white-space:nowrap;">
-              <?= $sudah_kumpul ? 'Ubah File Tugas' : 'Kumpulkan Tugas' ?>
-            </button>
-          </form>
-        <?php else: ?>
-          <p style="font-size:12px; color:#C62828; font-weight:700; margin-top:8px;">Batas waktu telah habis. Kamu tidak dapat mengunggah berkas lagi.</p>
-        <?php endif; ?>
+  <div class="kelas-hero">
+      <div class="kelas-hero-mark"><?= svg_icon('clipboard', 160, 1.2) ?></div>
+      <div class="kelas-hero-top">
+          <a href="murid.php?page=beranda" class="kelas-back">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+              Kembali ke Beranda
+          </a>
+          <span class="kelas-status-chip"><?= $persenKumpul ?>% Dikumpulkan</span>
       </div>
-    <?php endforeach; endif; ?>
+      <div class="kelas-hero-content">
+          <span class="kelas-eyebrow">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg>
+              Daftar Tugas
+          </span>
+          <h1>Tugas Saya</h1>
+          <p>Pantau deadline, status pengumpulan, dan nilai tugasmu. Klik kartu tugas untuk membuka detail, melihat nilai, dan mengumpulkan berkas.</p>
+          <div class="kelas-hero-meta">
+              <span class="kelas-meta-item">Total <strong><?= $totalTugas ?></strong> Tugas</span>
+              <span class="kelas-meta-item">Sudah <strong><?= $sudahKumpulTugas ?></strong> Dikumpulkan</span>
+              <span class="kelas-meta-item">Belum <strong><?= $belumKumpulTugas ?></strong> Dikumpulkan</span>
+          </div>
+      </div>
+  </div>
+
+  <div class="tugas-stats">
+      <div class="kelas-stat">
+          <div class="kelas-stat-icon dark"><?= svg_icon('clipboard', 22, 2) ?></div>
+          <div><h3><?= $totalTugas ?></h3><p>Total Tugas</p></div>
+      </div>
+      <div class="kelas-stat">
+          <div class="kelas-stat-icon green">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+          </div>
+          <div><h3><?= $sudahKumpulTugas ?></h3><p>Sudah Dikumpulkan</p></div>
+      </div>
+      <div class="kelas-stat">
+          <div class="kelas-stat-icon warn">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          </div>
+          <div><h3><?= $belumKumpulTugas ?></h3><p>Belum Dikumpulkan</p></div>
+      </div>
+      <div class="kelas-stat">
+          <div class="kelas-stat-icon green">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/></svg>
+          </div>
+          <div><h3><?= $tuntasTugas ?></h3><p>Tuntas</p></div>
+      </div>
+      <div class="kelas-stat">
+          <div class="kelas-stat-icon warn">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+          </div>
+          <div><h3><?= $tidakTuntasTugas ?></h3><p>Belum Tuntas</p></div>
+      </div>
+  </div>
+
+  <div class="kkm-card">
+      <div class="kkm-left">
+          <span class="kkm-eyebrow">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+              Ketuntasan Nilai
+          </span>
+          <h2>KKM <span><?= $kkm ?></span></h2>
+          <p>Ambang batas ketuntasan nilai tugas saat ini. Nilai di bawah KKM dihitung belum tuntas.</p>
+          <span class="kkm-note">⚙️ KKM dapat diatur oleh guru.</span>
+      </div>
+      <div class="kkm-right">
+          <div class="kkm-numbers">
+              <div class="kkm-num tuntas"><strong><?= $tuntasTugas ?></strong><span>Tuntas</span></div>
+              <div class="kkm-num tidak"><strong><?= $tidakTuntasTugas ?></strong><span>Belum Tuntas</span></div>
+          </div>
+          <div class="kkm-progress">
+              <div class="kkm-progress-head"><span>Progres Ketuntasan</span><strong><?= $persenTuntasTugas ?>%</strong></div>
+              <div class="kkm-track"><div class="kkm-fill" style="width: <?= $persenTuntasTugas ?>%;"></div></div>
+              <p class="kkm-progress-note"><?= $sudahDinilaiTugas ?> tugas sudah dinilai dari <?= $totalTugas ?> tugas.</p>
+          </div>
+      </div>
+  </div>
+
+  <div class="tugas-section">
+      <div class="tugas-section-head">
+          <div>
+              <h2>Daftar Tugas</h2>
+              <p>Klik kartu tugas untuk membuka detail, melihat nilai, dan mengumpulkan berkas.</p>
+          </div>
+          <span class="tugas-count"><?= $totalTugas ?> Tugas</span>
+      </div>
+
+      <?php if (!$tugas): ?>
+          <div class="tugas-empty">Belum ada tugas tersedia.</div>
+      <?php else: foreach($tugas as $t):
+          $is_expired = (!empty($t['deadline']) && strtotime($t['deadline']) < time());
+          $sudah_kumpul = !empty($t['nama_file']);
+          $adaNilai = ($t['nilai'] !== null && $t['nilai'] !== '');
+          $nilai = $adaNilai ? (float)$t['nilai'] : null;
+          $lulus = $adaNilai && $nilai >= $kkm;
+          $isOpen = isset($_GET['open']) && (int)$_GET['open'] === (int)$t['id'];
+      ?>
+          <details class="tugas-accordion"<?= $isOpen ? ' open' : '' ?>>
+              <summary title="Buka/tutup detail tugas">
+                  <div class="tugas-item-title">
+                      <div class="tugas-item-icon"><?= svg_icon('clipboard', 18, 2) ?></div>
+                      <div>
+                          <h3><?= e($t['judul_tugas']) ?></h3>
+                          <div class="tugas-meta">
+                              <span>📍 Kelas: <strong><?= e($t['nama_kelas']) ?></strong></span>
+                              <span>📅 Deadline: <strong style="color:<?= $is_expired ? '#C62828' : 'var(--sage-800)' ?>;"><?= e(tanggal_id($t['deadline']??'', true)) ?></strong></span>
+                              <?php if ($adaNilai): ?>
+                                  <span>💯 Nilai: <strong><?= (int)$t['nilai'] ?></strong></span>
+                              <?php endif; ?>
+                          </div>
+                      </div>
+                  </div>
+                  <div class="tugas-accordion-right">
+                      <div class="tugas-badges">
+                          <?php if ($sudah_kumpul): ?>
+                              <span class="badge-status badge-hijau">✔ Sudah Dikumpulkan</span>
+                          <?php elseif ($is_expired): ?>
+                              <span class="badge-status badge-merah">🔴 Terkunci</span>
+                          <?php else: ?>
+                              <span class="badge-status badge-kuning">⏳ Belum Dikumpulkan</span>
+                          <?php endif; ?>
+                          <?php if ($adaNilai): ?>
+                              <span class="badge-status <?= $lulus ? 'badge-hijau' : 'badge-merah' ?>"><?= $lulus ? '✓ Tuntas' : '✗ Belum Tuntas' ?></span>
+                          <?php endif; ?>
+                      </div>
+                      <span class="tugas-chevron" aria-hidden="true">
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                      </span>
+                  </div>
+              </summary>
+
+              <div class="tugas-accordion-body">
+                  <?php if (!empty($t['deskripsi'])): ?>
+                      <div class="tugas-detail-desc">
+                          <strong>Instruksi Guru:</strong>
+                          <?= nl2br(e($t['deskripsi'])) ?>
+                      </div>
+                  <?php endif; ?>
+
+                  <?php if ($adaNilai): ?>
+                      <div class="tugas-grade">
+                          <div class="tugas-grade-head">
+                              <strong>💯 Nilai Guru: <?= (int)$t['nilai'] ?> / 100</strong>
+                              <span class="badge-status <?= $lulus ? 'badge-hijau' : 'badge-merah' ?>"><?= $lulus ? '✓ Tuntas' : '✗ Belum Tuntas' ?></span>
+                          </div>
+                          <?php if (!empty($t['feedback'])): ?>
+                              <p>💬 Feedback: <em>"<?= e($t['feedback']) ?>"</em></p>
+                          <?php endif; ?>
+                      </div>
+                  <?php endif; ?>
+
+                  <?php if (!$is_expired): ?>
+                      <div class="tugas-upload-wrap">
+                          <form method="post" enctype="multipart/form-data" class="tugas-upload-form">
+                              <input type="hidden" name="tugas_id" value="<?= (int)$t['id'] ?>">
+                              <input type="file" name="file_tugas" required>
+                              <button class="btn" name="kumpulkan_tugas"><?= $sudah_kumpul ? 'Ubah File Tugas' : 'Kumpulkan Tugas' ?></button>
+                          </form>
+                          <?php if ($sudah_kumpul): ?>
+                              <p class="tugas-upload-note">📎 File saat ini: <strong><?= e($t['nama_file']) ?></strong><?php if (!empty($t['dikumpulkan_at'])): ?> · dikumpulkan <?= e(tanggal_id($t['dikumpulkan_at'], true)) ?><?php endif; ?></p>
+                          <?php endif; ?>
+                      </div>
+                  <?php else: ?>
+                      <?php if ($sudah_kumpul): ?>
+                          <p class="tugas-upload-note">📎 File saat ini: <strong><?= e($t['nama_file']) ?></strong><?php if (!empty($t['dikumpulkan_at'])): ?> · dikumpulkan <?= e(tanggal_id($t['dikumpulkan_at'], true)) ?><?php endif; ?></p>
+                      <?php endif; ?>
+                      <p class="tugas-locked">🔒 Batas waktu telah habis. <?= $sudah_kumpul ? 'Berkas yang sudah dikumpulkan tetap tersimpan.' : 'Kamu tidak dapat mengunggah berkas lagi.' ?></p>
+                  <?php endif; ?>
+              </div>
+          </details>
+      <?php endforeach; endif; ?>
   </div>
 
 <!-- ================= HALAMAN QUIZ ================= -->
@@ -929,47 +1554,102 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:12px;bor
 
 <!-- ================= HALAMAN BERANDA ================= -->
 <?php else: ?>
-  <div class="card">
-      <h1 style="margin-bottom: 8px; display:flex; align-items:center; gap:10px;">Halo, <?= e($nama_murid) ?> <?= svg_icon('smile', 24, 2) ?></h1>
-      <p class="muted">Selamat datang di SLearning SMK Negeri 7 Batam.</p>
+  <?php
+  $jumlahPengumuman = 0;
+  foreach ($notifikasi as $n) {
+      if (($n['tipe'] ?? '') === 'pengumuman') $jumlahPengumuman++;
+  }
+  $tampil_beranda = array_slice($notifikasi, 0, 4);
+  ?>
+  <div class="murid-hero">
+      <div class="murid-hero-date">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          <?= tanggal_id(date('Y-m-d'), false) ?>
+      </div>
+      <div class="murid-hero-content">
+          <h1>Selamat Datang, <span><?= e($nama_murid) ?></span></h1>
+          <p>Semangat belajar hari ini! Pantau tugas, absensi, quiz, dan pengumuman sekolah dalam satu dashboard yang praktis.</p>
+          <a href="murid.php?page=tugas" class="murid-hero-btn">
+              <?= svg_icon('clipboard', 18, 2) ?>
+              Lihat Tugas Saya
+          </a>
+      </div>
   </div>
-  
-  <div class="grid">
-    <div class="card stat"><span class="stat-icon" style="color:var(--sage-dark);"><?= svg_icon('clipboard', 24, 2) ?></span><div><h2><?= $statTugas ?></h2><p class="muted">Tugas Aktif</p></div></div>
-    <div class="card stat"><span class="stat-icon" style="color:var(--sage-dark);"><?= svg_icon('game', 24, 2) ?></span><div><h2><?= $statQuiz ?></h2><p class="muted">Quiz Tersedia</p></div></div>
-    <div class="card stat"><span class="stat-icon" style="color:var(--sage-dark);"><?= svg_icon('graduation', 24, 2) ?></span><div><h2><?= count($kelasSaya) ?></h2><p class="muted">Kelas Diikuti</p></div></div>
+
+  <div class="grid-stat">
+      <div class="stat-box">
+          <div class="stat-icon"><?= svg_icon('clipboard', 24, 2) ?></div>
+          <div><h3><?= (int)$statTugas ?></h3><p>Tugas Aktif</p></div>
+      </div>
+      <div class="stat-box">
+          <div class="stat-icon"><?= svg_icon('game', 24, 2) ?></div>
+          <div><h3><?= (int)$statQuiz ?></h3><p>Quiz Tersedia</p></div>
+      </div>
+      <div class="stat-box">
+          <div class="stat-icon"><?= svg_icon('graduation', 24, 2) ?></div>
+          <div><h3><?= count($kelasSaya) ?></h3><p>Kelas Diikuti</p></div>
+      </div>
+      <div class="stat-box">
+          <div class="stat-icon"><?= svg_icon('megaphone', 24, 2) ?></div>
+          <div><h3><?= $jumlahPengumuman ?></h3><p>Pengumuman Sekolah</p></div>
+      </div>
   </div>
-  
-  <div class="card">
-      <h2>Aktivitas & Pengumuman Terbaru</h2>
-      <?php if (!$notifikasi): ?>
-          <p class="muted">Belum ada aktivitas atau pengumuman baru.</p>
-      <?php else: 
-          $tampil_beranda = array_slice($notifikasi, 0, 5);
-          foreach($tampil_beranda as $n): 
-              $is_pengumuman = ($n['tipe'] === 'pengumuman');
-      ?>
-          <div class="notif-item">
-            <p style="margin: 0 0 6px 0;">
-                <span class="badge <?= $is_pengumuman ? 'badge-pengumuman' : '' ?>">
-                    <?= $is_pengumuman ? svg_icon('megaphone', 12, 2.5).' PENGUMUMAN' : e(strtoupper($n['tipe'])) ?>
-                </span> 
-                <b style="margin-left: 4px;"><?= e($n['judul']) ?></b> 
-                <span class="muted" style="font-size: 11px; margin-left: 6px;">• <?= e(tanggal_id($n['tanggal'])) ?></span>
-            </p>
-            <?php if ($is_pengumuman && !empty($n['isi'])): ?>
-                <p style="margin: 0; font-size: 12.5px; color: var(--muted); padding-left: 4px;">
-                    <?= nl2br(e(strlen($n['isi']) > 120 ? substr($n['isi'], 0, 120).'...' : $n['isi'])) ?>
-                </p>
-            <?php endif; ?>
+
+  <div class="beranda-grid">
+      <div class="panel-section">
+          <div class="panel-title">Akses Cepat</div>
+          <div class="quick-action-list">
+              <a href="murid.php?page=tugas" class="quick-action-item">
+                  <div class="qa-icon"><?= svg_icon('clipboard', 24, 2) ?></div>
+                  <div class="qa-text">
+                      <h4>Kerjakan Tugas</h4>
+                      <p>Cek deadline, kumpulkan berkas, dan lihat nilai dari guru.</p>
+                  </div>
+              </a>
+              <a href="murid.php?page=absensi" class="quick-action-item">
+                  <div class="qa-icon">
+                      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+                  </div>
+                  <div class="qa-text">
+                      <h4>Isi Absensi</h4>
+                      <p>Catat kehadiran sesuai sesi waktu yang dibuka guru.</p>
+                  </div>
+              </a>
+              <a href="murid.php?page=quiz" class="quick-action-item">
+                  <div class="qa-icon"><?= svg_icon('game', 24, 2) ?></div>
+                  <div class="qa-text">
+                      <h4>Kerjakan Quiz</h4>
+                      <p>Uji pemahamanmu lewat kuis interaktif dan raih skor terbaik.</p>
+                  </div>
+              </a>
           </div>
-      <?php endforeach; endif; ?>
-      
-      <?php if(count($notifikasi) > 5): ?>
-          <div style="margin-top: 16px; text-align: center;">
-              <a href="murid.php?page=notif" class="btn btn-light" style="width: 100%;">Lihat Semua Pemberitahuan</a>
+      </div>
+
+      <div class="panel-section">
+          <div class="panel-title">
+              Pembaruan Terkini
+              <a href="murid.php?page=notif">Lihat Semua</a>
           </div>
-      <?php endif; ?>
+          <?php if (!$tampil_beranda): ?>
+              <div class="feed-empty">Belum ada aktivitas atau pengumuman baru.</div>
+          <?php else: foreach($tampil_beranda as $n):
+              $tipe = strtolower($n['tipe'] ?? '');
+              $is_pengumuman = ($tipe === 'pengumuman');
+              $label_tipe = $is_pengumuman ? 'Pengumuman' : ($tipe === 'tugas' ? 'Tugas' : 'Quiz');
+              $icon_tipe = $is_pengumuman ? 'megaphone' : ($tipe === 'tugas' ? 'clipboard' : 'game');
+          ?>
+              <div class="mini-feed-item">
+                  <div class="mini-feed-icon <?= e($tipe) ?>"><?= svg_icon($icon_tipe, 20, 2) ?></div>
+                  <div class="mini-feed-content">
+                      <div class="mini-feed-head">
+                          <h5><?= e($n['judul']) ?></h5>
+                          <span class="feed-type <?= e($tipe) ?>"><?= e($label_tipe) ?></span>
+                      </div>
+                      <p><?= $is_pengumuman ? 'Disiarkan pada ' : 'Ditambahkan pada ' ?><?= e(tanggal_id($n['tanggal'])) ?></p>
+                  </div>
+              </div>
+          <?php endforeach; endif; ?>
+      </div>
   </div>
 <?php endif; ?>
 
