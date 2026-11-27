@@ -418,16 +418,20 @@ function inisial_nama($nama) {
     --shadow-md: 0 8px 24px rgba(109, 140, 109, 0.08);
     --shadow-lg: 0 16px 40px rgba(109, 140, 109, 0.12);
     --radius-sm: 12px; --radius-md: 16px; --radius-lg: 24px;
+    --red-bg: #fff0f0; --red-tx: #b42318; --red-bd: #f5c2c0;
+    --green-bg: #E8F0E8; --green-tx: #2F402F; --green-bd: #D1E0D1;
+    --blue-bg: #FFF8D6; --blue-tx: #2F402F; --blue-bd: #F2E7B5;
     
     --yellow: #fff8d6; --sage: #6d8c6d; --sage-dark: #577357; 
-    --sage-light: #e8f0e8; --ink: #263326; --muted: #687968; --line: #dce7dc;
+    --sage-light: #e8f0e8; --ink: #2F402F; --muted: #6D8C6D; --line: #D1E0D1;
 }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--sage-body); color: var(--sage-900); font-family: 'Plus Jakarta Sans', Arial, sans-serif; min-height: 100vh; }
+:focus-visible { outline: 3px solid var(--sage-500); outline-offset: 2px; }
 a { color: inherit; text-decoration: none; }
 
 /* ================= Navbar Konsisten dengan Guru.php ================= */
-.header { background: linear-gradient(180deg, var(--nav-yellow) 0%, #FFFDF6 100%); position: relative; z-index: 10; padding-top: 16px; border-bottom: 1px solid var(--nav-yellow-dark); box-shadow: 0 2px 10px rgba(0,0,0,0.02); }
+.header { background: linear-gradient(180deg, var(--nav-yellow) 0%, #FFF8D6 100%); position: relative; z-index: 10; padding-top: 16px; border-bottom: 1px solid var(--nav-yellow-dark); box-shadow: var(--shadow-sm); }
 .header-top { display: flex; justify-content: space-between; align-items: center; max-width: 1200px; margin: 0 auto; padding: 0 32px 16px; }
 .logo-container { display: flex; align-items: center; gap: 16px; }
 
@@ -441,10 +445,10 @@ a { color: inherit; text-decoration: none; }
 .logo svg { width: 30px; height: 30px; color: var(--sage-600); }
 
 .header-icons { display: flex; align-items: center; gap: 24px; }
-.header-icons a { color: var(--sage-600); transition: all 0.3s ease; position: relative; display: flex; align-items: center; text-decoration: none; background: #FFFFFF; padding: 10px; border-radius: 50%; border: 1px solid var(--sage-50); box-shadow: 0 2px 6px rgba(0,0,0,0.02); }
+.header-icons a { color: var(--sage-600); transition: all 0.3s ease; position: relative; display: flex; align-items: center; text-decoration: none; background: #FFFFFF; padding: 10px; border-radius: 50%; border: 1px solid var(--sage-50); box-shadow: var(--shadow-sm); }
 .header-icons a:hover { color: var(--sage-900); background: var(--sage-50); transform: translateY(-2px); border-color: var(--sage-100); }
 .header-icons svg { width: 20px; height: 20px; }
-.notif-dot { position: absolute; top: -2px; right: -2px; width: 10px; height: 10px; background: #E07A5F; border-radius: 50%; border: 2px solid #FFFFFF; }
+.notif-dot { position: absolute; top: -2px; right: -2px; width: 10px; height: 10px; background: var(--red-tx); border-radius: 50%; border: 2px solid #FFFFFF; }
 
 .nav-tabs { display: flex; justify-content: flex-start; gap: 8px; max-width: 1200px; margin: 0 auto; padding: 0 32px; overflow-x: auto; white-space: nowrap; -webkit-overflow-scrolling: touch; }
 .nav-tabs::-webkit-scrollbar { display: none; }
@@ -452,15 +456,15 @@ a { color: inherit; text-decoration: none; }
 .nav-tab:hover { color: var(--sage-800); background: rgba(255, 255, 255, 0.6); }
 .nav-tab.active { color: var(--sage-900); background: #FFFFFF; }
 .nav-tab.active::after { content: ''; position: absolute; bottom: 0; left: 15%; width: 70%; height: 3px; background: var(--sage-500); border-radius: 4px 4px 0 0; }
-.nav-tab.tab-warning { color: #D84315; }
-.nav-tab.tab-warning.active { color: #C62828; }
-.nav-tab.tab-warning.active::after { background: #C62828; }
+.nav-tab.tab-warning { color: var(--red-tx); }
+.nav-tab.tab-warning.active { color: var(--red-tx); }
+.nav-tab.tab-warning.active::after { background: var(--red-tx); }
 
 .dropdown { position: relative; }
 .dropdown-content { display: none; position: absolute; right: 0; top: 55px; background-color: #FFFFFF; min-width: 180px; box-shadow: var(--shadow-md); border-radius: var(--radius-sm); border: 1px solid var(--sage-100); z-index: 100; overflow: hidden; }
 .dropdown-content a { color: var(--sage-800); padding: 14px 18px; text-decoration: none; display: flex; align-items: center; justify-content: space-between; font-size: 13px; font-weight: 700; border-bottom: 1px solid var(--sage-50); border-radius: 0; box-shadow: none; }
 .dropdown-content a:hover { background-color: var(--sage-50); transform: none; }
-.dropdown-content .badge-notif { background: #E07A5F; color: white; padding: 2px 6px; border-radius: 4px; font-size: 10px; }
+.dropdown-content .badge-notif { background: var(--red-tx); color: white; padding: 2px 6px; border-radius: 4px; font-size: 10px; }
 .show-dropdown { display: block; }
 
 /* Modal Panduan */
@@ -470,49 +474,49 @@ a { color: inherit; text-decoration: none; }
 .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 2px dashed var(--sage-100); padding-bottom: 16px; }
 .modal-header h3 { color: var(--sage-900); font-size: 18px; font-weight: 800; display: flex; align-items: center; gap: 8px; margin: 0; }
 .close-btn { background: var(--sage-50); border: none; width: 32px; height: 32px; border-radius: 50%; font-size: 20px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: 0.2s; }
-.close-btn:hover { background: #E07A5F; color: #fff; }
+.close-btn:hover { background: var(--red-tx); color: #fff; }
 .modal-body ul { list-style: none; padding-left: 0; margin: 0; }
 .modal-body li { margin-bottom: 14px; font-size: 13.5px; color: var(--sage-600); line-height: 1.6; padding-left: 28px; position: relative; }
-.modal-body li::before { content: '✅'; position: absolute; left: 0; top: 2px; font-size: 14px; }
+.modal-body li::before { content: ''; position: absolute; left: 0; top: 2px; width: 16px; height: 16px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23577357' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='m8.5 12.5 2.5 2.5 5-5.5'/%3E%3C/svg%3E") center / contain no-repeat; }
 .modal-body li strong { color: var(--sage-900); font-weight: 800; }
 
 /* ================= Body Styling ================= */
 .container{max-width:1100px;margin:30px auto;padding:0 22px 60px}
-.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:25px;margin-bottom:18px;box-shadow:0 5px 18px #6d8c6d0c}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:25px;margin-bottom:18px;box-shadow:var(--shadow-sm)}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}.stat{display:flex;gap:15px;align-items:center}.stat-icon{font-size:25px;background:var(--yellow);padding:15px;border-radius:14px; display:flex; align-items:center; justify-content:center;}
 .muted{color:var(--muted);font-size:13px}
 .btn{display:inline-block;background:var(--sage);color:#fff;border:0;border-radius:30px;padding:11px 17px;font-weight:800;font-size:13px;cursor:pointer; text-decoration:none; text-align:center;}
 .btn:hover{background:var(--sage-dark)}.btn-light{background:#fff;color:var(--sage-dark);border:1px solid var(--line)}
-input,select,textarea{font:inherit;width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:#fbfdfb;margin:6px 0 14px; outline: none; transition: all 0.3s ease;}
+input,select,textarea{font:inherit;width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:#F4F7F5;margin:6px 0 14px; outline: none; transition: all 0.3s ease;}
 input:focus,select:focus,textarea:focus { border-color: var(--sage); box-shadow: 0 0 0 4px rgba(109, 140, 109, 0.1); }
 label{font-size:13px;font-weight:700}
 table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:12px;border-bottom:1px solid var(--line);font-size:13px}
-.alert{padding:13px 16px;border-radius:12px;margin-bottom:18px;background:#e8f5e9;color:#28652d; border-left:4px solid #6d8c6d;}
-.alert.error{background:#ffefed;color:#a43b30; border-left-color:#E07A5F;}
-.alert.info{background:#E3F2FD;color:#1565C0; border-left-color:#2196F3;}
+.alert{padding:13px 16px;border-radius:12px;margin-bottom:18px;background:#E8F0E8;color:#2F402F; border-left:4px solid #6d8c6d;}
+.alert.error{background:var(--red-bg);color:var(--red-tx); border-left-color:var(--red-tx);}
+.alert.info{background:#FFF8D6;color:#2F402F; border-left-color:#577357;}
 
 /* Status Badges untuk Absensi & Tugas */
 .badge-status { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; padding: 6px 12px; border-radius: 50px; }
-.badge-hijau { background: #E8F5E9; color: #2E7D32; border: 1px solid #C8E6C9; }
-.badge-kuning { background: #FFF8E1; color: #F57F17; border: 1px solid #FFE082; }
-.badge-biru { background: #E3F2FD; color: #1565C0; border: 1px solid #90CAF9; }
-.badge-sage { background: #EEF5EE; color: #4F6B4F; border: 1px solid #DCE7DC; }
-.badge-merah { background: #FFEBEE; color: #C62828; border: 1px solid #FFCDD2; }
-.badge-abu { background: #F5F5F5; color: #616161; border: 1px solid #E0E0E0; }
+.badge-hijau { background: var(--green-bg); color: var(--green-tx); border: 1px solid var(--green-bd); }
+.badge-kuning { background: var(--nav-yellow); color: #577357; border: 1px solid var(--nav-yellow-dark); }
+.badge-biru { background: var(--blue-bg); color: var(--blue-tx); border: 1px solid var(--blue-bd); }
+.badge-sage { background: var(--sage-50); color: var(--sage-800); border: 1px solid var(--sage-100); }
+.badge-merah { background: var(--red-bg); color: var(--red-tx); border: 1px solid var(--red-bd); }
+.badge-abu { background: #F4F7F5; color: #577357; border: 1px solid #D1E0D1; }
 
-.badge-pengumuman { background: #FFECB3 !important; color: #E65100 !important; border: 1px solid #FFE082; }
-.isi-pengumuman { margin-top: 8px; font-size: 13px; color: var(--ink); line-height: 1.6; padding-left: 12px; border-left: 3px solid #FFCA28; background: #FFFAEC; padding: 10px 12px; border-radius: 0 8px 8px 0; }
+.badge-pengumuman { background: var(--nav-yellow) !important; color: #577357 !important; border: 1px solid var(--nav-yellow-dark); }
+.isi-pengumuman { margin-top: 8px; font-size: 13px; color: var(--ink); line-height: 1.6; padding-left: 12px; border-left: 3px solid var(--nav-yellow-dark); background: #FFF8D6; padding: 10px 12px; border-radius: 0 8px 8px 0; }
 
 /* ================= BERANDA MURID (SENADA DENGAN WAKA) ================= */
-.murid-hero { background: var(--sage-900); border-radius: var(--radius-lg); padding: 46px 44px; color: #fff; display: flex; justify-content: space-between; align-items: center; margin-bottom: 32px; position: relative; overflow: hidden; box-shadow: 0 20px 50px rgba(29, 38, 29, 0.25); }
+.murid-hero { background: var(--sage-900); border-radius: var(--radius-lg); padding: 46px 44px; color: #fff; display: flex; justify-content: space-between; align-items: center; margin-bottom: 32px; position: relative; overflow: hidden; box-shadow: var(--shadow-lg); }
 .murid-hero::before { content: ''; position: absolute; right: -5%; top: -50%; width: 400px; height: 400px; background: radial-gradient(circle, rgba(109, 140, 109, 0.35) 0%, transparent 70%); border-radius: 50%; }
 .murid-hero::after { content: ''; position: absolute; left: -10%; bottom: -50%; width: 300px; height: 300px; background: radial-gradient(circle, rgba(255, 248, 214, 0.12) 0%, transparent 70%); border-radius: 50%; }
 .murid-hero-content { position: relative; z-index: 2; max-width: 650px; }
 .murid-hero h1 { color: #fff; font-size: 34px; margin: 0 0 14px; font-weight: 800; letter-spacing: -0.5px; }
 .murid-hero h1 span { color: var(--nav-yellow); }
-.murid-hero p { font-size: 15.5px; color: #b9c4b9; margin: 0 0 24px; line-height: 1.7; font-weight: 500; }
+.murid-hero p { font-size: 15.5px; color: #D1E0D1; margin: 0 0 24px; line-height: 1.7; font-weight: 500; }
 .murid-hero-btn { background: #fff; color: var(--sage-900); padding: 13px 24px; border-radius: 50px; font-weight: 700; font-size: 13.5px; display: inline-flex; align-items: center; gap: 9px; transition: 0.25s; }
-.murid-hero-btn:hover { transform: translateY(-3px); box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25); background: var(--nav-yellow); }
+.murid-hero-btn:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); background: var(--nav-yellow); }
 .murid-hero-btn svg { color: var(--sage-600); }
 .murid-hero-date { position: absolute; top: 30px; right: 38px; background: rgba(255, 255, 255, 0.1); backdrop-filter: blur(10px); padding: 8px 16px; border-radius: 50px; font-size: 12px; font-weight: 600; border: 1px solid rgba(255, 255, 255, 0.12); display: flex; align-items: center; gap: 7px; color: #fff; z-index: 2; }
 .murid-hero-date svg { color: var(--nav-yellow); }
@@ -540,122 +544,122 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:12px;bor
 .mini-feed-item { padding: 15px 0; border-bottom: 1px solid var(--sage-50); display: flex; gap: 14px; align-items: flex-start; }
 .mini-feed-item:last-child { border-bottom: none; padding-bottom: 0; }
 .mini-feed-icon { width: 40px; height: 40px; min-width: 40px; border-radius: 12px; background: var(--sage-50); color: var(--sage-600); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-.mini-feed-icon.pengumuman { background: var(--nav-yellow); color: #77651f; border: 1px solid var(--nav-yellow-dark); }
-.mini-feed-icon.quiz { background: #E3F2FD; color: #1565C0; }
+.mini-feed-icon.pengumuman { background: var(--nav-yellow); color: #577357; border: 1px solid var(--nav-yellow-dark); }
+.mini-feed-icon.quiz { background: #FFF8D6; color: #2F402F; }
 .mini-feed-content { flex: 1; min-width: 0; }
 .mini-feed-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 5px; }
 .mini-feed-content h5 { margin: 0; font-size: 14px; color: var(--sage-900); font-weight: 700; line-height: 1.4; }
 .mini-feed-content p { margin: 0; font-size: 12px; color: var(--sage-600); font-weight: 500; }
 .feed-type { font-size: 10px; padding: 3px 8px; border-radius: 6px; font-weight: 800; letter-spacing: 0.5px; text-transform: uppercase; flex-shrink: 0; background: var(--sage-50); color: var(--sage-600); }
-.feed-type.pengumuman { background: var(--nav-yellow); color: #77651f; border: 1px solid var(--nav-yellow-dark); }
-.feed-type.quiz { background: #E3F2FD; color: #1565C0; }
+.feed-type.pengumuman { background: var(--nav-yellow); color: #577357; border: 1px solid var(--nav-yellow-dark); }
+.feed-type.quiz { background: #FFF8D6; color: #2F402F; }
 .feed-empty { padding: 14px; background: var(--sage-body); border-radius: var(--radius-sm); text-align: center; font-size: 13px; color: var(--sage-300); font-weight: 600; }
 
 /* ================= DETAIL KELAS MURID ================= */
-.kelas-hero { position: relative; overflow: hidden; background: linear-gradient(135deg, #101711 0%, #1d261d 48%, #2f402f 100%); border-radius: var(--radius-lg); padding: 38px 40px; color: #fff; margin-bottom: 26px; box-shadow: 0 20px 45px rgba(16, 23, 17, 0.28); }
+.kelas-hero { position: relative; overflow: hidden; background: linear-gradient(135deg, #1D261D 0%, #1d261d 48%, #2f402f 100%); border-radius: var(--radius-lg); padding: 38px 40px; color: #fff; margin-bottom: 26px; box-shadow: var(--shadow-lg); }
 .kelas-hero::before { content: ''; position: absolute; right: -6%; top: -55%; width: 360px; height: 360px; background: radial-gradient(circle, rgba(255, 248, 214, 0.18) 0%, transparent 68%); border-radius: 50%; }
 .kelas-hero::after { content: ''; position: absolute; left: -8%; bottom: -60%; width: 320px; height: 320px; background: radial-gradient(circle, rgba(109, 140, 109, 0.4) 0%, transparent 70%); border-radius: 50%; }
 .kelas-hero-mark { position: absolute; right: 26px; bottom: -24px; z-index: 1; color: rgba(255, 248, 214, 0.1); pointer-events: none; }
 .kelas-hero-top { position: relative; z-index: 2; display: flex; justify-content: space-between; align-items: center; gap: 14px; margin-bottom: 22px; }
-.kelas-back { display: inline-flex; align-items: center; gap: 7px; font-size: 12.5px; font-weight: 700; color: #dfe7df; padding: 7px 13px; border-radius: 50px; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.12); transition: 0.2s; }
+.kelas-back { display: inline-flex; align-items: center; gap: 7px; font-size: 12.5px; font-weight: 700; color: #D1E0D1; padding: 7px 13px; border-radius: 50px; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.12); transition: 0.2s; }
 .kelas-back:hover { background: rgba(255, 255, 255, 0.16); color: #fff; }
-.kelas-status-chip { background: var(--nav-yellow); color: #77651f; border: 1px solid var(--nav-yellow-dark); padding: 6px 13px; border-radius: 50px; font-size: 11px; font-weight: 800; letter-spacing: 0.4px; text-transform: uppercase; white-space: nowrap; }
+.kelas-status-chip { background: var(--nav-yellow); color: #577357; border: 1px solid var(--nav-yellow-dark); padding: 6px 13px; border-radius: 50px; font-size: 11px; font-weight: 800; letter-spacing: 0.4px; text-transform: uppercase; white-space: nowrap; }
 .kelas-hero-content { position: relative; z-index: 2; max-width: 720px; }
 .kelas-eyebrow { display: inline-flex; align-items: center; gap: 7px; font-size: 11.5px; font-weight: 800; letter-spacing: 1.2px; text-transform: uppercase; color: var(--nav-yellow); margin-bottom: 10px; }
 .kelas-hero h1 { margin: 0 0 16px; font-size: 32px; line-height: 1.2; letter-spacing: -0.5px; color: #fff; font-weight: 800; }
 .kelas-hero-meta { display: flex; flex-wrap: wrap; gap: 10px; }
-.kelas-meta-item { display: inline-flex; align-items: center; gap: 7px; padding: 7px 12px; border-radius: 50px; background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.1); font-size: 12px; font-weight: 600; color: #dfe7df; }
+.kelas-meta-item { display: inline-flex; align-items: center; gap: 7px; padding: 7px 12px; border-radius: 50px; background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.1); font-size: 12px; font-weight: 600; color: #D1E0D1; }
 .kelas-meta-item svg { color: var(--nav-yellow); flex-shrink: 0; }
 .kelas-meta-item strong { color: #fff; font-weight: 700; }
 
 .kelas-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 22px; }
 .kelas-stat { background: #fff; border: 1px solid var(--sage-50); border-radius: var(--radius-md); padding: 20px; display: flex; align-items: center; gap: 15px; box-shadow: var(--shadow-sm); transition: 0.25s; }
 .kelas-stat:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); }
-.kelas-stat-icon { width: 46px; height: 46px; min-width: 46px; border-radius: 13px; display: flex; align-items: center; justify-content: center; background: var(--nav-yellow); color: #77651f; border: 1px solid var(--nav-yellow-dark); }
+.kelas-stat-icon { width: 46px; height: 46px; min-width: 46px; border-radius: 13px; display: flex; align-items: center; justify-content: center; background: var(--nav-yellow); color: #577357; border: 1px solid var(--nav-yellow-dark); }
 .kelas-stat-icon.dark { background: var(--sage-900); color: var(--nav-yellow); border-color: var(--sage-900); }
 .kelas-stat-icon.green { background: var(--sage-50); color: var(--sage-600); border-color: var(--sage-100); }
-.kelas-stat-icon.warn { background: #FFF4D6; color: #b7791f; border-color: #F0D9A8; }
+.kelas-stat-icon.warn { background: #FFF8D6; color: #577357; border-color: #F2E7B5; }
 .kelas-stat h3 { margin: 0 0 3px; font-size: 28px; line-height: 1; color: var(--sage-900); font-weight: 800; }
 .kelas-stat p { margin: 0; font-size: 12px; font-weight: 700; color: var(--sage-600); }
 
 .kkm-card { background: var(--nav-yellow); border: 1px solid var(--nav-yellow-dark); border-radius: var(--radius-lg); padding: 28px 30px; margin-bottom: 28px; display: grid; grid-template-columns: 0.9fr 1.4fr; gap: 28px; align-items: center; position: relative; overflow: hidden; box-shadow: var(--shadow-sm); }
 .kkm-card::after { content: ''; position: absolute; right: -40px; top: -60px; width: 180px; height: 180px; border-radius: 50%; background: rgba(255, 255, 255, 0.35); }
 .kkm-left, .kkm-right { position: relative; z-index: 2; }
-.kkm-eyebrow { display: inline-flex; align-items: center; gap: 7px; font-size: 11px; font-weight: 800; letter-spacing: 1.2px; text-transform: uppercase; color: #77651f; margin-bottom: 8px; }
+.kkm-eyebrow { display: inline-flex; align-items: center; gap: 7px; font-size: 11px; font-weight: 800; letter-spacing: 1.2px; text-transform: uppercase; color: #577357; margin-bottom: 8px; }
 .kkm-left h2 { margin: 0 0 8px; font-size: 26px; color: var(--sage-900); font-weight: 800; letter-spacing: -0.4px; display: flex; align-items: center; gap: 9px; }
 .kkm-left h2 span { display: inline-flex; align-items: center; justify-content: center; min-width: 58px; padding: 3px 12px; border-radius: 50px; background: var(--sage-900); color: var(--nav-yellow); font-size: 22px; }
-.kkm-left p { margin: 0 0 8px; font-size: 13px; color: #5f5527; line-height: 1.6; font-weight: 500; }
-.kkm-note { font-size: 11.5px; color: #77651f; font-weight: 700; }
+.kkm-left p { margin: 0 0 8px; font-size: 13px; color: #577357; line-height: 1.6; font-weight: 500; }
+.kkm-note { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; color: #577357; font-weight: 700; }
 .kkm-right { background: rgba(255, 255, 255, 0.6); border: 1px solid rgba(242, 231, 181, 0.9); border-radius: var(--radius-md); padding: 20px 22px; }
 .kkm-numbers { display: flex; gap: 26px; margin-bottom: 16px; }
 .kkm-num strong { display: block; font-size: 28px; line-height: 1; font-weight: 800; color: var(--sage-900); }
 .kkm-num span { font-size: 11.5px; font-weight: 700; color: var(--sage-600); }
-.kkm-num.tuntas strong { color: #15803d; }
-.kkm-num.tidak strong { color: #b7791f; }
-.kkm-progress-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 7px; font-size: 11.5px; font-weight: 700; color: #5f5527; }
+.kkm-num.tuntas strong { color: #2F402F; }
+.kkm-num.tidak strong { color: #577357; }
+.kkm-progress-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 7px; font-size: 11.5px; font-weight: 700; color: #577357; }
 .kkm-progress-head strong { color: var(--sage-900); }
-.kkm-track { height: 9px; background: #fff; border: 1px solid #e8ddb4; border-radius: 50px; overflow: hidden; }
+.kkm-track { height: 9px; background: #fff; border: 1px solid #F2E7B5; border-radius: 50px; overflow: hidden; }
 .kkm-fill { height: 100%; background: linear-gradient(90deg, var(--sage-500), var(--sage-800)); border-radius: 50px; transition: width 0.4s ease; }
-.kkm-progress-note { margin: 8px 0 0; font-size: 11px; color: #77651f; font-weight: 600; }
+.kkm-progress-note { margin: 8px 0 0; font-size: 11px; color: #577357; font-weight: 600; }
 
 .tugas-section { background: #fff; border: 1px solid var(--sage-50); border-radius: var(--radius-lg); padding: 30px; box-shadow: var(--shadow-sm); }
 .tugas-section-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 22px; }
 .tugas-section-head h2 { margin: 0 0 5px; font-size: 20px; color: var(--sage-900); font-weight: 800; letter-spacing: -0.3px; }
 .tugas-section-head p { margin: 0; font-size: 13px; color: var(--sage-600); font-weight: 500; }
-.tugas-count { flex-shrink: 0; font-size: 11.5px; font-weight: 800; color: #77651f; background: var(--nav-yellow); border: 1px solid var(--nav-yellow-dark); padding: 7px 13px; border-radius: 50px; }
+.tugas-count { flex-shrink: 0; font-size: 11.5px; font-weight: 800; color: #577357; background: var(--nav-yellow); border: 1px solid var(--nav-yellow-dark); padding: 7px 13px; border-radius: 50px; }
 .tugas-item { border: 1px solid var(--sage-50); border-left: 4px solid var(--sage-300); border-radius: var(--radius-md); padding: 18px 20px; margin-bottom: 14px; background: #fff; transition: 0.2s; }
 .tugas-item:last-child { margin-bottom: 0; }
 .tugas-item:hover { border-color: var(--sage-100); box-shadow: var(--shadow-sm); }
-.tugas-item.is-tidak-tuntas { border-left-color: #e3b04b; }
+.tugas-item.is-tidak-tuntas { border-left-color: #F2E7B5; }
 .tugas-item-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; flex-wrap: wrap; }
 .tugas-item-title { display: flex; gap: 12px; align-items: flex-start; }
 .tugas-item-title > div { min-width: 0; }
-.tugas-item-icon { width: 38px; height: 38px; min-width: 38px; border-radius: 11px; background: var(--nav-yellow); color: #77651f; border: 1px solid var(--nav-yellow-dark); display: flex; align-items: center; justify-content: center; }
+.tugas-item-icon { width: 38px; height: 38px; min-width: 38px; border-radius: 11px; background: var(--nav-yellow); color: #577357; border: 1px solid var(--nav-yellow-dark); display: flex; align-items: center; justify-content: center; }
 .tugas-item-title h3 { margin: 0 0 5px; font-size: 15px; font-weight: 800; color: var(--sage-900); overflow-wrap: anywhere; }
 .tugas-meta { display: flex; flex-wrap: wrap; gap: 10px; font-size: 12px; color: var(--sage-600); font-weight: 600; }
 .tugas-meta span { display: inline-flex; align-items: center; gap: 5px; }
 .tugas-meta strong { color: var(--sage-800); }
-.tugas-meta .deadline-lewat { color: #b7791f; }
+.tugas-meta .deadline-lewat { color: #577357; }
 .tugas-badges { display: flex; flex-wrap: wrap; gap: 7px; justify-content: flex-end; }
 .tugas-nilai { margin-top: 14px; padding: 12px 15px; background: var(--nav-yellow); border: 1px solid var(--nav-yellow-dark); border-radius: 12px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
-.tugas-nilai.is-tidak-tuntas { background: #FFFAF0; border-color: #F0D9A8; }
+.tugas-nilai.is-tidak-tuntas { background: #FFF8D6; border-color: #F2E7B5; }
 .tugas-nilai-score { display: flex; align-items: baseline; gap: 3px; flex-shrink: 0; }
-.tugas-nilai-score span { font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.6px; color: #77651f; margin-right: 4px; }
+.tugas-nilai-score span { font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.6px; color: #577357; margin-right: 4px; }
 .tugas-nilai-score strong { font-size: 24px; line-height: 1; font-weight: 800; color: var(--sage-900); }
-.tugas-nilai-score small { font-size: 11px; font-weight: 700; color: #77651f; }
-.tugas-nilai-info { flex: 1; min-width: 200px; font-size: 12.5px; font-weight: 700; color: #5f5527; }
-.tugas-nilai-info .status-tuntas { color: #15803d; }
-.tugas-nilai-info .status-tidak { color: #b7791f; }
-.tugas-nilai-info em { display: block; margin-top: 4px; font-size: 12px; font-weight: 500; color: #5d4037; }
+.tugas-nilai-score small { font-size: 11px; font-weight: 700; color: #577357; }
+.tugas-nilai-info { flex: 1; min-width: 200px; font-size: 12.5px; font-weight: 700; color: #577357; }
+.tugas-nilai-info .status-tuntas { display: inline-flex; align-items: center; gap: 6px; color: var(--green-tx); }
+.tugas-nilai-info .status-tidak { display: inline-flex; align-items: center; gap: 6px; color: #577357; }
+.tugas-nilai-info em { display: block; margin-top: 4px; font-size: 12px; font-weight: 500; color: #2F402F; }
 .tugas-empty { text-align: center; padding: 40px 20px; background: var(--sage-body); border-radius: var(--radius-md); color: var(--sage-600); font-size: 13.5px; font-weight: 600; }
 
 /* ================= HALAMAN ABSENSI ================= */
 .absensi-stats, .tugas-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 16px; margin-bottom: 22px; }
-.kelas-stat-icon.soft { background: #EEF5EE; color: #4F6B4F; border-color: #DCE7DC; }
+.kelas-stat-icon.soft { background: #F4F7F5; color: #577357; border-color: #D1E0D1; }
 .absen-form-wrap { margin-top: 14px; padding: 12px 15px; background: var(--nav-yellow); border: 1px solid var(--nav-yellow-dark); border-radius: 12px; }
 .absen-form { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.absen-form-label { font-size: 12px; font-weight: 700; color: #77651f; }
+.absen-form-label { font-size: 12px; font-weight: 700; color: #577357; }
 .absen-form select { margin: 0; padding: 9px 13px; width: auto; min-width: 150px; background: #fff; border-color: var(--nav-yellow-dark); }
 .absen-form .btn { padding: 9px 18px; box-shadow: none; }
-.absen-note { margin: 12px 0 0; font-size: 12px; font-weight: 600; color: #b7791f; background: #FFFAF0; border: 1px solid #F0D9A8; border-radius: 10px; padding: 9px 13px; }
+.absen-note { margin: 12px 0 0; font-size: 12px; font-weight: 600; color: #577357; background: #FFF8D6; border: 1px solid #F2E7B5; border-radius: 10px; padding: 9px 13px; }
 
 /* ================= REKAP KEHADIRAN DI DETAIL KELAS ================= */
 .kehadiran-panel { background: #fff; border: 1px solid var(--sage-50); border-radius: var(--radius-lg); padding: 26px 30px; margin-bottom: 28px; box-shadow: var(--shadow-sm); }
 .kehadiran-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 20px; }
 .kehadiran-head h2 { margin: 0 0 5px; font-size: 20px; font-weight: 800; color: var(--sage-900); letter-spacing: -0.3px; }
 .kehadiran-head p { margin: 0; font-size: 13px; color: var(--sage-600); font-weight: 500; }
-.kehadiran-badge { flex-shrink: 0; font-size: 11.5px; font-weight: 800; color: #77651f; background: var(--nav-yellow); border: 1px solid var(--nav-yellow-dark); padding: 7px 13px; border-radius: 50px; }
+.kehadiran-badge { flex-shrink: 0; font-size: 11.5px; font-weight: 800; color: #577357; background: var(--nav-yellow); border: 1px solid var(--nav-yellow-dark); padding: 7px 13px; border-radius: 50px; }
 .kehadiran-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
 .kehadiran-item { padding: 16px; border-radius: var(--radius-md); border: 1px solid var(--sage-50); background: var(--sage-body); text-align: center; }
 .kehadiran-item strong { display: block; font-size: 24px; line-height: 1; font-weight: 800; color: var(--sage-900); margin-bottom: 5px; }
 .kehadiran-item span { font-size: 11.5px; font-weight: 700; color: var(--sage-600); }
-.kehadiran-item.hadir { background: #EEF8F0; border-color: #C8E6C9; }
-.kehadiran-item.hadir strong { color: #15803d; }
+.kehadiran-item.hadir { background: #F4F7F5; border-color: #D1E0D1; }
+.kehadiran-item.hadir strong { color: #2F402F; }
 .kehadiran-item.izin { background: var(--nav-yellow); border-color: var(--nav-yellow-dark); }
-.kehadiran-item.izin strong { color: #b7791f; }
-.kehadiran-item.sakit { background: #EEF5EE; border-color: #DCE7DC; }
-.kehadiran-item.alpa { background: #FFF4E5; border-color: #F0D9A8; }
-.kehadiran-item.alpa strong { color: #b7791f; }
+.kehadiran-item.izin strong { color: #577357; }
+.kehadiran-item.sakit { background: #F4F7F5; border-color: #D1E0D1; }
+.kehadiran-item.alpa { background: #FFF8D6; border-color: #F2E7B5; }
+.kehadiran-item.alpa strong { color: #577357; }
 .kehadiran-note { margin: 14px 0 0; font-size: 11.5px; color: var(--sage-600); font-weight: 600; }
 
 /* ================= HALAMAN TUGAS ================= */
@@ -665,24 +669,24 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:12px;bor
 .tugas-accordion summary { list-style: none; cursor: pointer; padding: 18px 20px; display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; flex-wrap: wrap; }
 .tugas-accordion summary::-webkit-details-marker { display: none; }
 .tugas-accordion summary::marker { content: ''; }
-.tugas-accordion summary:hover { background: #FAFCFA; }
+.tugas-accordion summary:hover { background: #F4F7F5; }
 .tugas-accordion summary:focus-visible { outline: 2px solid var(--sage-300); outline-offset: -2px; }
 .tugas-accordion-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .tugas-chevron { width: 32px; height: 32px; min-width: 32px; border-radius: 50%; background: var(--sage-body); color: var(--sage-600); display: flex; align-items: center; justify-content: center; transition: transform 0.25s ease, background 0.25s ease, color 0.25s ease; }
-.tugas-accordion[open] .tugas-chevron { transform: rotate(180deg); background: var(--nav-yellow); color: #77651f; }
+.tugas-accordion[open] .tugas-chevron { transform: rotate(180deg); background: var(--nav-yellow); color: #577357; }
 .tugas-accordion-body { padding: 16px 20px 20px; border-top: 1px dashed var(--sage-50); }
 .tugas-detail-desc { margin: 0 0 14px; font-size: 13.5px; color: var(--ink); background: var(--sage-body); padding: 12px 15px; border-radius: 10px; border-left: 3px solid var(--sage-300); line-height: 1.6; }
 .tugas-detail-desc strong { display: block; margin-bottom: 4px; color: var(--sage-900); }
 .tugas-grade { padding: 12px 16px; background: var(--nav-yellow); border: 1px solid var(--nav-yellow-dark); border-radius: 12px; margin-bottom: 14px; }
 .tugas-grade-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 5px; }
-.tugas-grade-head strong { font-size: 14px; font-weight: 800; color: #77651f; }
-.tugas-grade p { margin: 0; font-size: 13px; color: #5d4037; line-height: 1.6; }
+.tugas-grade-head strong { display: inline-flex; align-items: center; gap: 7px; font-size: 14px; font-weight: 800; color: #577357; }
+.tugas-grade p { margin: 0; font-size: 13px; color: #2F402F; line-height: 1.6; }
 .tugas-upload-wrap { margin-top: 14px; padding: 13px 15px; background: var(--sage-body); border: 1px dashed var(--sage-100); border-radius: 12px; }
 .tugas-upload-form { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 0; }
 .tugas-upload-form input[type="file"] { margin: 0; padding: 9px 11px; width: auto; flex: 1; min-width: 220px; background: #fff; }
 .tugas-upload-form .btn { padding: 10px 18px; white-space: nowrap; }
-.tugas-upload-note { margin: 10px 0 0; font-size: 11.5px; color: var(--sage-600); font-weight: 600; }
-.tugas-locked { margin: 12px 0 0; font-size: 12px; font-weight: 700; color: #b42318; background: #FFF4F2; border: 1px solid #FFD5CC; border-radius: 10px; padding: 10px 13px; }
+.tugas-upload-note { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 10px 0 0; font-size: 11.5px; color: var(--sage-600); font-weight: 600; }
+.tugas-locked { display: inline-flex; align-items: center; gap: 6px; margin: 12px 0 0; font-size: 12px; font-weight: 700; color: var(--red-tx); background: var(--red-bg); border: 1px solid var(--red-bd); border-radius: 10px; padding: 10px 13px; }
 
 @media(max-width:768px){.header-top{padding:14px 20px;flex-wrap:wrap;gap:16px}.nav-tabs{padding:0 16px}.container{padding:0 13px}.card{padding:18px}.murid-hero{padding:32px 26px;flex-direction:column;align-items:flex-start}.murid-hero-date{position:relative;top:0;right:0;display:inline-flex;margin-bottom:18px}.murid-hero-content{margin:0 auto}.murid-hero h1{font-size:28px}.beranda-grid{grid-template-columns:1fr}.panel-section{padding:22px}.kelas-hero{padding:28px 24px}.kelas-hero h1{font-size:26px}.kelas-hero-top{flex-wrap:wrap}.kelas-hero-mark{display:none}.kkm-card{grid-template-columns:1fr;padding:24px;gap:18px}.tugas-section{padding:22px}.tugas-section-head{flex-direction:column}.tugas-badges{justify-content:flex-start}.kehadiran-panel{padding:22px}.kehadiran-head{flex-direction:column}.kehadiran-grid{grid-template-columns:1fr 1fr}.tugas-accordion summary{padding:16px}.tugas-accordion-body{padding:14px 16px 18px}.tugas-accordion-right{width:100%;justify-content:space-between}.tugas-upload-form input[type="file"]{min-width:100%}}
 </style>
@@ -721,7 +725,7 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:12px;bor
             <?php if(!empty($notifikasi)): ?><span class="badge-notif">Baru</span><?php endif; ?>
           </a>
           <a href="murid.php?page=profil">Pengaturan Profil</a>
-          <a href="logout.php" onclick="return confirm('Apakah Anda yakin ingin keluar dari Slearning?')" style="color: #E07A5F;">Keluar Akun</a>
+          <a href="logout.php" onclick="return confirm('Apakah Anda yakin ingin keluar dari Slearning?')" style="color: var(--red-tx);">Keluar Akun</a>
         </div>
       </div>
     </div>
@@ -778,7 +782,7 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:12px;bor
     </div>
   <?php elseif ($detail['status_izin'] === 'pending'): ?>
     <div class="card" style="text-align:center; padding:48px 28px;">
-      <h2>⏳ Sedang Menunggu Izin Guru</h2>
+      <h2 style="display:inline-flex; align-items:center; gap:10px;"><?= svg_icon('hourglass', 24, 2) ?> Sedang Menunggu Izin Guru</h2>
       <p class="muted">Permintaan bergabung ke kelas <b><?= e($detail['nama_kelas']) ?></b> sudah dikirim. Tunggu persetujuan guru.</p>
       <a class="btn btn-light" href="murid.php?page=kelas" style="margin-top:12px;">Kembali</a>
     </div>
@@ -910,7 +914,7 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:12px;bor
             </span>
             <h2>KKM <span><?= $kkm ?></span></h2>
             <p>Ambang batas ketuntasan nilai tugas saat ini. Nilai di bawah KKM dihitung belum tuntas.</p>
-            <span class="kkm-note">⚙️ KKM dapat diatur oleh guru.</span>
+            <span class="kkm-note"><?= svg_icon('settings', 13, 2) ?> KKM dapat diatur oleh guru.</span>
         </div>
         <div class="kkm-right">
             <div class="kkm-numbers">
@@ -985,10 +989,10 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:12px;bor
                     </div>
                     <div class="tugas-badges">
                         <?php if (!empty($t['nama_file'])): ?>
-                            <span class="badge-status badge-hijau">✔ Sudah Dikumpul</span>
+                            <span class="badge-status badge-hijau"><?= svg_icon('check-circle', 13, 2) ?> Sudah Dikumpul</span>
                         <?php else: ?>
                             <span class="badge-status <?= $is_expired ? 'badge-merah' : 'badge-kuning' ?>">
-                                <?= $is_expired ? '🔴 Terlewat Deadline' : '⏳ Belum Dikumpul' ?>
+                                <?= $is_expired ? svg_icon('x-circle', 13, 2).' Terlewat Deadline' : svg_icon('clock', 13, 2).' Belum Dikumpul' ?>
                             </span>
                         <?php endif; ?>
                     </div>
@@ -1003,7 +1007,7 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:12px;bor
                         </div>
                         <div class="tugas-nilai-info">
                             <span class="<?= $is_tuntas ? 'status-tuntas' : 'status-tidak' ?>">
-                                <?= $is_tuntas ? '✅ Tuntas KKM ('.$kkm.')' : '⚠️ Belum tuntas KKM ('.$kkm.')' ?>
+                                <?= $is_tuntas ? svg_icon('check-circle', 13, 2).' Tuntas KKM ('.$kkm.')' : svg_icon('alert-triangle', 13, 2).' Belum tuntas KKM ('.$kkm.')' ?>
                             </span>
                             <?php if (!empty($t['feedback'])): ?>
                                 <em>“<?= e($t['feedback']) ?>”</em>
@@ -1119,7 +1123,7 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:12px;bor
           </span>
           <h2>Hadir <span><?= $persenHadir ?>%</span></h2>
           <p>Persentase dihitung dari sesi absensi yang sudah memiliki status kehadiran.</p>
-          <span class="kkm-note">🔔 Sesi yang melewati batas waktu otomatis ditandai ALPA.</span>
+          <span class="kkm-note"><?= svg_icon('bell', 13, 2) ?> Sesi yang melewati batas waktu otomatis ditandai ALPA.</span>
       </div>
       <div class="kkm-right">
           <div class="kkm-numbers">
@@ -1163,29 +1167,29 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:12px;bor
                       <div>
                           <h3><?= e($a['judul_absensi']) ?></h3>
                           <div class="tugas-meta">
-                              <span>📍 Kelas: <strong><?= e($a['nama_kelas']) ?></strong></span>
-                              <span>📅 <?= date('d M Y', strtotime($a['tanggal'])) ?></span>
+                              <span><?= svg_icon('map-pin', 13, 2) ?> Kelas: <strong><?= e($a['nama_kelas']) ?></strong></span>
+                              <span><?= svg_icon('calendar', 13, 2) ?> <?= date('d M Y', strtotime($a['tanggal'])) ?></span>
                               <?php if (!empty($a['jam_mulai']) && !empty($a['jam_selesai'])): ?>
-                                  <span>⏰ <strong><?= substr($a['jam_mulai'],0,5) ?> - <?= substr($a['jam_selesai'],0,5) ?> WIB</strong></span>
+                                  <span><?= svg_icon('clock', 13, 2) ?> <strong><?= substr($a['jam_mulai'],0,5) ?> - <?= substr($a['jam_selesai'],0,5) ?> WIB</strong></span>
                               <?php endif; ?>
                           </div>
                       </div>
                   </div>
                   <div class="tugas-badges">
                       <?php if ($st === 'hadir'): ?>
-                          <span class="badge-status badge-hijau">🟢 HADIR</span>
+                          <span class="badge-status badge-hijau"><?= svg_icon('check-circle', 13, 2) ?> HADIR</span>
                       <?php elseif ($st === 'izin'): ?>
-                          <span class="badge-status badge-kuning">🟡 IZIN</span>
+                          <span class="badge-status badge-kuning"><?= svg_icon('clock', 13, 2) ?> IZIN</span>
                       <?php elseif ($st === 'sakit'): ?>
-                          <span class="badge-status badge-sage">🩺 SAKIT</span>
+                          <span class="badge-status badge-sage"><?= svg_icon('activity', 13, 2) ?> SAKIT</span>
                       <?php elseif ($st === 'alpa'): ?>
-                          <span class="badge-status badge-merah">🔴 ALPA</span>
+                          <span class="badge-status badge-merah"><?= svg_icon('x-circle', 13, 2) ?> ALPA</span>
                       <?php elseif ($belumDimulai): ?>
-                          <span class="badge-status badge-abu">⏳ Belum Dimulai</span>
+                          <span class="badge-status badge-abu"><?= svg_icon('hourglass', 13, 2) ?> Belum Dimulai</span>
                       <?php elseif ($sudahSelesai): ?>
-                          <span class="badge-status badge-merah">🔴 ALPA (Waktu Habis)</span>
+                          <span class="badge-status badge-merah"><?= svg_icon('x-circle', 13, 2) ?> ALPA (Waktu Habis)</span>
                       <?php else: ?>
-                          <span class="badge-status badge-kuning">⏳ Belum Diisi</span>
+                          <span class="badge-status badge-kuning"><?= svg_icon('clock', 13, 2) ?> Belum Diisi</span>
                       <?php endif; ?>
                   </div>
               </div>
@@ -1304,7 +1308,7 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:12px;bor
           </span>
           <h2>KKM <span><?= $kkm ?></span></h2>
           <p>Ambang batas ketuntasan nilai tugas saat ini. Nilai di bawah KKM dihitung belum tuntas.</p>
-          <span class="kkm-note">⚙️ KKM dapat diatur oleh guru.</span>
+          <span class="kkm-note"><?= svg_icon('settings', 13, 2) ?> KKM dapat diatur oleh guru.</span>
       </div>
       <div class="kkm-right">
           <div class="kkm-numbers">
@@ -1345,10 +1349,10 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:12px;bor
                       <div>
                           <h3><?= e($t['judul_tugas']) ?></h3>
                           <div class="tugas-meta">
-                              <span>📍 Kelas: <strong><?= e($t['nama_kelas']) ?></strong></span>
-                              <span>📅 Deadline: <strong style="color:<?= $is_expired ? '#C62828' : 'var(--sage-800)' ?>;"><?= e(tanggal_id($t['deadline']??'', true)) ?></strong></span>
+                              <span><?= svg_icon('map-pin', 13, 2) ?> Kelas: <strong><?= e($t['nama_kelas']) ?></strong></span>
+                              <span><?= svg_icon('calendar', 13, 2) ?> Deadline: <strong style="color:<?= $is_expired ? 'var(--red-tx)' : 'var(--sage-800)' ?>"><?= e(tanggal_id($t['deadline']??'', true)) ?></strong></span>
                               <?php if ($adaNilai): ?>
-                                  <span>💯 Nilai: <strong><?= (int)$t['nilai'] ?></strong></span>
+                                  <span><?= svg_icon('award', 13, 2) ?> Nilai: <strong><?= (int)$t['nilai'] ?></strong></span>
                               <?php endif; ?>
                           </div>
                       </div>
@@ -1356,14 +1360,14 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:12px;bor
                   <div class="tugas-accordion-right">
                       <div class="tugas-badges">
                           <?php if ($sudah_kumpul): ?>
-                              <span class="badge-status badge-hijau">✔ Sudah Dikumpulkan</span>
+                              <span class="badge-status badge-hijau"><?= svg_icon('check-circle', 13, 2) ?> Sudah Dikumpulkan</span>
                           <?php elseif ($is_expired): ?>
-                              <span class="badge-status badge-merah">🔴 Terkunci</span>
+                              <span class="badge-status badge-merah"><?= svg_icon('lock', 13, 2) ?> Terkunci</span>
                           <?php else: ?>
-                              <span class="badge-status badge-kuning">⏳ Belum Dikumpulkan</span>
+                              <span class="badge-status badge-kuning"><?= svg_icon('clock', 13, 2) ?> Belum Dikumpulkan</span>
                           <?php endif; ?>
                           <?php if ($adaNilai): ?>
-                              <span class="badge-status <?= $lulus ? 'badge-hijau' : 'badge-merah' ?>"><?= $lulus ? '✓ Tuntas' : '✗ Belum Tuntas' ?></span>
+                              <span class="badge-status <?= $lulus ? 'badge-hijau' : 'badge-merah' ?>"><?= $lulus ? svg_icon('check', 13, 2).' Tuntas' : svg_icon('x', 13, 2).' Belum Tuntas' ?></span>
                           <?php endif; ?>
                       </div>
                       <span class="tugas-chevron" aria-hidden="true">
@@ -1383,11 +1387,11 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:12px;bor
                   <?php if ($adaNilai): ?>
                       <div class="tugas-grade">
                           <div class="tugas-grade-head">
-                              <strong>💯 Nilai Guru: <?= (int)$t['nilai'] ?> / 100</strong>
-                              <span class="badge-status <?= $lulus ? 'badge-hijau' : 'badge-merah' ?>"><?= $lulus ? '✓ Tuntas' : '✗ Belum Tuntas' ?></span>
+                              <strong><?= svg_icon('award', 14, 2) ?> Nilai Guru: <?= (int)$t['nilai'] ?> / 100</strong>
+                              <span class="badge-status <?= $lulus ? 'badge-hijau' : 'badge-merah' ?>"><?= $lulus ? svg_icon('check', 13, 2).' Tuntas' : svg_icon('x', 13, 2).' Belum Tuntas' ?></span>
                           </div>
                           <?php if (!empty($t['feedback'])): ?>
-                              <p>💬 Feedback: <em>"<?= e($t['feedback']) ?>"</em></p>
+                              <p style="display:flex; align-items:center; gap:6px;"><?= svg_icon('message', 14, 2) ?> Feedback: <em>"<?= e($t['feedback']) ?>"</em></p>
                           <?php endif; ?>
                       </div>
                   <?php endif; ?>
@@ -1400,14 +1404,14 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:12px;bor
                               <button class="btn" name="kumpulkan_tugas"><?= $sudah_kumpul ? 'Ubah File Tugas' : 'Kumpulkan Tugas' ?></button>
                           </form>
                           <?php if ($sudah_kumpul): ?>
-                              <p class="tugas-upload-note">📎 File saat ini: <strong><?= e($t['nama_file']) ?></strong><?php if (!empty($t['dikumpulkan_at'])): ?> · dikumpulkan <?= e(tanggal_id($t['dikumpulkan_at'], true)) ?><?php endif; ?></p>
+                              <p class="tugas-upload-note"><?= svg_icon('paperclip', 13, 2) ?> File saat ini: <strong><?= e($t['nama_file']) ?></strong><?php if (!empty($t['dikumpulkan_at'])): ?> · dikumpulkan <?= e(tanggal_id($t['dikumpulkan_at'], true)) ?><?php endif; ?></p>
                           <?php endif; ?>
                       </div>
                   <?php else: ?>
                       <?php if ($sudah_kumpul): ?>
-                          <p class="tugas-upload-note">📎 File saat ini: <strong><?= e($t['nama_file']) ?></strong><?php if (!empty($t['dikumpulkan_at'])): ?> · dikumpulkan <?= e(tanggal_id($t['dikumpulkan_at'], true)) ?><?php endif; ?></p>
+                          <p class="tugas-upload-note"><?= svg_icon('paperclip', 13, 2) ?> File saat ini: <strong><?= e($t['nama_file']) ?></strong><?php if (!empty($t['dikumpulkan_at'])): ?> · dikumpulkan <?= e(tanggal_id($t['dikumpulkan_at'], true)) ?><?php endif; ?></p>
                       <?php endif; ?>
-                      <p class="tugas-locked">🔒 Batas waktu telah habis. <?= $sudah_kumpul ? 'Berkas yang sudah dikumpulkan tetap tersimpan.' : 'Kamu tidak dapat mengunggah berkas lagi.' ?></p>
+                      <p class="tugas-locked"><?= svg_icon('lock', 14, 2) ?> Batas waktu telah habis. <?= $sudah_kumpul ? 'Berkas yang sudah dikumpulkan tetap tersimpan.' : 'Kamu tidak dapat mengunggah berkas lagi.' ?></p>
                   <?php endif; ?>
               </div>
           </details>
@@ -1439,13 +1443,13 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:12px;bor
       <div style="padding:16px; border:1px solid var(--line); border-radius:14px; margin-bottom:12px; background:#FFFFFF; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
         <div>
           <b style="font-size:16px; color:var(--sage-900);"><?= e($q['judul']) ?></b>
-          <p class="muted" style="margin-top:4px;">📍 Kelas: <strong><?= e($q['nama_kelas']) ?></strong> &nbsp;|&nbsp; ⏱️ Durasi: <strong><?= (int)$q['durasi_menit'] ?> Menit</strong></p>
+          <p class="muted" style="margin-top:4px; display:flex; align-items:center; gap:8px; flex-wrap:wrap;"><?= svg_icon('map-pin', 13, 2) ?> Kelas: <strong><?= e($q['nama_kelas']) ?></strong> &nbsp;|&nbsp; <?= svg_icon('clock', 13, 2) ?> Durasi: <strong><?= (int)$q['durasi_menit'] ?> Menit</strong></p>
         </div>
         <div>
           <?php if ($sudah_quiz): ?>
-            <span class="badge-status badge-hijau" style="font-size:14px; padding:8px 16px;">⭐ Skor: <?= (int)$q['skor'] ?> / 100</span>
+            <span class="badge-status badge-hijau" style="font-size:14px; padding:8px 16px;"><?= svg_icon('star', 14, 2) ?> Skor: <?= (int)$q['skor'] ?> / 100</span>
           <?php else: ?>
-            <a class="btn" href="quiziz_murid.php?id=<?= (int)$q['id'] ?>" style="padding:10px 20px;">Buka & Kerjakan Quiz →</a>
+            <a class="btn" href="quiziz_murid.php?id=<?= (int)$q['id'] ?>" style="padding:10px 20px; display:inline-flex; align-items:center; gap:8px;">Buka &amp; Kerjakan Quiz <?= svg_icon('arrow-right', 14, 2) ?></a>
           <?php endif; ?>
         </div>
       </div>
@@ -1548,7 +1552,7 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:12px;bor
       <label>Keterangan & Detail Masalah</label>
       <textarea name="deskripsi" rows="4" placeholder="Jelaskan kronologi kejadian secara detail..." required></textarea>
       
-      <button class="btn" name="kirim_laporan" style="background: #C62828;">Kirim Laporan</button>
+      <button class="btn" name="kirim_laporan" style="background: var(--red-tx);">Kirim Laporan</button>
     </form>
   </div>
 
@@ -1661,7 +1665,7 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:12px;bor
         <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
         Panduan Siswa
       </h3>
-      <button onclick="tutupPanduan()" class="close-btn">&times;</button>
+      <button onclick="tutupPanduan()" class="close-btn" aria-label="Tutup panduan"><?= svg_icon('x', 18, 2) ?></button>
     </div>
     <div class="modal-body">
       <ul>

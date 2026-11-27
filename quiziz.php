@@ -31,6 +31,10 @@ if (!isset($koneksi) || !($koneksi instanceof mysqli)) {
 }
 mysqli_set_charset($koneksi, 'utf8mb4');
 
+if (is_file(__DIR__ . '/config/helpers.php')) {
+    require_once __DIR__ . '/config/helpers.php';
+}
+
 if (!function_exists('e')) {
     function e($value): string {
         return htmlspecialchars((string)$value, ENT_QUOTES, 'UTF-8');
@@ -94,16 +98,11 @@ mysqli_stmt_close($stmtSoal);
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<<<<<<< HEAD
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Pratinjau Kuis — <?= e($quiz['judul']) ?></title>
-=======
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Quiziz — SLearning</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
->>>>>>> a4609909536712eb2d722e8c77095b9dbc912c8e
 <link rel="icon" type="image/png" href="assets/img/logo-smkn7.png">
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
@@ -117,9 +116,14 @@ mysqli_stmt_close($stmtSoal);
     --sage-800: #2F402F;
     --sage-900: #1D261D;
     --nav-yellow: #FFF8D6;
+    --nav-yellow-dark: #F2E7B5;
+    --sage-300: #9FBA9F;
+    --radius-sm: 12px;
     --radius-md: 16px;
     --radius-lg: 24px;
-    --shadow-sm: 0 4px 12px rgba(109, 140, 109, 0.08);
+    --shadow-sm: 0 4px 12px rgba(109, 140, 109, 0.05);
+    --shadow-md: 0 8px 24px rgba(109, 140, 109, 0.08);
+    --green-bg: #E8F0E8; --green-tx: #2F402F; --green-bd: #D1E0D1;
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', sans-serif; }
@@ -132,7 +136,7 @@ body { background: var(--sage-body); color: var(--sage-900); min-height: 100vh; 
 .quiz-header h1 { font-size: 22px; font-weight: 800; color: var(--sage-900); }
 .quiz-header .meta { font-size: 13px; color: var(--sage-600); margin-top: 4px; }
 
-.preview-badge { background: var(--nav-yellow); border: 1px solid #E2D38A; padding: 8px 16px; border-radius: 50px; font-size: 12px; font-weight: 800; color: var(--sage-800); }
+.preview-badge { display: inline-flex; align-items: center; gap: 7px; background: var(--nav-yellow); border: 1px solid var(--nav-yellow-dark); padding: 8px 16px; border-radius: 50px; font-size: 12px; font-weight: 800; color: var(--sage-800); }
 
 /* TAMPILAN GAMBAR SOAL */
 .soal-gambar-box {
@@ -148,7 +152,7 @@ body { background: var(--sage-body); color: var(--sage-900); min-height: 100vh; 
     max-height: 380px;
     border-radius: 12px;
     object-fit: contain;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+    box-shadow: var(--shadow-sm);
 }
 
 .soal-card { border-bottom: 1px solid var(--sage-100); padding-bottom: 24px; margin-bottom: 24px; }
@@ -156,18 +160,19 @@ body { background: var(--sage-body); color: var(--sage-900); min-height: 100vh; 
 .soal-title { font-size: 15.5px; font-weight: 700; color: var(--sage-900); line-height: 1.6; margin-bottom: 16px; }
 
 .opsi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.opsi-box { padding: 12px 16px; border-radius: var(--radius-md); border: 1px solid var(--sage-100); font-size: 13.5px; background: #FAFCFA; color: var(--sage-800); font-weight: 500; }
-.opsi-box.kunci-benar { background: #E8F5E9; border-color: #81C784; color: #1B5E20; font-weight: 700; }
+.opsi-box { display: flex; align-items: center; gap: 7px; padding: 12px 16px; border-radius: var(--radius-md); border: 1px solid var(--sage-100); font-size: 13.5px; background: #F4F7F5; color: var(--sage-800); font-weight: 500; }
+.opsi-box.kunci-benar { background: var(--green-bg); border-color: var(--green-bd); color: var(--green-tx); font-weight: 700; }
 
 .btn-back { display: inline-flex; align-items: center; gap: 8px; background: var(--sage-800); color: #fff; padding: 12px 24px; border-radius: 50px; text-decoration: none; font-size: 13.5px; font-weight: 700; }
 .btn-back:hover { background: var(--sage-900); }
+.btn-back svg { width: 15px; height: 15px; }
 </style>
 </head>
 <body>
 
 <div class="quiz-container">
   <div style="margin-bottom: 16px;">
-    <a href="guru.php?page=quiz&kelola_quiz=<?= $quiz_id ?>" class="btn-back">← Kembali ke Kelola Soal Guru</a>
+    <a href="guru.php?page=quiz&kelola_quiz=<?= $quiz_id ?>" class="btn-back"><?= svg_icon('arrow-left', 15, 2) ?> Kembali ke Kelola Soal Guru</a>
   </div>
 
   <div class="card-quiz">
@@ -176,7 +181,7 @@ body { background: var(--sage-body); color: var(--sage-900); min-height: 100vh; 
         <h1><?= e($quiz['judul']) ?></h1>
         <div class="meta">Kelas: <strong><?= e($quiz['nama_kelas']) ?></strong> &nbsp;•&nbsp; Durasi: <strong><?= (int)$quiz['durasi_menit'] ?> Menit</strong> &nbsp;•&nbsp; Total Soal: <strong><?= count($list_soal) ?></strong></div>
       </div>
-      <div class="preview-badge">🔍 PRATINJAU GURU</div>
+      <div class="preview-badge"><?= svg_icon('search', 14, 2) ?> PRATINJAU GURU</div>
     </div>
 
     <?php if (empty($list_soal)): ?>
@@ -199,16 +204,16 @@ body { background: var(--sage-body); color: var(--sage-900); min-height: 100vh; 
         <!-- OPSI JAWABAN -->
         <div class="opsi-grid">
           <div class="opsi-box <?= $kunci === 'A' ? 'kunci-benar' : '' ?>">
-            <strong>A.</strong> <?= e($soal['opsi_a']) ?> <?= $kunci === 'A' ? '✔ (Kunci)' : '' ?>
+            <strong>A.</strong> <?= e($soal['opsi_a']) ?> <?= $kunci === 'A' ? svg_icon('check', 13, 2).' (Kunci)' : '' ?>
           </div>
           <div class="opsi-box <?= $kunci === 'B' ? 'kunci-benar' : '' ?>">
-            <strong>B.</strong> <?= e($soal['opsi_b']) ?> <?= $kunci === 'B' ? '✔ (Kunci)' : '' ?>
+            <strong>B.</strong> <?= e($soal['opsi_b']) ?> <?= $kunci === 'B' ? svg_icon('check', 13, 2).' (Kunci)' : '' ?>
           </div>
           <div class="opsi-box <?= $kunci === 'C' ? 'kunci-benar' : '' ?>">
-            <strong>C.</strong> <?= e($soal['opsi_c']) ?> <?= $kunci === 'C' ? '✔ (Kunci)' : '' ?>
+            <strong>C.</strong> <?= e($soal['opsi_c']) ?> <?= $kunci === 'C' ? svg_icon('check', 13, 2).' (Kunci)' : '' ?>
           </div>
           <div class="opsi-box <?= $kunci === 'D' ? 'kunci-benar' : '' ?>">
-            <strong>D.</strong> <?= e($soal['opsi_d']) ?> <?= $kunci === 'D' ? '✔ (Kunci)' : '' ?>
+            <strong>D.</strong> <?= e($soal['opsi_d']) ?> <?= $kunci === 'D' ? svg_icon('check', 13, 2).' (Kunci)' : '' ?>
           </div>
         </div>
       </div>

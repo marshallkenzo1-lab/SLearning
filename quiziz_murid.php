@@ -90,34 +90,35 @@ if(empty($soal_list)) {
 <link rel="icon" type="image/png" href="assets/img/logo-smkn7.png">
 <link rel="stylesheet" href="assets/css/slearning.css">
 <style>
-    /* DESAIN FOCUS MODE */
-    body { background-color: #f3f4f6; margin: 0; padding: 0; font-family: 'Poppins', sans-serif; }
+    /* DESAIN FOCUS MODE — memakai token sage/kuning yang sama dengan halaman lain */
+    body { background: var(--bg-soft); margin: 0; padding: 0; }
     
-    .focus-header { background: #111827; color: white; padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; box-shadow: 0 4px 10px rgba(0,0,0,0.15); }
+    .focus-header { background: var(--dark); color: #fff; padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; box-shadow: var(--shadow-sm); }
     .focus-title h1 { margin: 0; font-size: 18px; font-weight: 700; }
-    .focus-title span { font-size: 12px; color: #9ca3af; }
+    .focus-title span { font-size: 12px; color: var(--muted-dark); }
     
-    .timer-box { background: #dc2626; color: white; padding: 8px 16px; border-radius: 8px; font-weight: 700; font-size: 18px; display: flex; align-items: center; gap: 8px; box-shadow: inset 0 0 0 1px rgba(0,0,0,0.2); }
-    .timer-box.warning { background: #991b1b; animation: blink 1s infinite; }
+    .timer-box { background: var(--red-tx); color: #fff; padding: 8px 16px; border-radius: 10px; font-weight: 700; font-size: 18px; display: flex; align-items: center; gap: 8px; box-shadow: var(--shadow-sm); }
+    .timer-box.warning { background: var(--yellow); color: var(--dark); outline: 2px solid var(--red-tx); animation: blink 1s infinite; }
     @keyframes blink { 50% { opacity: 0.5; } }
+    @media (prefers-reduced-motion: reduce) { .timer-box.warning { animation: none; outline-width: 3px; } }
 
     .quiz-body { max-width: 800px; margin: 40px auto 100px; padding: 0 20px; }
     
-    .q-card { background: white; border-radius: 12px; padding: 30px; margin-bottom: 24px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); border: 1px solid #e5e7eb; }
-    .q-title { font-size: 17px; font-weight: 600; margin-bottom: 24px; color: #1f2937; line-height: 1.6; }
+    .q-card { background: #fff; border-radius: var(--radius); padding: 30px; margin-bottom: 24px; box-shadow: var(--shadow-sm); border: 1px solid var(--border); }
+    .q-title { font-size: 17px; font-weight: 600; margin-bottom: 24px; color: var(--text); line-height: 1.6; }
     
     /* Styling Pilihan Ganda Interaktif */
     .opt-radio { display: none; }
-    .opt-label { display: flex; align-items: center; padding: 12px 20px; border: 2px solid #e5e7eb; border-radius: 10px; margin-bottom: 12px; cursor: pointer; transition: all 0.2s; background: #fff; }
-    .opt-label:hover { border-color: #d1d5db; background: #f9fafb; }
-    .opt-char { width: 30px; height: 30px; background: #f3f4f6; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; margin-right: 16px; color: #4b5563; flex-shrink: 0; }
+    .opt-label { display: flex; align-items: center; padding: 12px 20px; border: 2px solid var(--border); border-radius: 12px; margin-bottom: 12px; cursor: pointer; transition: all 0.2s; background: #fff; }
+    .opt-label:hover { border-color: var(--sage-300, #9fba9f); background: var(--bg-soft); }
+    .opt-char { width: 30px; height: 30px; background: #e8f0e8; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; margin-right: 16px; color: var(--sage-600, #577357); flex-shrink: 0; }
     
     /* Kondisi jika radio button dipilih */
-    .opt-radio:checked + .opt-label { border-color: var(--yellow, #fbbf24); background: #fffbeb; box-shadow: 0 4px 6px rgba(251, 191, 36, 0.1); }
-    .opt-radio:checked + .opt-label .opt-char { background: var(--yellow, #fbbf24); color: #000; }
-    .opt-radio:checked + .opt-label .opt-text { font-weight: 600; color: #000; }
+    .opt-radio:checked + .opt-label { border-color: var(--yellow-hover); background: var(--yellow); box-shadow: var(--shadow-sm); }
+    .opt-radio:checked + .opt-label .opt-char { background: var(--yellow-hover); color: var(--dark); }
+    .opt-radio:checked + .opt-label .opt-text { font-weight: 600; color: var(--dark); }
     
-    .focus-footer { position: fixed; bottom: 0; left: 0; right: 0; background: white; padding: 16px 30px; border-top: 1px solid #e5e7eb; display: flex; justify-content: space-between; align-items: center; z-index: 100; box-shadow: 0 -4px 10px rgba(0,0,0,0.05); }
+    .focus-footer { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; padding: 16px 30px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; z-index: 100; box-shadow: var(--shadow-sm); }
     
     @media(max-width: 600px) {
         .focus-header { flex-direction: column; gap: 10px; text-align: center; }
@@ -165,7 +166,7 @@ if(empty($soal_list)) {
     
     <div class="focus-footer">
         <div>
-            <strong id="progressText" style="color:#1f2937">0</strong> dari <?= count($soal_list) ?> soal terjawab
+            <strong id="progressText" style="color:var(--dark)">0</strong> dari <?= count($soal_list) ?> soal terjawab
         </div>
         <button type="submit" class="btn btn-yellow" style="padding: 12px 24px; font-size: 16px;" onclick="return confirm('Kumpulkan jawaban sekarang? Anda tidak bisa mengulangi lagi.')">
             <?= svg_icon('check-circle', 18) ?> Kumpulkan Jawaban
@@ -218,7 +219,7 @@ if(empty($soal_list)) {
         
         // Beri warna hijau ke teks progress jika semua terjawab
         if(terjawab.size === totalSoal) {
-            progText.style.color = "var(--green-tx, #16a34a)";
+            progText.style.color = "var(--green-tx)";
         }
     });
 })();

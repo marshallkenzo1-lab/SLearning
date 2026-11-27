@@ -34,7 +34,7 @@ $db_ok = $koneksi ? true : false;
   <span class="eyebrow">Diagnostik</span>
   <h1 style="font-size:30px;margin-bottom:6px">Status Sistem SLearning</h1>
   <p class="hint" style="margin-bottom:20px">Halaman ini hanya menampilkan jumlah baris per tabel, tanpa data pribadi.</p>
-  <div class="stats" style="grid-template-columns:repeat(4,1fr)">
+  <div class="stats" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">
     <div class="stat-card"><div class="stat-icon"><?= svg_icon('shield',20) ?></div><div><div class="stat-number" style="font-size:18px"><?= $db_ok ? 'Online' : 'Gagal' ?></div><div class="stat-label">Database</div></div></div>
     <div class="stat-card"><div class="stat-icon"><?= svg_icon('users',20) ?></div><div><div class="stat-number"><?= array_sum($by_jenis) ?></div><div class="stat-label">Total Akun</div></div></div>
     <div class="stat-card"><div class="stat-icon"><?= svg_icon('user',20) ?></div><div><div class="stat-number"><?= (int)$by_jenis['guru'] ?></div><div class="stat-label">Guru</div></div></div>

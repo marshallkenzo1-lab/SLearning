@@ -617,63 +617,70 @@ if ($page === 'beranda') {
     --radius-sm: 12px;
     --radius-md: 16px;
     --radius-lg: 24px;
+    --red-bg: #fff0f0; --red-tx: #b42318; --red-bd: #f5c2c0;
+    --green-bg: #E8F0E8; --green-tx: #2F402F; --green-bd: #D1E0D1;
+    --blue-bg: #FFF8D6; --blue-tx: #2F402F; --blue-bd: #F2E7B5;
 }
 * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', sans-serif; }
+:focus-visible { outline: 3px solid var(--sage-500); outline-offset: 2px; }
 body { background-color: var(--sage-body); color: var(--sage-900); min-height: 100vh; padding-bottom: 60px; position: relative; overflow-x: hidden; }
 
 body::before { content: ''; position: fixed; top: -10%; left: -5%; width: 50vw; height: 50vw; background: radial-gradient(circle, rgba(255, 248, 214, 0.8) 0%, rgba(255, 248, 214, 0) 70%); border-radius: 50%; pointer-events: none; z-index: -1; }
 body::after { content: ''; position: fixed; bottom: -10%; right: -5%; width: 60vw; height: 60vw; background: radial-gradient(circle, rgba(109, 140, 109, 0.15) 0%, rgba(109, 140, 109, 0) 70%); border-radius: 50%; pointer-events: none; z-index: -1; }
 
-.header { background: linear-gradient(180deg, var(--nav-yellow) 0%, #FFFDF6 100%); position: relative; z-index: 10; padding-top: 16px; border-bottom: 1px solid var(--nav-yellow-dark); box-shadow: 0 2px 10px rgba(0,0,0,0.02); }
+.header { background: linear-gradient(180deg, var(--nav-yellow) 0%, #FFF8D6 100%); position: relative; z-index: 10; padding-top: 16px; border-bottom: 1px solid var(--nav-yellow-dark); box-shadow: var(--shadow-sm); }
 .header-top { display: flex; justify-content: space-between; align-items: center; max-width: 1200px; margin: 0 auto; padding: 0 32px 16px; }
 .logo { display: flex; align-items: center; gap: 12px; text-decoration: none; font-size: 22px; font-weight: 800; color: var(--sage-800); letter-spacing: -0.5px; }
 .logo svg { width: 30px; height: 30px; color: var(--sage-600); }
 
 .header-icons { display: flex; align-items: center; gap: 24px; }
-.header-icons a { color: var(--sage-600); transition: all 0.3s ease; position: relative; display: flex; align-items: center; text-decoration: none; background: #FFFFFF; padding: 10px; border-radius: 50%; border: 1px solid var(--sage-50); box-shadow: 0 2px 6px rgba(0,0,0,0.02); }
+.header-icons a { color: var(--sage-600); transition: all 0.3s ease; position: relative; display: flex; align-items: center; text-decoration: none; background: #FFFFFF; padding: 10px; border-radius: 50%; border: 1px solid var(--sage-50); box-shadow: var(--shadow-sm); }
 .header-icons a:hover { color: var(--sage-900); background: var(--sage-50); transform: translateY(-2px); border-color: var(--sage-100); }
 .header-icons svg { width: 20px; height: 20px; }
-.notif-dot { position: absolute; top: -2px; right: -2px; width: 10px; height: 10px; background: #E07A5F; border-radius: 50%; border: 2px solid #FFFFFF; }
+.notif-dot { position: absolute; top: -2px; right: -2px; width: 10px; height: 10px; background: var(--red-tx); border-radius: 50%; border: 2px solid #FFFFFF; }
 
-.nav-tabs { 
-    display: flex; 
-    justify-content: flex-start; 
-    gap: 16px; 
-    max-width: 1200px; 
-    margin: 0 auto; 
-    padding: 0 32px; 
-    overflow-x: auto; 
-    white-space: nowrap; 
-    -webkit-overflow-scrolling: touch; 
+.nav-tabs {
+    display: flex;
+    justify-content: flex-start;
+    gap: 8px;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 32px;
+    overflow-x: auto;
+    white-space: nowrap;
+    -webkit-overflow-scrolling: touch;
 }
 .nav-tabs::-webkit-scrollbar { display: none; }
 
-.nav-tab { 
-    display: inline-flex; 
-    align-items: center; 
-    padding: 12px 12px 18px 12px; 
-    text-decoration: none; 
-    color: var(--sage-600); 
-    font-size: 15px; 
-    font-weight: 700; 
-    transition: all 0.3s ease; 
-    position: relative; 
+.nav-tab {
+    display: inline-flex;
+    align-items: center;
+    padding: 14px 20px;
+    text-decoration: none;
+    color: var(--sage-600);
+    font-size: 14px;
+    font-weight: 700;
+    transition: all 0.3s ease;
+    position: relative;
+    border-radius: var(--radius-sm) var(--radius-sm) 0 0;
 }
-.nav-tab:hover { 
-    color: var(--sage-800); 
+.nav-tab:hover {
+    color: var(--sage-800);
+    background: rgba(255, 255, 255, 0.6);
 }
-.nav-tab.active { 
-    color: var(--sage-900); 
+.nav-tab.active {
+    color: var(--sage-900);
+    background: #FFFFFF;
 }
-.nav-tab.active::after { 
-    content: ''; 
-    position: absolute; 
-    bottom: 0; 
-    left: 0; 
-    width: 100%; 
-    height: 3px; 
-    background: var(--sage-500); 
-    border-radius: 4px 4px 0 0; 
+.nav-tab.active::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 15%;
+    width: 70%;
+    height: 3px;
+    background: var(--sage-500);
+    border-radius: 4px 4px 0 0;
 }
 
 .container { max-width: 1100px; margin: 0 auto; padding: 40px 32px; position: relative; z-index: 1; }
@@ -702,18 +709,18 @@ body::after { content: ''; position: fixed; bottom: -10%; right: -5%; width: 60v
 .class-info h4 { font-size: 17px; font-weight: 800; color: var(--sage-800); margin-bottom: 6px; }
 .class-info .murid-count { font-size: 13px; color: var(--sage-600); font-weight: 500; display: flex; align-items: center; gap: 6px; }
 
-.kode-badge { display: flex; align-items: stretch; background: var(--nav-yellow); border: 1px dashed #E2D38A; border-radius: var(--radius-sm); margin-bottom: 24px; overflow: hidden; }
-.qr-wrapper { padding: 10px; border-right: 1px dashed #E2D38A; background: rgba(255, 255, 255, 0.4); display: flex; align-items: center; justify-content: center; }
+.kode-badge { display: flex; align-items: stretch; background: var(--nav-yellow); border: 1px dashed #F2E7B5; border-radius: var(--radius-sm); margin-bottom: 24px; overflow: hidden; }
+.qr-wrapper { padding: 10px; border-right: 1px dashed #F2E7B5; background: rgba(255, 255, 255, 0.4); display: flex; align-items: center; justify-content: center; }
 .qr-image { width: 64px; height: 64px; border-radius: 6px; mix-blend-mode: multiply; }
 .kode-info { padding: 12px 16px; flex: 1; display: flex; flex-direction: column; justify-content: center; }
 .kode-info span { font-size: 11px; color: var(--sage-600); font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
 .kode-info strong { font-size: 16px; color: var(--sage-800); font-family: monospace; }
-.btn-copy-mini { background: #FFFFFF; border: 1px solid #E2D38A; color: var(--sage-800); padding: 0 16px; font-size: 12px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: 0.2s; border-left: 1px dashed #E2D38A; border-top: none; border-bottom: none; border-right: none; }
+.btn-copy-mini { background: #FFFFFF; border: 1px solid #F2E7B5; color: var(--sage-800); padding: 0 16px; font-size: 12px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: 0.2s; border-left: 1px dashed #F2E7B5; border-top: none; border-bottom: none; border-right: none; }
 .btn-copy-mini:hover { background: var(--sage-50); }
 
 .btn-card-action { display: flex; gap: 10px; margin-top: auto; }
-.btn-hapus { background: transparent; color: #E07A5F; border: 1px solid #F4E3E0; padding: 10px 16px; border-radius: var(--radius-sm); font-size: 13px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; transition: 0.2s; }
-.btn-hapus:hover { background: #FFF3F0; }
+.btn-hapus { background: transparent; color: var(--red-tx); border: 1px solid var(--red-bd); padding: 10px 16px; border-radius: var(--radius-sm); font-size: 13px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; transition: 0.2s; }
+.btn-hapus:hover { background: var(--red-bg); }
 .btn-masuk-kelas { background: var(--sage-500); color: #fff; border: none; padding: 10px 16px; border-radius: var(--radius-sm); font-size: 13px; font-weight: 700; flex: 1; text-align: center; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 6px; transition: 0.2s; }
 .btn-masuk-kelas:hover { background: var(--sage-600); }
 
@@ -721,15 +728,18 @@ body::after { content: ''; position: fixed; bottom: -10%; right: -5%; width: 60v
 .empty-state svg { width: 56px; height: 56px; margin-bottom: 16px; opacity: 0.5; }
 .alert { padding: 16px 24px; border-radius: var(--radius-sm); font-size: 14px; font-weight: 600; margin-bottom: 24px; display: flex; align-items: center; gap: 12px; }
 .alert.success { background: var(--sage-50); color: var(--sage-800); border-left: 4px solid var(--sage-500); }
-.alert.error { background: #FFF3F0; color: #E07A5F; border-left: 4px solid #E07A5F; }
+.alert.error { background: var(--red-bg); color: var(--red-tx); border-left: 4px solid var(--red-tx); }
 
 .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 24px; }
 .form-label { display: block; font-size: 13px; font-weight: 700; color: var(--sage-800); margin-bottom: 8px; }
 
 /* Dashboard Beranda */
-.beranda-hero { background: linear-gradient(135deg, var(--sage-50) 0%, #FFFFFF 100%); border-radius: var(--radius-lg); padding: 40px; border: 1px solid var(--sage-100); display: flex; justify-content: space-between; align-items: center; margin-bottom: 32px; box-shadow: var(--shadow-sm); }
-.beranda-hero h1 { font-size: 26px; font-weight: 800; color: var(--sage-800); margin-bottom: 8px; }
-.beranda-hero p { font-size: 14.5px; color: var(--sage-600); font-weight: 500; max-width: 550px; line-height: 1.6; }
+.beranda-hero { background: radial-gradient(circle at 85% 20%, rgba(109, 140, 109, 0.3) 0%, transparent 48%), var(--sage-900); border-radius: var(--radius-lg); padding: 42px 44px; border: 1px solid var(--sage-800); display: flex; justify-content: space-between; align-items: center; gap: 24px; margin-bottom: 32px; box-shadow: var(--shadow-lg); }
+.beranda-hero h1 { font-size: 28px; font-weight: 800; color: #fff; margin-bottom: 8px; display: flex; align-items: center; gap: 10px; }
+.beranda-hero h1 span { color: var(--nav-yellow); }
+.beranda-hero p { font-size: 14.5px; color: #D1E0D1; font-weight: 500; max-width: 550px; line-height: 1.6; }
+.beranda-hero .btn-primary { background: #fff; color: var(--sage-900); }
+.beranda-hero .btn-primary:hover { background: var(--nav-yellow); color: var(--sage-900); }
 .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; margin-bottom: 36px; }
 .stat-card { background: #FFFFFF; border-radius: var(--radius-md); padding: 24px; border: 1px solid var(--sage-50); box-shadow: var(--shadow-sm); display: flex; align-items: center; gap: 18px; }
 .stat-icon { width: 56px; height: 56px; border-radius: 16px; background: var(--nav-yellow); display: flex; align-items: center; justify-content: center; color: var(--sage-800); font-size: 24px; font-weight: 800; }
@@ -738,6 +748,7 @@ body::after { content: ''; position: fixed; bottom: -10%; right: -5%; width: 60v
 .dashboard-panels { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 40px; }
 .panel { background: #fff; border-radius: var(--radius-md); border: 1px solid var(--sage-50); box-shadow: var(--shadow-sm); padding: 24px; }
 .panel-header { font-size: 16px; font-weight: 800; color: var(--sage-800); margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+.panel-header svg { color: var(--red-tx); }
 .panel-list { display: flex; flex-direction: column; gap: 12px; }
 .panel-item { padding: 16px; border: 1px solid var(--sage-50); border-radius: var(--radius-sm); background: var(--sage-body); display: flex; justify-content: space-between; align-items: center; flex-wrap:wrap; gap:10px; }
 .panel-item h4 { font-size: 14px; font-weight: 700; color: var(--sage-800); margin-bottom: 4px; }
@@ -760,12 +771,12 @@ body::after { content: ''; position: fixed; bottom: -10%; right: -5%; width: 60v
 .student-row-item { display: flex; justify-content: space-between; align-items: center; padding: 16px 24px; border-bottom: 1px solid var(--sage-50); flex-wrap: wrap; gap: 16px; }
 .student-row-item:last-child { border-bottom: none; }
 .badge-status { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; padding: 6px 12px; border-radius: 50px; }
-.badge-hijau { background: #E8F5E9; color: #2E7D32; border: 1px solid #C8E6C9; }
-.badge-kuning { background: #FFF8E1; color: #F57F17; border: 1px solid #FFE082; }
-.badge-biru { background: #E3F2FD; color: #1565C0; border: 1px solid #90CAF9; }
-.badge-merah { background: #FFEBEE; color: #C62828; border: 1px solid #FFCDD2; }
-.badge-abu { background: #F5F5F5; color: #616161; border: 1px solid #E0E0E0; }
-.form-penilaian-inline { display: flex; gap: 8px; align-items: center; background: #FAFCFA; padding: 12px; border-radius: 12px; border: 1px solid var(--sage-100); }
+.badge-hijau { background: var(--green-bg); color: var(--green-tx); border: 1px solid var(--green-bd); }
+.badge-kuning { background: var(--nav-yellow); color: #577357; border: 1px solid var(--nav-yellow-dark); }
+.badge-biru { background: var(--blue-bg); color: var(--blue-tx); border: 1px solid var(--blue-bd); }
+.badge-merah { background: var(--red-bg); color: var(--red-tx); border: 1px solid var(--red-bd); }
+.badge-abu { background: #F4F7F5; color: #577357; border: 1px solid #D1E0D1; }
+.form-penilaian-inline { display: flex; gap: 8px; align-items: center; background: #F4F7F5; padding: 12px; border-radius: 12px; border: 1px solid var(--sage-100); }
 
 /* NAV DROPDOWN & MODAL PANDUAN */
 .dropdown { position: relative; }
@@ -803,7 +814,7 @@ body::after { content: ''; position: fixed; bottom: -10%; right: -5%; width: 60v
     border-color: var(--sage-50);
 }
 .dropdown-content .badge-notif {
-    background: #E07A5F;
+    background: var(--red-tx);
     color: white;
     padding: 2px 6px;
     border-radius: 4px;
@@ -856,7 +867,7 @@ body::after { content: ''; position: fixed; bottom: -10%; right: -5%; width: 60v
     display: flex; align-items: center; justify-content: center;
     transition: 0.2s;
 }
-.close-btn:hover { background: #E07A5F; color: #fff; }
+.close-btn:hover { background: var(--red-tx); color: #fff; }
 .modal-body ul { list-style: none; padding-left: 0; }
 .modal-body li {
     margin-bottom: 14px;
@@ -867,11 +878,13 @@ body::after { content: ''; position: fixed; bottom: -10%; right: -5%; width: 60v
     position: relative;
 }
 .modal-body li::before {
-    content: '✅';
+    content: '';
     position: absolute;
     left: 0;
-    font-size: 14px;
     top: 2px;
+    width: 16px;
+    height: 16px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23577357' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='m8.5 12.5 2.5 2.5 5-5.5'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 .modal-body li strong { color: var(--sage-900); font-weight: 800; }
 
@@ -910,7 +923,7 @@ body::after { content: ''; position: fixed; bottom: -10%; right: -5%; width: 60v
             <?php if(!empty($notif_tugas_belum_dinilai)): ?><span class="badge-notif">Baru</span><?php endif; ?>
           </a>
           <a href="guru.php?page=profil">Pengaturan Profil</a>
-          <a href="logout.php" onclick="return confirm('Apakah Anda yakin ingin keluar dari Slearning?')" style="color: #E07A5F;">Keluar Akun</a>
+          <a href="logout.php" onclick="return confirm('Apakah Anda yakin ingin keluar dari Slearning?')" style="color: var(--red-tx);">Keluar Akun</a>
         </div>
       </div>
     </div>
@@ -953,7 +966,7 @@ body::after { content: ''; position: fixed; bottom: -10%; right: -5%; width: 60v
   <?php if ($page === 'beranda'): ?>
     <div class="beranda-hero">
       <div>
-        <h1>Halo, <?= e($nama_guru) ?> 👋</h1>
+        <h1>Halo, <span><?= e($nama_guru) ?></span><?= svg_icon('smile', 26, 2) ?></h1>
         <p>Selamat datang di panel pengajar Slearning. Pantau pemberitahuan tugas yang siap dinilai dan kehadiran murid hari ini.</p>
       </div>
       <a href="guru.php?page=kelas" class="btn-primary">Kelola Kelas</a>
@@ -961,21 +974,21 @@ body::after { content: ''; position: fixed; bottom: -10%; right: -5%; width: 60v
 
     <div class="stats-grid">
       <div class="stat-card">
-        <div class="stat-icon">🏫</div>
+        <div class="stat-icon"><?= svg_icon('graduation', 24, 2) ?></div>
         <div class="stat-info">
           <h3><?= $jml_kelas ?></h3>
           <p>Total Kelas Aktif</p>
         </div>
       </div>
       <div class="stat-card">
-        <div class="stat-icon">📄</div>
+        <div class="stat-icon"><?= svg_icon('file', 24, 2) ?></div>
         <div class="stat-info">
           <h3><?= $jml_tugas ?></h3>
           <p>Tugas Dipublikasi</p>
         </div>
       </div>
       <div class="stat-card">
-        <div class="stat-icon">📅</div>
+        <div class="stat-icon"><?= svg_icon('calendar', 24, 2) ?></div>
         <div class="stat-info">
           <h3><?= $jml_absen ?></h3>
           <p>Sesi Absensi Dibuka</p>
@@ -987,14 +1000,14 @@ body::after { content: ''; position: fixed; bottom: -10%; right: -5%; width: 60v
         <!-- Panel Tugas Belum Dinilai -->
         <div class="panel">
             <div class="panel-header">
-                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#E07A5F" stroke-width="2.5"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
                 Tugas Perlu Dinilai
             </div>
             
             <?php if ($notif_error): ?>
-                <div class="empty-state" style="padding: 20px; border-color: red;">
-                    <p style="color:red; font-size: 13px;">Gagal mengambil data dari database.</p>
-                    <p style="color:red; font-size: 11px; margin-top:5px; font-family:monospace;"><?= $notif_error ?></p>
+                <div class="empty-state" style="padding: 20px; border-color: var(--red-bd);">
+                    <p style="color:var(--red-tx); font-size: 13px;">Gagal mengambil data dari database.</p>
+                    <p style="color:var(--red-tx); font-size: 11px; margin-top:5px; font-family:monospace;"><?= $notif_error ?></p>
                 </div>
             <?php elseif (empty($notif_tugas_belum_dinilai)): ?>
                 <div class="empty-state" style="padding: 20px;"><p>Belum ada tugas baru yang perlu dinilai.</p></div>
@@ -1027,7 +1040,7 @@ body::after { content: ''; position: fixed; bottom: -10%; right: -5%; width: 60v
                         <div class="panel-item">
                             <div>
                                 <h4><?= e($ah['judul_absensi']) ?></h4>
-                                <p>Kelas: <?= e($ah['nama_kelas']) ?> &nbsp;|&nbsp; ⏰ <?= substr($ah['jam_mulai'],0,5) ?> - <?= substr($ah['jam_selesai'],0,5) ?></p>
+                                <p style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">Kelas: <?= e($ah['nama_kelas']) ?> &nbsp;|&nbsp; <?= svg_icon('clock', 14, 2) ?> <?= substr($ah['jam_mulai'],0,5) ?> - <?= substr($ah['jam_selesai'],0,5) ?></p>
                             </div>
                             <div style="text-align: right;">
                                 <span style="font-weight: 800; font-size: 16px; color: var(--sage-800);"><?= (int)$ah['total_hadir'] ?> / <?= (int)$ah['total_murid'] ?></span>
@@ -1098,7 +1111,7 @@ body::after { content: ''; position: fixed; bottom: -10%; right: -5%; width: 60v
         <div class="class-card">
           <div class="class-card-header">
             <div class="class-icon">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
             </div>
             <div class="class-info">
               <h4><?= e($kls['nama_kelas']) ?></h4>
@@ -1106,7 +1119,7 @@ body::after { content: ''; position: fixed; bottom: -10%; right: -5%; width: 60v
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
                 <?= (int)$kls['jml_murid'] ?> Murid Tergabung
               </span>
-              <span class="murid-count" style="color:<?= !empty($kls['arsip']) ? '#E07A5F' : 'var(--sage-600)' ?>">
+              <span class="murid-count" style="color:<?= !empty($kls['arsip']) ? 'var(--red-tx)' : 'var(--sage-600)' ?>">
                 TA <?= e($kls['tahun_ajaran'] ?? '-') ?><?= !empty($kls['arsip']) ? ' • ARSIP' : '' ?>
               </span>
             </div>
@@ -1134,7 +1147,7 @@ body::after { content: ''; position: fixed; bottom: -10%; right: -5%; width: 60v
             <a href="guru.php?page=detail_kelas&id=<?= $id_kls ?>&tab=murid" class="btn-masuk-kelas">
               Buka Ruang Kelas
               <?php if($jml_pending > 0): ?>
-                <span style="background:#E07A5F; border-radius:50px; padding:2px 8px; font-size:10px; margin-left:4px; font-weight:900; color:#fff;"><?= $jml_pending ?> Izin</span>
+                <span style="background:var(--red-tx); border-radius:50px; padding:2px 8px; font-size:10px; margin-left:4px; font-weight:900; color:#fff;"><?= $jml_pending ?> Izin</span>
               <?php endif; ?>
             </a>
             
@@ -1150,7 +1163,7 @@ body::after { content: ''; position: fixed; bottom: -10%; right: -5%; width: 60v
 
           <div style="display:flex;gap:8px;align-items:flex-start;margin-top:12px;flex-wrap:wrap">
             <details style="flex:1;min-width:230px">
-              <summary style="cursor:pointer;user-select:none;font-size:12px;font-weight:700;color:var(--sage-600);padding:10px 16px;border:1px solid var(--sage-100);border-radius:var(--radius-sm);background:#fff;display:flex;align-items:center;gap:6px">✏️ Ubah Nama &amp; Tahun Ajaran</summary>
+              <summary style="cursor:pointer;user-select:none;font-size:12px;font-weight:700;color:var(--sage-600);padding:10px 16px;border:1px solid var(--sage-100);border-radius:var(--radius-sm);background:#fff;display:flex;align-items:center;gap:6px"><?= svg_icon('edit', 14, 2) ?> Ubah Nama &amp; Tahun Ajaran</summary>
               <form method="POST" action="guru.php?page=kelas" style="margin-top:10px;display:grid;gap:8px">
                 <input type="hidden" name="aksi" value="ubah_kelas">
                 <input type="hidden" name="redirect_page" value="kelas">
@@ -1164,7 +1177,7 @@ body::after { content: ''; position: fixed; bottom: -10%; right: -5%; width: 60v
               <input type="hidden" name="aksi" value="toggle_arsip">
               <input type="hidden" name="redirect_page" value="kelas">
               <input type="hidden" name="kelas_id" value="<?= $id_kls ?>">
-              <button type="submit" class="btn-hapus" style="<?= !empty($kls['arsip']) ? 'color:#2E7D32;border-color:#C8E6C9;' : '' ?>"><?= !empty($kls['arsip']) ? 'Aktifkan Kelas' : 'Arsip Kelas' ?></button>
+              <button type="submit" class="btn-hapus" style="<?= !empty($kls['arsip']) ? 'color:var(--green-tx);border-color:var(--green-bd);' : '' ?>"><?= !empty($kls['arsip']) ? 'Aktifkan Kelas' : 'Arsip Kelas' ?></button>
             </form>
           </div>
         </div>
@@ -1188,28 +1201,28 @@ body::after { content: ''; position: fixed; bottom: -10%; right: -5%; width: 60v
       <div class="empty-state"><p>Kelas tidak ditemukan atau Anda tidak memiliki akses.</p></div>
     <?php else: ?>
       <div class="card-manage" style="padding-bottom: 28px;">
-        <a href="guru.php?page=kelas" style="display:inline-flex; align-items:center; gap:6px; color:var(--sage-600); text-decoration:none; font-weight:700; font-size:13px; margin-bottom:12px;">← Kembali ke Daftar Kelas</a>
+        <a href="guru.php?page=kelas" style="display:inline-flex; align-items:center; gap:6px; color:var(--sage-600); text-decoration:none; font-weight:700; font-size:13px; margin-bottom:12px;"><?= svg_icon('arrow-left', 14, 2) ?> Kembali ke Daftar Kelas</a>
         <h2 style="font-size:24px; margin-bottom:8px;"><?= e($kelas_ini['nama_kelas']) ?></h2>
-        <p>Tahun Ajaran: <strong><?= e($kelas_ini['tahun_ajaran'] ?? '-') ?></strong><?= !empty($kelas_ini['arsip']) ? ' • <strong style="color:#E07A5F">ARSIP</strong>' : '' ?></p>
+        <p>Tahun Ajaran: <strong><?= e($kelas_ini['tahun_ajaran'] ?? '-') ?></strong><?= !empty($kelas_ini['arsip']) ? ' • <strong style="color:var(--red-tx)">ARSIP</strong>' : '' ?></p>
         <p>Kode Gabung: <strong style="background:var(--nav-yellow); padding:2px 8px; border-radius:4px; color:var(--sage-800); font-family:monospace;"><?= e($kelas_ini['kode_gabung']) ?></strong></p>
       </div>
 
       <!-- NAVIGASI SUB-TAB RUANG KELAS -->
       <div class="sub-nav-wrapper">
           <a href="guru.php?page=detail_kelas&id=<?= $detail_kelas_id ?>&tab=murid" class="btn-sub-nav <?= $tab === 'murid' ? 'active' : '' ?>">
-              👥 Daftar Murid
+              <?= svg_icon('users', 16, 2) ?> Daftar Murid
           </a>
           <a href="guru.php?page=detail_kelas&id=<?= $detail_kelas_id ?>&tab=tugas" class="btn-sub-nav <?= $tab === 'tugas' ? 'active' : '' ?>">
-              📄 Tugas & Penilaian
+              <?= svg_icon('file', 16, 2) ?> Tugas &amp; Penilaian
           </a>
           <a href="guru.php?page=detail_kelas&id=<?= $detail_kelas_id ?>&tab=undangan" class="btn-sub-nav <?= $tab === 'undangan' ? 'active' : '' ?>">
-              📩 Undangan Masuk 
+              <?= svg_icon('inbox', 16, 2) ?> Undangan Masuk
               <?php if($pending_count > 0): ?>
-                  <span style="background:#E07A5F; color:#fff; border-radius:50px; padding:2px 8px; font-size:11px; margin-left:6px;"><?= $pending_count ?></span>
+                  <span style="background:var(--red-tx); color:#fff; border-radius:50px; padding:2px 8px; font-size:11px; margin-left:6px;"><?= $pending_count ?></span>
               <?php endif; ?>
           </a>
           <a href="guru.php?page=detail_kelas&id=<?= $detail_kelas_id ?>&tab=absensi" class="btn-sub-nav <?= $tab === 'absensi' ? 'active' : '' ?>">
-              📋 Daftar Absensi
+              <?= svg_icon('clipboard', 16, 2) ?> Daftar Absensi
           </a>
       </div>
 
@@ -1275,10 +1288,10 @@ body::after { content: ''; position: fixed; bottom: -10%; right: -5%; width: 60v
               <div class="task-section-box">
                   <div class="task-section-header">
                       <div>
-                          <h3 style="font-size: 17px; font-weight: 800; color: var(--sage-900); margin-bottom: 4px;">📄 <?= e($tugas['judul_tugas']) ?></h3>
+                          <h3 style="display:flex; align-items:center; gap:8px; font-size: 17px; font-weight: 800; color: var(--sage-900); margin-bottom: 4px;"><?= svg_icon('file', 17, 2) ?> <?= e($tugas['judul_tugas']) ?></h3>
                           <p style="font-size: 13px; color: var(--sage-600);">
-                              Deadline: <strong style="color: <?= $is_expired ? '#C62828' : 'var(--sage-800)' ?>;"><?= $teks_deadline ?></strong> 
-                              <?= $is_expired ? '<span style="color: #C62828; font-weight: bold; margin-left: 6px;">(Terkunci untuk Murid)</span>' : '' ?>
+                              Deadline: <strong style="color: <?= $is_expired ? 'var(--red-tx)' : 'var(--sage-800)' ?>"><?= $teks_deadline ?></strong>
+                              <?= $is_expired ? '<span style="color: var(--red-tx); font-weight: bold; margin-left: 6px;">(Terkunci untuk Murid)</span>' : '' ?>
                           </p>
                       </div>
                       
@@ -1342,7 +1355,7 @@ body::after { content: ''; position: fixed; bottom: -10%; right: -5%; width: 60v
                                           <?php if(!empty($link_file)): ?>
                                               <a href="<?= e($link_file) ?>" target="_blank" style="font-size: 12px; color: var(--sage-600); text-decoration: underline; font-weight: 600;">Lihat File Lampiran</a>
                                           <?php endif; ?>
-                                          <span style="font-size: 11px; color: #9ca3af;">Dikumpul: <?= e($sm['dikumpulkan_at']) ?></span>
+                                          <span style="font-size: 11px; color: var(--muted-dark);">Dikumpul: <?= e($sm['dikumpulkan_at']) ?></span>
                                       </div>
                                   <?php endif; ?>
                               </div>
@@ -1406,12 +1419,12 @@ body::after { content: ''; position: fixed; bottom: -10%; right: -5%; width: 60v
                               <form action="guru.php?page=detail_kelas&id=<?= $detail_kelas_id ?>" method="POST">
                                   <input type="hidden" name="aksi" value="terima_izin">
                                   <input type="hidden" name="ak_id" value="<?= $u['ak_id'] ?>">
-                                  <button type="submit" class="btn-primary" style="padding: 8px 16px; font-size:12px; background:#2E7D32;">✔ Setujui</button>
+                                  <button type="submit" class="btn-primary" style="padding: 8px 16px; font-size:12px; background:var(--green-tx);"><?= svg_icon('check', 14, 2) ?> Setujui</button>
                               </form>
                               <form action="guru.php?page=detail_kelas&id=<?= $detail_kelas_id ?>" method="POST" onsubmit="return confirm('Tolak permintaan murid ini?');">
                                   <input type="hidden" name="aksi" value="tolak_izin">
                                   <input type="hidden" name="ak_id" value="<?= $u['ak_id'] ?>">
-                                  <button type="submit" class="btn-primary" style="padding: 8px 16px; font-size:12px; background:#C62828;">✖ Tolak</button>
+                                  <button type="submit" class="btn-primary" style="padding: 8px 16px; font-size:12px; background:var(--red-tx);"><?= svg_icon('x', 14, 2) ?> Tolak</button>
                               </form>
                           </div>
                       </li>
@@ -1433,7 +1446,7 @@ body::after { content: ''; position: fixed; bottom: -10%; right: -5%; width: 60v
                   <div class="empty-state"><p>Sesi absensi tidak ditemukan.</p></div>
               <?php else: ?>
                   <div class="card-manage" style="padding-bottom: 24px;">
-                      <a href="guru.php?page=detail_kelas&id=<?= $detail_kelas_id ?>&tab=absensi" style="display:inline-flex; align-items:center; gap:6px; color:var(--sage-600); text-decoration:none; font-weight:700; font-size:13px; margin-bottom:12px;">← Kembali ke Daftar Absensi Kelas</a>
+                      <a href="guru.php?page=detail_kelas&id=<?= $detail_kelas_id ?>&tab=absensi" style="display:inline-flex; align-items:center; gap:6px; color:var(--sage-600); text-decoration:none; font-weight:700; font-size:13px; margin-bottom:12px;"><?= svg_icon('arrow-left', 14, 2) ?> Kembali ke Daftar Absensi Kelas</a>
                       <h2 style="font-size:22px; margin-bottom:6px;"><?= e($sesi_det['judul_absensi']) ?></h2>
                       <p>Kelas: <strong><?= e($sesi_det['nama_kelas']) ?></strong> &nbsp;|&nbsp; Tanggal: <strong><?= date('d M Y', strtotime($sesi_det['tanggal'])) ?></strong> &nbsp;|&nbsp; Jam: <strong><?= substr($sesi_det['jam_mulai'],0,5) ?> - <?= substr($sesi_det['jam_selesai'],0,5) ?> WIB</strong></p>
                   </div>
@@ -1484,7 +1497,7 @@ body::after { content: ''; position: fixed; bottom: -10%; right: -5%; width: 60v
                   <div class="task-section-box">
                       <div class="task-section-header">
                           <h3 style="font-size:16px; font-weight:800; color:var(--sage-900);">Status Kehadiran Siswa (Monitoring Read-Only)</h3>
-                          <span style="font-size:12px; color:var(--sage-600); font-weight:600;">🔒 Guru tidak mengedit absen secara manual. Sistem mengunci otomatis sesuai batas waktu.</span>
+                          <span style="font-size:12px; color:var(--sage-600); font-weight:600; display:inline-flex; align-items:center; gap:6px;"><?= svg_icon('lock', 14, 2) ?> Guru tidak mengedit absen secara manual. Sistem mengunci otomatis sesuai batas waktu.</span>
                       </div>
                       <ul class="student-row-list">
                           <?php if(empty($list_m_absen)): ?>
@@ -1499,15 +1512,15 @@ body::after { content: ''; position: fixed; bottom: -10%; right: -5%; width: 60v
                                   </div>
                                   <div>
                                       <?php if ($st_now === 'hadir'): ?>
-                                          <span class="badge-status badge-hijau" style="font-size:13px;">🟢 HADIR</span>
+                                          <span class="badge-status badge-hijau" style="font-size:13px;"><?= svg_icon('check-circle', 13, 2) ?> HADIR</span>
                                       <?php elseif ($st_now === 'izin'): ?>
-                                          <span class="badge-status badge-kuning" style="font-size:13px;">🟡 IZIN</span>
+                                          <span class="badge-status badge-kuning" style="font-size:13px;"><?= svg_icon('clock', 13, 2) ?> IZIN</span>
                                       <?php elseif ($st_now === 'sakit'): ?>
-                                          <span class="badge-status badge-biru" style="font-size:13px;">🔵 SAKIT</span>
+                                          <span class="badge-status badge-biru" style="font-size:13px;"><?= svg_icon('activity', 13, 2) ?> SAKIT</span>
                                       <?php elseif ($st_now === 'alpa'): ?>
-                                          <span class="badge-status badge-merah" style="font-size:13px;">🔴 ALPA</span>
+                                          <span class="badge-status badge-merah" style="font-size:13px;"><?= svg_icon('x-circle', 13, 2) ?> ALPA</span>
                                       <?php else: ?>
-                                          <span class="badge-status badge-abu" style="font-size:13px;">⏳ BELUM ABSEN</span>
+                                          <span class="badge-status badge-abu" style="font-size:13px;"><?= svg_icon('hourglass', 13, 2) ?> BELUM ABSEN</span>
                                       <?php endif; ?>
                                   </div>
                               </li>
@@ -1569,13 +1582,13 @@ body::after { content: ''; position: fixed; bottom: -10%; right: -5%; width: 60v
                       <?php foreach ($list_absen_kls as $ab): ?>
                       <div class="class-card">
                           <h4 style="font-size:16px; font-weight:800; color:var(--sage-800); margin-bottom:6px;"><?= e($ab['judul_absensi']) ?></h4>
-                          <p style="font-size:13px; color:var(--sage-600); font-weight:600; margin-bottom:4px;">📅 Tanggal: <?= date('d M Y', strtotime($ab['tanggal'])) ?></p>
-                          <p style="font-size:13px; color:var(--sage-600); font-weight:600; margin-bottom:4px;">⏰ Jam: <?= substr($ab['jam_mulai'],0,5) ?> - <?= substr($ab['jam_selesai'],0,5) ?> WIB</p>
-                          <p style="font-size:13px; color:var(--sage-600); font-weight:600; margin-bottom:20px;">🙋‍♂️ Hadir: <strong><?= (int)$ab['total_hadir'] ?>/<?= (int)$ab['total_murid'] ?></strong> Murid</p>
+                          <p style="display:flex; align-items:center; gap:6px; font-size:13px; color:var(--sage-600); font-weight:600; margin-bottom:4px;"><?= svg_icon('calendar', 14, 2) ?> Tanggal: <?= date('d M Y', strtotime($ab['tanggal'])) ?></p>
+                          <p style="display:flex; align-items:center; gap:6px; font-size:13px; color:var(--sage-600); font-weight:600; margin-bottom:4px;"><?= svg_icon('clock', 14, 2) ?> Jam: <?= substr($ab['jam_mulai'],0,5) ?> - <?= substr($ab['jam_selesai'],0,5) ?> WIB</p>
+                          <p style="display:flex; align-items:center; gap:6px; font-size:13px; color:var(--sage-600); font-weight:600; margin-bottom:20px;"><?= svg_icon('users', 14, 2) ?> Hadir: <strong><?= (int)$ab['total_hadir'] ?>/<?= (int)$ab['total_murid'] ?></strong> Murid</p>
                           
                           <div style="display:flex; flex-direction:column; gap:8px; margin-top:auto;">
                               <a href="guru.php?page=detail_kelas&id=<?= $detail_kelas_id ?>&tab=absensi&detail_absen=<?= (int)$ab['id'] ?>" class="btn-primary" style="font-size:12px; padding:10px 14px; text-decoration:none;">
-                                  🔍 Pantau Kehadiran (Read-Only)
+                                  <?= svg_icon('search', 15, 2) ?> Pantau Kehadiran (Read-Only)
                               </a>
                               <form method="POST" onsubmit="return confirm('Hapus sesi absensi ini?')">
                                   <input type="hidden" name="aksi" value="hapus_absen">
@@ -1629,7 +1642,7 @@ body::after { content: ''; position: fixed; bottom: -10%; right: -5%; width: 60v
       <div class="empty-state"><p>Data murid tidak ditemukan.</p></div>
     <?php else: ?>
       <div class="card-manage" style="margin-bottom: 24px;">
-        <a href="<?= $kelas_back_id > 0 ? 'guru.php?page=detail_kelas&id='.($kelas_back_id).'&tab=murid' : 'guru.php?page=kelas' ?>" style="display:inline-flex; align-items:center; gap:6px; color:var(--sage-600); text-decoration:none; font-weight:700; font-size:13px; margin-bottom:12px;">← Kembali ke Daftar Murid</a>
+        <a href="<?= $kelas_back_id > 0 ? 'guru.php?page=detail_kelas&id='.($kelas_back_id).'&tab=murid' : 'guru.php?page=kelas' ?>" style="display:inline-flex; align-items:center; gap:6px; color:var(--sage-600); text-decoration:none; font-weight:700; font-size:13px; margin-bottom:12px;"><?= svg_icon('arrow-left', 14, 2) ?> Kembali ke Daftar Murid</a>
         <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:22px; flex-wrap:wrap;">
           <div style="display:flex; gap:18px; align-items:center; flex-wrap:wrap;">
             <?php $fotoMuridPath = !empty($data_murid['foto']) ? __DIR__ . '/' . $data_murid['foto'] : ''; ?>
@@ -1694,8 +1707,8 @@ body::after { content: ''; position: fixed; bottom: -10%; right: -5%; width: 60v
       <div style="display:grid; gap:14px;">
           <?php while ($rep = mysqli_fetch_assoc($qr)): ?>
           <div style="background: var(--bg-card); border: 1px solid var(--sage-100); border-radius: 12px; padding: 16px; box-shadow: var(--shadow-sm);">
-              <p style="font-size: 12px; color: var(--sage-500); margin-bottom: 8px; font-weight: 700;">
-                📅 Dilaporkan pada: <?= date('d M Y, H:i', strtotime($rep['tanggal'])) ?>
+              <p style="display:flex; align-items:center; gap:6px; font-size: 12px; color: var(--sage-500); margin-bottom: 8px; font-weight: 700;">
+                <?= svg_icon('calendar', 14, 2) ?> Dilaporkan pada: <?= date('d M Y, H:i', strtotime($rep['tanggal'])) ?>
               </p>
               <p style="font-size: 14px; color: var(--sage-800); line-height: 1.5; margin: 0; padding: 12px; background: var(--sage-body); border-radius: 8px; border-left: 3px solid var(--sage-300);"><?= nl2br(e($rep['alasan'])) ?></p>
           </div>
@@ -1721,10 +1734,10 @@ body::after { content: ''; position: fixed; bottom: -10%; right: -5%; width: 60v
         <!-- Navigasi Tab Laporan -->
         <div class="sub-nav-wrapper">
             <a href="guru.php?page=lapor_waka&tab=murid" class="btn-sub-nav <?= $tab_lapor === 'murid' ? 'active' : '' ?>">
-                🎓 Laporan Murid
+                <?= svg_icon('graduation', 16, 2) ?> Laporan Murid
             </a>
             <a href="guru.php?page=lapor_waka&tab=pribadi" class="btn-sub-nav <?= $tab_lapor === 'pribadi' ? 'active' : '' ?>">
-                🗣️ Laporan Pribadi Guru
+                <?= svg_icon('message', 16, 2) ?> Laporan Pribadi Guru
             </a>
         </div>
     </div>
@@ -1746,7 +1759,7 @@ body::after { content: ''; position: fixed; bottom: -10%; right: -5%; width: 60v
                 
                 <div style="margin-bottom: 16px;">
                     <label class="form-label">Cari & Pilih Murid</label>
-                    <input type="text" id="cariMurid" class="input-elegant" placeholder="🔍 Ketik Nama, NIS, atau Jurusan untuk mencari..." onkeyup="filterMurid()" style="margin-bottom: 8px;">
+                    <input type="text" id="cariMurid" class="input-elegant" placeholder="Cari Nama, NIS, atau Jurusan..." onkeyup="filterMurid()" style="margin-bottom: 8px;">
                     
                     <select name="murid_id" id="selectMurid" class="input-elegant" style="cursor:pointer; background-color: var(--sage-body);" size="5" required>
                         <?php foreach($list_all_murid as $murid): ?>
@@ -1795,8 +1808,8 @@ body::after { content: ''; position: fixed; bottom: -10%; right: -5%; width: 60v
                 <?php while($rep = mysqli_fetch_assoc($q_riwayat_report)): ?>
                     <div style="background: #FFFFFF; border: 1px solid var(--sage-100); border-radius: var(--radius-md); padding: 20px; box-shadow: var(--shadow-sm); display:flex; justify-content:space-between; align-items:flex-start; gap:16px; flex-wrap:wrap;">
                         <div>
-                            <h4 style="font-size: 16px; color: var(--sage-900); font-weight: 800; margin-bottom: 4px;">👤 <?= e($rep['nama_murid']) ?></h4>
-                            <span style="font-size: 12px; color: var(--sage-500); font-weight:700; display:block; margin-bottom:12px;">📅 <?= date('d M Y, H:i', strtotime($rep['tanggal'])) ?></span>
+                            <h4 style="display:flex; align-items:center; gap:7px; font-size: 16px; color: var(--sage-900); font-weight: 800; margin-bottom: 4px;"><?= svg_icon('user', 16, 2) ?> <?= e($rep['nama_murid']) ?></h4>
+                            <span style="display:flex; align-items:center; gap:6px; font-size: 12px; color: var(--sage-500); font-weight:700; margin-bottom:12px;"><?= svg_icon('calendar', 14, 2) ?> <?= date('d M Y, H:i', strtotime($rep['tanggal'])) ?></span>
                             <p style="font-size: 14px; color: var(--sage-800); line-height: 1.6; margin:0; padding: 12px; background: var(--sage-body); border-radius: 8px; border-left: 3px solid var(--sage-300);"><?= nl2br(e($rep['alasan'])) ?></p>
                         </div>
                         <form action="guru.php" method="POST" onsubmit="return confirm('Tarik/hapus laporan ini?');">
@@ -1839,7 +1852,7 @@ body::after { content: ''; position: fixed; bottom: -10%; right: -5%; width: 60v
                 <?php while($rep = mysqli_fetch_assoc($q_riwayat_pribadi)): ?>
                     <div style="background: #FFFFFF; border: 1px solid var(--sage-100); border-radius: var(--radius-md); padding: 20px; box-shadow: var(--shadow-sm); display:flex; justify-content:space-between; align-items:flex-start; gap:16px; flex-wrap:wrap;">
                         <div style="flex: 1;">
-                            <span style="font-size: 12px; color: var(--sage-500); font-weight:800; display:block; margin-bottom:12px;">📅 Dikirim: <?= date('d M Y, H:i', strtotime($rep['tanggal'])) ?></span>
+                            <span style="display:flex; align-items:center; gap:6px; font-size: 12px; color: var(--sage-500); font-weight:800; margin-bottom:12px;"><?= svg_icon('calendar', 14, 2) ?> Dikirim: <?= date('d M Y, H:i', strtotime($rep['tanggal'])) ?></span>
                             <p style="font-size: 14px; color: var(--sage-800); line-height: 1.6; margin:0; padding: 12px; background: var(--sage-body); border-radius: 8px; border-left: 3px solid var(--sage-300);"><?= nl2br(e($rep['alasan'])) ?></p>
                         </div>
                         <form action="guru.php" method="POST" onsubmit="return confirm('Tarik protes ini?');">
@@ -1870,7 +1883,7 @@ body::after { content: ''; position: fixed; bottom: -10%; right: -5%; width: 60v
             <div class="empty-state"><p>Sesi absensi tidak ditemukan atau Anda tidak memiliki akses.</p></div>
         <?php else: ?>
             <div class="card-manage" style="padding-bottom: 24px;">
-                <a href="guru.php?page=absensi" style="display:inline-flex; align-items:center; gap:6px; color:var(--sage-600); text-decoration:none; font-weight:700; font-size:13px; margin-bottom:12px;">← Kembali ke Sesi Absensi</a>
+                <a href="guru.php?page=absensi" style="display:inline-flex; align-items:center; gap:6px; color:var(--sage-600); text-decoration:none; font-weight:700; font-size:13px; margin-bottom:12px;"><?= svg_icon('arrow-left', 14, 2) ?> Kembali ke Sesi Absensi</a>
                 <h2 style="font-size:22px; margin-bottom:6px;"><?= e($sesi_det['judul_absensi']) ?></h2>
                 <p>Kelas: <strong><?= e($sesi_det['nama_kelas']) ?></strong> &nbsp;|&nbsp; Tanggal: <strong><?= date('d M Y', strtotime($sesi_det['tanggal'])) ?></strong> &nbsp;|&nbsp; Jam: <strong><?= substr($sesi_det['jam_mulai'],0,5) ?> - <?= substr($sesi_det['jam_selesai'],0,5) ?> WIB</strong></p>
             </div>
@@ -1922,7 +1935,7 @@ body::after { content: ''; position: fixed; bottom: -10%; right: -5%; width: 60v
             <div class="task-section-box">
                 <div class="task-section-header">
                     <h3 style="font-size:16px; font-weight:800; color:var(--sage-900);">Status Kehadiran Murid (Monitoring Read-Only)</h3>
-                    <span style="font-size:12px; color:var(--sage-600); font-weight:600;">🔒 Guru tidak mengedit absen secara manual. Sistem mengunci otomatis sesuai batas waktu.</span>
+                    <span style="font-size:12px; color:var(--sage-600); font-weight:600; display:inline-flex; align-items:center; gap:6px;"><?= svg_icon('lock', 14, 2) ?> Guru tidak mengedit absen secara manual. Sistem mengunci otomatis sesuai batas waktu.</span>
                 </div>
                 <ul class="student-row-list">
                     <?php if(empty($list_m_absen)): ?>
@@ -1937,15 +1950,15 @@ body::after { content: ''; position: fixed; bottom: -10%; right: -5%; width: 60v
                             </div>
                             <div>
                                 <?php if ($st_now === 'hadir'): ?>
-                                    <span class="badge-status badge-hijau" style="font-size:13px;">🟢 HADIR</span>
+                                    <span class="badge-status badge-hijau" style="font-size:13px;"><?= svg_icon('check-circle', 13, 2) ?> HADIR</span>
                                 <?php elseif ($st_now === 'izin'): ?>
-                                    <span class="badge-status badge-kuning" style="font-size:13px;">🟡 IZIN</span>
+                                    <span class="badge-status badge-kuning" style="font-size:13px;"><?= svg_icon('clock', 13, 2) ?> IZIN</span>
                                 <?php elseif ($st_now === 'sakit'): ?>
-                                    <span class="badge-status badge-biru" style="font-size:13px;">🔵 SAKIT</span>
+                                    <span class="badge-status badge-biru" style="font-size:13px;"><?= svg_icon('activity', 13, 2) ?> SAKIT</span>
                                 <?php elseif ($st_now === 'alpa'): ?>
-                                    <span class="badge-status badge-merah" style="font-size:13px;">🔴 ALPA</span>
+                                    <span class="badge-status badge-merah" style="font-size:13px;"><?= svg_icon('x-circle', 13, 2) ?> ALPA</span>
                                 <?php else: ?>
-                                    <span class="badge-status badge-abu" style="font-size:13px;">⏳ BELUM ABSEN</span>
+                                    <span class="badge-status badge-abu" style="font-size:13px;"><?= svg_icon('hourglass', 13, 2) ?> BELUM ABSEN</span>
                                 <?php endif; ?>
                             </div>
                         </li>
@@ -2012,13 +2025,13 @@ body::after { content: ''; position: fixed; bottom: -10%; right: -5%; width: 60v
             <?php foreach ($list_absen_sesi as $ab): ?>
             <div class="class-card">
               <h4 style="font-size:16px; font-weight:800; color:var(--sage-800); margin-bottom:6px;"><?= e($ab['judul_absensi']) ?></h4>
-              <p style="font-size:13.5px; color:var(--sage-600); font-weight:600; margin-bottom:4px;">📍 Kelas: <?= e($ab['nama_kelas']) ?></p>
-              <p style="font-size:13px; color:var(--sage-600); font-weight:600; margin-bottom:4px;">📅 Tanggal: <?= date('d M Y', strtotime($ab['tanggal'])) ?></p>
-              <p style="font-size:13px; color:var(--sage-600); font-weight:600; margin-bottom:20px;">⏰ Jam: <?= substr($ab['jam_mulai'],0,5) ?> - <?= substr($ab['jam_selesai'],0,5) ?> WIB &nbsp;|&nbsp; 🙋‍♂️ Hadir: <strong><?= (int)$ab['total_hadir'] ?>/<?= (int)$ab['total_murid'] ?></strong></p>
+              <p style="display:flex; align-items:center; gap:6px; font-size:13.5px; color:var(--sage-600); font-weight:600; margin-bottom:4px;"><?= svg_icon('map-pin', 14, 2) ?> Kelas: <?= e($ab['nama_kelas']) ?></p>
+              <p style="display:flex; align-items:center; gap:6px; font-size:13px; color:var(--sage-600); font-weight:600; margin-bottom:4px;"><?= svg_icon('calendar', 14, 2) ?> Tanggal: <?= date('d M Y', strtotime($ab['tanggal'])) ?></p>
+              <p style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; font-size:13px; color:var(--sage-600); font-weight:600; margin-bottom:20px;"><?= svg_icon('clock', 14, 2) ?> Jam: <?= substr($ab['jam_mulai'],0,5) ?> - <?= substr($ab['jam_selesai'],0,5) ?> WIB &nbsp;|&nbsp; <?= svg_icon('users', 14, 2) ?> Hadir: <strong><?= (int)$ab['total_hadir'] ?>/<?= (int)$ab['total_murid'] ?></strong></p>
               
               <div style="display:flex; flex-direction:column; gap:8px; margin-top:auto;">
                   <a href="guru.php?page=absensi&detail=<?= (int)$ab['id'] ?>" class="btn-primary" style="font-size:12px; padding:10px 14px; text-decoration:none;">
-                      🔍 Pantau Kehadiran (Read-Only)
+                      <?= svg_icon('search', 15, 2) ?> Pantau Kehadiran (Read-Only)
                   </a>
                   <form method="POST" onsubmit="return confirm('Hapus sesi absensi ini?')">
                     <input type="hidden" name="aksi" value="hapus_absen">
@@ -2090,7 +2103,7 @@ body::after { content: ''; position: fixed; bottom: -10%; right: -5%; width: 60v
               <th style="padding:14px">Nama Murid</th><th style="padding:14px;text-align:center">Hadir</th><th style="padding:14px;text-align:center">Izin</th><th style="padding:14px;text-align:center">Sakit</th><th style="padding:14px;text-align:center">Alpa</th><th style="padding:14px;text-align:center">Belum Absen</th><th style="padding:14px;text-align:center">Persentase Hadir</th>
             </tr></thead><tbody>
               <?php foreach ($data_rekap as $r): ?><tr style="border-top:1px solid var(--sage-50)">
-                <td style="padding:14px;font-weight:700"><?= e($r['nama_murid']) ?></td><td style="padding:14px;text-align:center"><?= (int)$r['hadir'] ?></td><td style="padding:14px;text-align:center"><?= (int)$r['izin'] ?></td><td style="padding:14px;text-align:center"><?= (int)$r['sakit'] ?></td><td style="padding:14px;text-align:center;color:<?= $r['alpa']>0?'#C62828':'inherit' ?>;font-weight:<?= $r['alpa']>0?'800':'500' ?>"><?= (int)$r['alpa'] ?></td><td style="padding:14px;text-align:center"><?= (int)$r['belum_absen'] ?></td><td style="padding:14px;text-align:center;font-weight:800"><?= number_format($r['persentase'],1,',','.') ?>%</td>
+                <td style="padding:14px;font-weight:700"><?= e($r['nama_murid']) ?></td><td style="padding:14px;text-align:center"><?= (int)$r['hadir'] ?></td><td style="padding:14px;text-align:center"><?= (int)$r['izin'] ?></td><td style="padding:14px;text-align:center"><?= (int)$r['sakit'] ?></td><td style="padding:14px;text-align:center;color:<?= $r['alpa']>0?'var(--red-tx)':'inherit' ?>;font-weight:<?= $r['alpa']>0?'800':'500' ?>"><?= (int)$r['alpa'] ?></td><td style="padding:14px;text-align:center"><?= (int)$r['belum_absen'] ?></td><td style="padding:14px;text-align:center;font-weight:800"><?= number_format($r['persentase'],1,',','.') ?>%</td>
               </tr><?php endforeach; ?>
             </tbody>
           </table>
@@ -2158,8 +2171,8 @@ body::after { content: ''; position: fixed; bottom: -10%; right: -5%; width: 60v
         <?php foreach ($list_tugas as $tg): ?>
         <div class="class-card">
           <h4 style="font-size:16px; font-weight:800; color:var(--sage-800); margin-bottom:6px;"><?= e($tg['judul']) ?></h4>
-          <p style="font-size:13px; color:var(--sage-600); font-weight:600; margin-bottom:4px;">📍 Kelas: <?= e($tg['kelas']) ?></p>
-          <p style="font-size:13px; color:var(--sage-600); font-weight:600; margin-bottom:20px;">⏳ Deadline: <?= e($tg['deadline'] ?: 'Tanpa Batas') ?> &nbsp;|&nbsp; 📥 Kumpul: <strong><?= (int)$tg['jml_kumpul'] ?>/<?= (int)$tg['jml_target'] ?></strong></p>
+          <p style="display:flex; align-items:center; gap:6px; font-size:13px; color:var(--sage-600); font-weight:600; margin-bottom:4px;"><?= svg_icon('map-pin', 14, 2) ?> Kelas: <?= e($tg['kelas']) ?></p>
+          <p style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; font-size:13px; color:var(--sage-600); font-weight:600; margin-bottom:20px;"><?= svg_icon('clock', 14, 2) ?> Deadline: <?= e($tg['deadline'] ?: 'Tanpa Batas') ?> &nbsp;|&nbsp; <?= svg_icon('upload', 14, 2) ?> Kumpul: <strong><?= (int)$tg['jml_kumpul'] ?>/<?= (int)$tg['jml_target'] ?></strong></p>
           
           <form method="POST" onsubmit="return confirm('Hapus tugas ini?')" style="margin-top:auto;">
             <input type="hidden" name="aksi" value="hapus_tugas">
@@ -2228,15 +2241,15 @@ body::after { content: ''; position: fixed; bottom: -10%; right: -5%; width: 60v
           <div style="display:grid;gap:14px">
           <?php foreach($daftarQuiz as $qz): ?><div style="background:#fff;border:1px solid var(--sage-100);border-radius:16px;padding:18px;display:flex;justify-content:space-between;gap:14px;align-items:center;flex-wrap:wrap">
             <div><strong style="color:var(--sage-800)"><?= e($qz['judul']) ?></strong><p style="margin-top:5px"><?= e($qz['nama_kelas']) ?> · <?= (int)$qz['jumlah_soal'] ?> soal · <?= (int)$qz['durasi_menit'] ?> menit · <?= (int)$qz['peserta'] ?> peserta</p></div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn-primary" style="padding:9px 15px" href="guru.php?page=quiz&kelola_quiz=<?= (int)$qz['id'] ?>">Kelola Soal</a><a class="btn-primary" style="padding:9px 15px;background:var(--sage-800)" href="quiziz.php?id=<?= (int)$qz['id'] ?>">Pratinjau</a><form method="post" onsubmit="return confirm('Hapus quiz beserta semua soal dan hasilnya?')"><input type="hidden" name="aksi" value="hapus_quiz"><input type="hidden" name="quiz_id" value="<?= (int)$qz['id'] ?>"><button class="btn-primary" style="padding:9px 15px;background:#b94a48" type="submit">Hapus</button></form></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn-primary" style="padding:9px 15px" href="guru.php?page=quiz&kelola_quiz=<?= (int)$qz['id'] ?>">Kelola Soal</a><a class="btn-primary" style="padding:9px 15px;background:var(--sage-800)" href="quiziz.php?id=<?= (int)$qz['id'] ?>">Pratinjau</a><form method="post" onsubmit="return confirm('Hapus quiz beserta semua soal dan hasilnya?')"><input type="hidden" name="aksi" value="hapus_quiz"><input type="hidden" name="quiz_id" value="<?= (int)$qz['id'] ?>"><button class="btn-primary" style="padding:9px 15px;background:#B42318" type="submit">Hapus</button></form></div>
           </div><?php endforeach; ?>
           </div>
         <?php endif; ?>
       <?php elseif (!$quizKelola): ?>
         <div class="alert error">Quiz tidak ditemukan atau bukan milik akun guru ini.</div><a class="btn-primary" href="guru.php?page=quiz">Kembali ke daftar quiz</a>
       <?php else: ?>
-        <div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:22px"><div><h3 style="font-size:20px;color:var(--sage-800)"><?= e($quizKelola['judul']) ?></h3><p><?= e($quizKelola['nama_kelas']) ?> · <?= (int)$quizKelola['durasi_menit'] ?> menit</p></div><a class="btn-primary" href="guru.php?page=quiz">← Daftar Quiz</a></div>
-        <form method="post" enctype="multipart/form-data" action="guru.php?page=quiz&kelola_quiz=<?= (int)$quizKelola['id'] ?>" style="background:#F8FAF7;border:1px solid var(--sage-100);border-radius:16px;padding:22px;margin-bottom:24px">
+        <div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:22px"><div><h3 style="font-size:20px;color:var(--sage-800)"><?= e($quizKelola['judul']) ?></h3><p><?= e($quizKelola['nama_kelas']) ?> · <?= (int)$quizKelola['durasi_menit'] ?> menit</p></div><a class="btn-primary" href="guru.php?page=quiz"><?= svg_icon('arrow-left', 15, 2) ?> Daftar Quiz</a></div>
+        <form method="post" enctype="multipart/form-data" action="guru.php?page=quiz&kelola_quiz=<?= (int)$quizKelola['id'] ?>" style="background:#F4F7F5;border:1px solid var(--sage-100);border-radius:16px;padding:22px;margin-bottom:24px">
           <input type="hidden" name="aksi" value="tambah_soal_quiz"><input type="hidden" name="quiz_id" value="<?= (int)$quizKelola['id'] ?>">
           <h3 style="font-size:16px;color:var(--sage-800);margin-bottom:16px">Tambah Soal</h3>
           <div style="margin-bottom:16px"><label class="form-label">Pertanyaan</label><textarea class="input-elegant" name="pertanyaan" rows="3" required placeholder="Tulis pertanyaan di sini..." style="width:100%;resize:vertical"></textarea></div>
@@ -2252,7 +2265,7 @@ body::after { content: ''; position: fixed; bottom: -10%; right: -5%; width: 60v
         <h3 style="font-size:16px;color:var(--sage-800);margin-bottom:14px">Daftar Soal (<?= count($soalKelola) ?>)</h3>
         <?php if (!$soalKelola): ?><div class="empty-state"><p>Belum ada soal. Tambahkan soal di atas.</p></div><?php else: ?>
           <div style="display:grid;gap:14px">
-          <?php foreach($soalKelola as $i=>$so): ?><div style="border:1px solid var(--sage-100);border-radius:14px;padding:18px;background:#fff"><div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><strong><?= ($i+1) ?>. <?= e($so['pertanyaan']) ?></strong><form method="post" onsubmit="return confirm('Hapus soal ini?')"><input type="hidden" name="aksi" value="hapus_soal_quiz"><input type="hidden" name="quiz_id" value="<?= (int)$quizKelola['id'] ?>"><input type="hidden" name="soal_id" value="<?= (int)$so['id'] ?>"><button type="submit" class="btn-primary" style="padding:7px 12px;background:#b94a48">Hapus</button></form></div>
+          <?php foreach($soalKelola as $i=>$so): ?><div style="border:1px solid var(--sage-100);border-radius:14px;padding:18px;background:#fff"><div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><strong><?= ($i+1) ?>. <?= e($so['pertanyaan']) ?></strong><form method="post" onsubmit="return confirm('Hapus soal ini?')"><input type="hidden" name="aksi" value="hapus_soal_quiz"><input type="hidden" name="quiz_id" value="<?= (int)$quizKelola['id'] ?>"><input type="hidden" name="soal_id" value="<?= (int)$so['id'] ?>"><button type="submit" class="btn-primary" style="padding:7px 12px;background:#B42318">Hapus</button></form></div>
             <?php if(!empty($so['gambar'])): ?><img src="<?= e($so['gambar']) ?>" alt="Foto soal" style="display:block;max-width:100%;max-height:260px;margin:12px 0;border-radius:10px;border:1px solid var(--sage-100)"><?php endif; ?>
             <p style="font-size:13px;color:var(--sage-600);margin-top:10px">A. <?= e($so['opsi_a']) ?> · B. <?= e($so['opsi_b']) ?> · C. <?= e($so['opsi_c']) ?> · D. <?= e($so['opsi_d']) ?></p><p style="margin-top:8px;font-size:12px;font-weight:800;color:var(--sage-600)">Kunci: <?= e($so['kunci']) ?></p></div><?php endforeach; ?>
           </div>
@@ -2269,7 +2282,7 @@ body::after { content: ''; position: fixed; bottom: -10%; right: -5%; width: 60v
           <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
           Buku Panduan Cepat
         </h3>
-        <button onclick="tutupPanduan()" class="close-btn">&times;</button>
+        <button onclick="tutupPanduan()" class="close-btn" aria-label="Tutup panduan"><?= svg_icon('x', 18, 2) ?></button>
       </div>
       <div class="modal-body">
         <ul>
@@ -2280,7 +2293,7 @@ body::after { content: ''; position: fixed; bottom: -10%; right: -5%; width: 60v
           <li><strong>Tugas:</strong> Panel untuk membagikan tugas ke murid beserta tenggat waktu (deadline), dan memberikan nilai/feedback.</li>
           <li><strong>Quiz:</strong> Membuat soal pilihan ganda interaktif, memasukkan gambar, dan memantau hasil nilai akhir siswa.</li>
           <li><strong>Lapor Waka:</strong> Tempat khusus melaporkan masalah mahasiswa atau menyampaikan keluhan/protes pribadi ke Waka.</li>
-          <li><strong>Menu Titik Tiga (⋮):</strong> Klik ikon ini untuk melihat Pemberitahuan baru, mengatur Profil, atau untuk Keluar (Logout).</li>
+          <li><strong>Menu Titik Tiga (titik vertikal):</strong> Klik ikon ini untuk melihat Pemberitahuan baru, mengatur Profil, atau untuk Keluar (Logout).</li>
         </ul>
       </div>
     </div>

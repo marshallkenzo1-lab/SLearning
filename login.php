@@ -280,7 +280,7 @@ if (!in_array($initRole, ["murid", "guru", "waka", "admin"], true) || $initRole 
     --nav-yellow:#fff8d6; --nav-yellow-dark:#f2e7b5;
     --sage-body:#f4f7f5; --sage-50:#e8f0e8; --sage-100:#d1e0d1; --sage-300:#9fba9f;
     --sage-500:#6d8c6d; --sage-600:#577357; --sage-800:#2f402f; --sage-900:#1d261d;
-    --ink:#1d261d; --muted:#687968;
+    --ink:#1d261d; --muted:#6D8C6D;
     --radius-sm:12px; --radius-md:16px; --radius-lg:24px;
     --shadow-sm:0 4px 12px rgba(109,140,109,.05);
     --shadow-md:0 8px 24px rgba(109,140,109,.08);
@@ -291,10 +291,10 @@ body { min-height:100vh; color:var(--ink); background:var(--sage-body); -webkit-
 body::before { content:''; position:fixed; top:-10%; left:-5%; width:50vw; height:50vw; background:radial-gradient(circle,rgba(255,248,214,.8) 0%,rgba(255,248,214,0) 70%); border-radius:50%; pointer-events:none; z-index:-1; }
 button,input,select { font:inherit; }
 a { color:inherit; text-decoration:none; }
-:focus-visible { outline:3px solid var(--sage-500); outline-offset:2px; border-radius:6px; }
+:focus-visible { outline:3px solid var(--sage-500); outline-offset:2px; }
 
 /* ===== NAVBAR (kuning lembut, sama seperti beranda & dashboard) ===== */
-.navbar { position:sticky; top:0; z-index:50; background:linear-gradient(180deg,var(--nav-yellow) 0%,#fffdf6 100%); border-bottom:1px solid var(--nav-yellow-dark); box-shadow:0 2px 10px rgba(0,0,0,.02); }
+.navbar { position:sticky; top:0; z-index:50; background:linear-gradient(180deg,var(--nav-yellow) 0%,#FFF8D6 100%); border-bottom:1px solid var(--nav-yellow-dark); box-shadow:var(--shadow-sm); }
 .nav-inner { max-width:1200px; margin:0 auto; padding:12px 24px; display:flex; align-items:center; justify-content:space-between; gap:20px; }
 .brand { display:flex; align-items:center; gap:12px; min-height:44px; }
 .brand img { width:44px; height:44px; object-fit:contain; }
@@ -328,7 +328,7 @@ a { color:inherit; text-decoration:none; }
 .alert { display:flex; gap:10px; align-items:flex-start; padding:12px 14px; margin-bottom:16px; border-radius:12px; font-size:13px; line-height:1.55; }
 .alert svg { flex-shrink:0; margin-top:2px; }
 .alert.error { background:#fff0f0; color:#b42318; border:1px solid #f5c2c0; }
-.alert.success { background:#e7f7ee; color:#15803d; border:1px solid #b7e4c7; }
+.alert.success { background:#E8F0E8; color:#2F402F; border:1px solid #D1E0D1; }
 
 /* TAB */
 .tabs { display:grid; grid-template-columns:1fr 1fr; gap:6px; padding:5px; margin-bottom:14px; background:var(--sage-50); border:1px solid var(--sage-100); border-radius:13px; }

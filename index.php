@@ -30,7 +30,9 @@ date_default_timezone_set('Asia/Jakarta');
   --radius-lg:24px;
   --max:1200px;
   --shadow-sm:0 4px 12px rgba(109,140,109,.05);
-  --shadow-md:0 16px 40px rgba(109,140,109,.12);
+  --shadow-md:0 8px 24px rgba(109,140,109,.08);
+  --shadow-lg:0 16px 40px rgba(109,140,109,.12);
+  --green-bg:#E8F0E8; --green-tx:#2F402F; --green-bd:#D1E0D1;
   --font:'Plus Jakarta Sans',sans-serif;
 }
 *{margin:0;padding:0;box-sizing:border-box;font-family:var(--font)}
@@ -42,10 +44,10 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em;color:var(--sage-800)}
 a{text-decoration:none;color:inherit}
 img{max-width:100%;display:block}
 .container{max-width:var(--max);margin:0 auto;padding:0 32px}
-:focus-visible{outline:3px solid var(--sage-500);outline-offset:3px;border-radius:6px}
+:focus-visible{outline:3px solid var(--sage-500);outline-offset:3px}
 
 /* ===== NAVBAR (kuning lembut, sama seperti dashboard murid) ===== */
-.navbar{position:sticky;top:0;z-index:50;background:linear-gradient(180deg,var(--nav-yellow) 0%,#FFFDF6 100%);border-bottom:1px solid var(--nav-yellow-dark);box-shadow:0 2px 10px rgba(0,0,0,.02)}
+.navbar{position:sticky;top:0;z-index:50;background:linear-gradient(180deg,var(--nav-yellow) 0%,#FFF8D6 100%);border-bottom:1px solid var(--nav-yellow-dark);box-shadow:var(--shadow-sm)}
 .nav-inner{max-width:var(--max);margin:0 auto;padding:14px 32px;display:flex;align-items:center;gap:20px}
 .brand{display:flex;align-items:center;gap:12px;color:var(--sage-800);min-height:44px}
 .brand img{width:44px;height:44px;object-fit:contain}
@@ -78,17 +80,17 @@ img{max-width:100%;display:block}
 .hero-note svg{flex-shrink:0}
 /* mockup */
 .mock{background:#fff;border-radius:var(--radius-lg);box-shadow:var(--shadow-md);overflow:hidden;border:1px solid var(--sage-50)}
-.mock-top{display:flex;align-items:center;gap:8px;padding:14px 18px;border-bottom:1px solid var(--nav-yellow-dark);background:linear-gradient(180deg,var(--nav-yellow),#FFFDF6)}
+.mock-top{display:flex;align-items:center;gap:8px;padding:14px 18px;border-bottom:1px solid var(--nav-yellow-dark);background:linear-gradient(180deg,var(--nav-yellow),#FFF8D6)}
 .dot{width:11px;height:11px;border-radius:50%}
 .mock-body{padding:20px;display:grid;gap:14px}
-.mock-row{display:flex;align-items:center;gap:14px;border:1px solid var(--sage-100);background:#FAFCFA;border-radius:var(--radius-md);padding:14px}
+.mock-row{display:flex;align-items:center;gap:14px;border:1px solid var(--sage-100);background:#F4F7F5;border-radius:var(--radius-md);padding:14px}
 .mock-ic{width:48px;height:48px;border-radius:14px;background:var(--nav-yellow);color:var(--sage-800);display:flex;align-items:center;justify-content:center;flex-shrink:0}
 .mock-row.dark{background:linear-gradient(135deg,var(--sage-50) 0%,#fff 100%)}
 .mock-row h4{font-size:14px;font-weight:800;margin-bottom:3px}
 .mock-row small{font-size:12px;color:var(--sage-600);font-weight:600}
 .pill{margin-left:auto;font-size:11px;font-weight:800;padding:6px 12px;border-radius:50px;white-space:nowrap}
-.pill.ok{background:#E8F5E9;color:#2E7D32;border:1px solid #C8E6C9}
-.pill.wait{background:var(--nav-yellow);color:#77651F;border:1px solid var(--nav-yellow-dark)}
+.pill.ok{background:var(--green-bg);color:var(--green-tx);border:1px solid var(--green-bd)}
+.pill.wait{background:var(--nav-yellow);color:#577357;border:1px solid var(--nav-yellow-dark)}
 .pill.go{background:var(--sage-500);color:#fff}
 .mock-progress{height:8px;background:var(--sage-50);border-radius:99px;overflow:hidden;margin-top:8px}
 .mock-progress i{display:block;height:100%;width:68%;background:var(--sage-500);border-radius:99px}
@@ -143,7 +145,7 @@ img{max-width:100%;display:block}
 .cta-band h2{font-size:clamp(24px,3vw,32px);margin-bottom:10px;color:#fff}
 .cta-band h2 span{color:var(--nav-yellow)}
 .cta-band p{color:rgba(255,255,255,.85);font-size:15px;font-weight:500;margin-bottom:22px}
-.cta-band .btn-yellow{background:var(--nav-yellow);color:var(--sage-800);box-shadow:0 4px 12px rgba(0,0,0,.12)}
+.cta-band .btn-yellow{background:var(--nav-yellow);color:var(--sage-800);box-shadow:var(--shadow-sm)}
 .cta-band .btn-yellow:hover{background:#fff}
 .cta-band .btn-ghost{background:transparent;border-color:rgba(255,255,255,.5);color:#fff}
 .cta-band .btn-ghost:hover{background:rgba(255,255,255,.12);border-color:#fff}
@@ -152,7 +154,7 @@ img{max-width:100%;display:block}
 .mini-badge strong{color:var(--nav-yellow);font-size:24px;font-weight:800;display:block}
 
 /* footer (kuning lembut, senada navbar) */
-footer{background:linear-gradient(0deg,var(--nav-yellow) 0%,#FFFDF6 100%);color:var(--sage-600);padding:56px 0 24px;border-top:1px solid var(--nav-yellow-dark);margin-top:24px}
+footer{background:linear-gradient(0deg,var(--nav-yellow) 0%,#FFF8D6 100%);color:var(--sage-600);padding:56px 0 24px;border-top:1px solid var(--nav-yellow-dark);margin-top:24px}
 .foot-grid{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:32px;margin-bottom:36px}
 .foot-brand{display:flex;gap:12px;align-items:center;margin-bottom:14px;color:var(--sage-800)}
 .foot-brand img{width:48px;height:48px;object-fit:contain}
@@ -240,7 +242,7 @@ footer a:hover{color:var(--sage-900);text-decoration:underline}
       </div>
     </div>
     <div class="mock" role="img" aria-label="Pratinjau dashboard SLearning berisi quiz dan tugas">
-      <div class="mock-top"><span class="dot" style="background:#ff5f57"></span><span class="dot" style="background:#febc2e"></span><span class="dot" style="background:#28c840"></span><span style="margin-left:8px;font-size:12.5px;color:#577357;font-weight:700">slearning.smkn7 — dashboard murid</span></div>
+      <div class="mock-top"><span class="dot" style="background:#B42318"></span><span class="dot" style="background:#F2E7B5"></span><span class="dot" style="background:#6D8C6D"></span><span style="margin-left:8px;font-size:12.5px;color:#577357;font-weight:700">slearning.smkn7 — dashboard murid</span></div>
       <div class="mock-body">
         <div class="mock-row">
           <div class="mock-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2F402F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5l3 2"/></svg></div>

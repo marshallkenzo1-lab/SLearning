@@ -89,7 +89,7 @@ if ($jenis==='guru') {
     <div class="stat-card"><div class="stat-icon"><?= svg_icon('calendar',20) ?></div><div><div class="stat-number"><?= (int)($ringkas['absen']??0) ?></div><div class="stat-label">Absensi Terisi</div></div></div>
     <?php endif; ?>
   </div>
-  <div class="main-grid" style="grid-template-columns:1fr 1fr">
+  <div class="main-grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))">
     <form method="POST" class="form-card"><input type="hidden" name="aksi" value="update_profil">
       <h3 style="font-size:17px;margin-bottom:4px">Data diri</h3><p class="hint" style="margin-bottom:14px">Username tidak dapat diubah. Hubungi admin bila perlu.</p>
       <div class="form-group"><label>Username</label><input class="form-control" value="@<?= e($user['username']) ?>" disabled></div>
