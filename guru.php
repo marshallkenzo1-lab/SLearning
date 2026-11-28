@@ -346,10 +346,39 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['aksi'])) {
         if ($judul !== '' && $kelasValid) {
             $st = mysqli_prepare($koneksi, "INSERT INTO quiz (guru_id, kelas_id, judul, deskripsi, durasi_menit) VALUES (?,?,?,?,?)");
             mysqli_stmt_bind_param($st, 'iissi', $user_id, $kelas_id, $judul, $deskripsi, $durasi);
-            if (mysqli_stmt_execute($st)) { $quizBaru = mysqli_insert_id($koneksi); flash_set('Quiz berhasil dibuat. Sekarang tambahkan soal dan foto jika diperlukan.'); mysqli_stmt_close($st); header('Location: guru.php?page=quiz&kelola_quiz='.$quizBaru); exit; }
+            if (mysqli_stmt_execute($st)) { $quizBaru = mysqli_insert_id($koneksi); flash_set('Quiz berhasil dibuat sebagai draft. Tambahkan soal, lalu klik Selesai & Publikasikan agar murid bisa mengerjakan.'); mysqli_stmt_close($st); header('Location: guru.php?page=quiz&kelola_quiz='.$quizBaru); exit; }
             mysqli_stmt_close($st); flash_set('Quiz gagal dibuat: periksa struktur tabel quiz.', 'error');
         } else flash_set('Judul quiz dan kelas yang kamu ajar wajib dipilih.', 'error');
         header('Location: guru.php?page=quiz'); exit;
+    }
+
+    if ($aksi === 'publikasikan_quiz') {
+        $quiz_id = (int)($_POST['quiz_id'] ?? 0);
+        $st = mysqli_prepare($koneksi, "SELECT q.id, q.published_at, (SELECT COUNT(*) FROM quiz_soal qs WHERE qs.quiz_id=q.id) AS jumlah_soal FROM quiz q WHERE q.id=? AND q.guru_id=? LIMIT 1");
+        mysqli_stmt_bind_param($st, 'ii', $quiz_id, $user_id); mysqli_stmt_execute($st);
+        $quizPub = mysqli_fetch_assoc(mysqli_stmt_get_result($st)); mysqli_stmt_close($st);
+        if (!$quizPub) {
+            flash_set('Quiz tidak ditemukan atau bukan milik akunmu.', 'error');
+            header('Location: guru.php?page=quiz'); exit;
+        }
+        if ((int)$quizPub['jumlah_soal'] < 1) {
+            flash_set('Tambahkan minimal satu soal sebelum mempublikasikan quiz.', 'error');
+            header('Location: guru.php?page=quiz&kelola_quiz='.$quiz_id.'#daftar-soal'); exit;
+        }
+        $up = mysqli_prepare($koneksi, "UPDATE quiz SET published_at = NOW() WHERE id=? AND guru_id=?");
+        mysqli_stmt_bind_param($up, 'ii', $quiz_id, $user_id);
+        $ok = mysqli_stmt_execute($up); mysqli_stmt_close($up);
+        flash_set($ok ? 'Quiz berhasil dipublikasikan. Murid di kelas sudah bisa mengerjakan quiz ini.' : 'Gagal mempublikasikan quiz. Coba lagi.', $ok ? 'success' : 'error');
+        header('Location: guru.php?page=quiz'); exit;
+    }
+
+    if ($aksi === 'draftkan_quiz') {
+        $quiz_id = (int)($_POST['quiz_id'] ?? 0);
+        $up = mysqli_prepare($koneksi, "UPDATE quiz SET published_at = NULL WHERE id=? AND guru_id=?");
+        mysqli_stmt_bind_param($up, 'ii', $quiz_id, $user_id);
+        $ok = mysqli_stmt_execute($up); mysqli_stmt_close($up);
+        flash_set($ok ? 'Quiz dikembalikan ke draft. Murid tidak bisa mengerjakannya sampai dipublikasikan lagi.' : 'Gagal mengubah status quiz.', $ok ? 'success' : 'error');
+        header('Location: guru.php?page=quiz&kelola_quiz='.$quiz_id); exit;
     }
 
     if ($aksi === 'tambah_soal_quiz') {
@@ -358,10 +387,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['aksi'])) {
         $opsi_a = trim($_POST['opsi_a'] ?? ''); $opsi_b = trim($_POST['opsi_b'] ?? '');
         $opsi_c = trim($_POST['opsi_c'] ?? ''); $opsi_d = trim($_POST['opsi_d'] ?? '');
         $kunci = strtoupper(trim($_POST['kunci'] ?? ''));
-        $cekQuiz = mysqli_prepare($koneksi, "SELECT id FROM quiz WHERE id=? AND guru_id=? LIMIT 1");
+        $cekQuiz = mysqli_prepare($koneksi, "SELECT id, published_at FROM quiz WHERE id=? AND guru_id=? LIMIT 1");
         mysqli_stmt_bind_param($cekQuiz, 'ii', $quiz_id, $user_id); mysqli_stmt_execute($cekQuiz);
         $quizValid = mysqli_fetch_assoc(mysqli_stmt_get_result($cekQuiz)); mysqli_stmt_close($cekQuiz);
         if (!$quizValid) { flash_set('Quiz tidak ditemukan atau bukan milik akunmu.', 'error'); header('Location: guru.php?page=quiz'); exit; }
+        $masihDraft = empty($quizValid['published_at']);
         if ($pertanyaan === '' || $opsi_a === '' || $opsi_b === '' || $opsi_c === '' || $opsi_d === '' || !in_array($kunci, ['A','B','C','D'], true)) {
             flash_set('Isi pertanyaan, semua pilihan A–D, dan kunci jawaban.', 'error'); header('Location: guru.php?page=quiz&kelola_quiz='.$quiz_id); exit;
         }
@@ -371,20 +401,34 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['aksi'])) {
         $st = mysqli_prepare($koneksi, "INSERT INTO quiz_soal (quiz_id, pertanyaan, opsi_a, opsi_b, opsi_c, opsi_d, kunci, gambar) VALUES (?,?,?,?,?,?,?,?)");
         if ($st) {
             mysqli_stmt_bind_param($st, 'isssssss', $quiz_id, $pertanyaan, $opsi_a, $opsi_b, $opsi_c, $opsi_d, $kunci, $gambar);
-            if (mysqli_stmt_execute($st)) flash_set('Soal berhasil ditambahkan' . ($gambar !== '' ? ' beserta fotonya.' : '.'));
+            if (mysqli_stmt_execute($st)) {
+                $msgSoal = 'Soal berhasil ditambahkan' . ($gambar !== '' ? ' beserta fotonya.' : '.');
+                if ($masihDraft) $msgSoal .= ' Quiz masih draft; klik Selesai & Publikasikan agar murid bisa mengerjakan.';
+                flash_set($msgSoal);
+            }
             else { if ($gambar !== '') @unlink(__DIR__ . '/' . $gambar); flash_set('Gagal menyimpan soal. Pastikan kolom gambar tersedia di tabel quiz_soal.', 'error'); }
             mysqli_stmt_close($st);
         } else { if ($gambar !== '') @unlink(__DIR__ . '/' . $gambar); flash_set('Gagal menyiapkan penyimpanan soal.', 'error'); }
-        header('Location: guru.php?page=quiz&kelola_quiz='.$quiz_id); exit;
+        header('Location: guru.php?page=quiz&kelola_quiz='.$quiz_id.'#daftar-soal'); exit;
     }
 
     if ($aksi === 'hapus_soal_quiz') {
         $soal_id = (int)($_POST['soal_id'] ?? 0); $quiz_id = (int)($_POST['quiz_id'] ?? 0);
         $st = mysqli_prepare($koneksi, "SELECT qs.gambar FROM quiz_soal qs JOIN quiz q ON q.id=qs.quiz_id WHERE qs.id=? AND qs.quiz_id=? AND q.guru_id=? LIMIT 1");
         mysqli_stmt_bind_param($st, 'iii', $soal_id, $quiz_id, $user_id); mysqli_stmt_execute($st); $rowSoal = mysqli_fetch_assoc(mysqli_stmt_get_result($st)); mysqli_stmt_close($st);
-        if ($rowSoal) { mysqli_query($koneksi, "DELETE FROM quiz_soal WHERE id=$soal_id AND quiz_id=$quiz_id"); if (!empty($rowSoal['gambar'])) { $path = __DIR__ . '/' . $rowSoal['gambar']; if (is_file($path)) @unlink($path); } flash_set('Soal berhasil dihapus.'); }
+        if ($rowSoal) {
+            mysqli_query($koneksi, "DELETE FROM quiz_soal WHERE id=$soal_id AND quiz_id=$quiz_id");
+            if (!empty($rowSoal['gambar'])) { $path = __DIR__ . '/' . $rowSoal['gambar']; if (is_file($path)) @unlink($path); }
+            $sisaSoal = mysqli_fetch_assoc(mysqli_query($koneksi, "SELECT COUNT(*) AS c FROM quiz_soal WHERE quiz_id=$quiz_id"));
+            if ((int)($sisaSoal['c'] ?? 0) === 0) {
+                mysqli_query($koneksi, "UPDATE quiz SET published_at=NULL WHERE id=$quiz_id AND guru_id=$user_id");
+                flash_set('Soal terakhir dihapus. Quiz otomatis menjadi draft dan tidak tampil ke murid.');
+            } else {
+                flash_set('Soal berhasil dihapus.');
+            }
+        }
         else flash_set('Soal tidak ditemukan.', 'error');
-        header('Location: guru.php?page=quiz&kelola_quiz='.$quiz_id); exit;
+        header('Location: guru.php?page=quiz&kelola_quiz='.$quiz_id.'#daftar-soal'); exit;
     }
 
     if ($aksi === 'hapus_quiz') {
@@ -2451,14 +2495,15 @@ body::after { content: ''; position: fixed; bottom: -10%; right: -5%; width: 60v
         mysqli_stmt_bind_param($sq, 'ii', $kelolaQuizId, $user_id); mysqli_stmt_execute($sq); $quizKelola = mysqli_fetch_assoc(mysqli_stmt_get_result($sq)); mysqli_stmt_close($sq);
         if ($quizKelola) { $ss = mysqli_prepare($koneksi, "SELECT * FROM quiz_soal WHERE quiz_id=? ORDER BY id ASC"); mysqli_stmt_bind_param($ss, 'i', $kelolaQuizId); mysqli_stmt_execute($ss); $rs=mysqli_stmt_get_result($ss); while($rr=mysqli_fetch_assoc($rs)) $soalKelola[]=$rr; mysqli_stmt_close($ss); }
       }
-      $dq = mysqli_query($koneksi, "SELECT q.id,q.judul,q.deskripsi,q.durasi_menit,q.kelas_id,k.nama_kelas,(SELECT COUNT(*) FROM quiz_soal qs WHERE qs.quiz_id=q.id) AS jumlah_soal,(SELECT COUNT(*) FROM quiz_hasil qh WHERE qh.quiz_id=q.id) AS peserta FROM quiz q JOIN kelas k ON k.id=q.kelas_id WHERE q.guru_id=$user_id ORDER BY q.id DESC");
+      $dq = mysqli_query($koneksi, "SELECT q.id,q.judul,q.deskripsi,q.durasi_menit,q.kelas_id,q.published_at,k.nama_kelas,(SELECT COUNT(*) FROM quiz_soal qs WHERE qs.quiz_id=q.id) AS jumlah_soal,(SELECT COUNT(*) FROM quiz_hasil qh WHERE qh.quiz_id=q.id) AS peserta FROM quiz q JOIN kelas k ON k.id=q.kelas_id WHERE q.guru_id=$user_id ORDER BY q.id DESC");
       while($dq && $rr=mysqli_fetch_assoc($dq)) $daftarQuiz[]=$rr;
     ?>
     <div class="card-manage">
       <h2>Modul Quiziz Pengajar</h2>
       <p style="margin-bottom:22px">Buat kuis pilihan ganda, tambahkan foto pada soal, dan pantau hasil murid.</p>
       <?php if (!$quizKelola): ?>
-        <h3 style="font-size:16px;color:var(--sage-800);margin-bottom:14px">Buat Quiz Baru</h3>
+        <h3 style="font-size:16px;color:var(--sage-800);margin-bottom:6px">Buat Quiz Baru</h3>
+        <p style="font-size:13px;color:var(--sage-600);margin-bottom:14px">Quiz dibuat sebagai draft. Setelah soal ditambahkan, klik <strong>Selesai &amp; Publikasikan</strong> agar murid bisa mengerjakan.</p>
         <form method="post" action="guru.php?page=quiz">
           <input type="hidden" name="aksi" value="buat_quiz"><input type="hidden" name="redirect_page" value="quiz">
           <div class="form-grid">
@@ -2474,16 +2519,41 @@ body::after { content: ''; position: fixed; bottom: -10%; right: -5%; width: 60v
         <?php if (!$daftarQuiz): ?><div class="empty-state" style="margin-top:22px"><p>Belum ada quiz. Buat quiz pertamamu di atas.</p></div><?php else: ?>
           <h3 style="font-size:16px;color:var(--sage-800);margin:30px 0 14px">Quiz yang Sudah Dibuat</h3>
           <div style="display:grid;gap:14px">
-          <?php foreach($daftarQuiz as $qz): ?><div style="background:#fff;border:1px solid var(--sage-100);border-radius:16px;padding:18px;display:flex;justify-content:space-between;gap:14px;align-items:center;flex-wrap:wrap">
-            <div><strong style="color:var(--sage-800)"><?= e($qz['judul']) ?></strong><p style="margin-top:5px"><?= e($qz['nama_kelas']) ?> · <?= (int)$qz['jumlah_soal'] ?> soal · <?= (int)$qz['durasi_menit'] ?> menit · <?= (int)$qz['peserta'] ?> peserta</p></div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn-primary" style="padding:9px 15px" href="guru.php?page=quiz&kelola_quiz=<?= (int)$qz['id'] ?>">Kelola Soal</a><a class="btn-primary" style="padding:9px 15px;background:var(--sage-800)" href="quiziz.php?id=<?= (int)$qz['id'] ?>">Pratinjau</a><form method="post" onsubmit="return confirm('Hapus quiz beserta semua soal dan hasilnya?')"><input type="hidden" name="aksi" value="hapus_quiz"><input type="hidden" name="quiz_id" value="<?= (int)$qz['id'] ?>"><button class="btn-primary" style="padding:9px 15px;background:#B42318" type="submit">Hapus</button></form></div>
+          <?php foreach($daftarQuiz as $qz): $isPub = !empty($qz['published_at']); ?><div style="background:#fff;border:1px solid var(--sage-100);border-radius:16px;padding:18px;display:flex;justify-content:space-between;gap:14px;align-items:center;flex-wrap:wrap">
+            <div>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><strong style="color:var(--sage-800)"><?= e($qz['judul']) ?></strong><span class="badge-status <?= $isPub ? 'badge-hijau' : 'badge-kuning' ?>"><?= $isPub ? 'Dipublikasikan' : 'Draft' ?></span></div>
+              <p style="margin-top:5px"><?= e($qz['nama_kelas']) ?> · <?= (int)$qz['jumlah_soal'] ?> soal · <?= (int)$qz['durasi_menit'] ?> menit · <?= (int)$qz['peserta'] ?> peserta</p>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn-primary" style="padding:9px 15px" href="guru.php?page=quiz&kelola_quiz=<?= (int)$qz['id'] ?>">Kelola Soal</a><a class="btn-primary" style="padding:9px 15px;background:var(--sage-800)" href="quiziz.php?id=<?= (int)$qz['id'] ?>">Pratinjau</a><?php if (!$isPub && (int)$qz['jumlah_soal'] > 0): ?><form method="post" onsubmit="return confirm('Publikasikan quiz ini sekarang? Murid di kelas akan bisa mengerjakannya.')"><input type="hidden" name="aksi" value="publikasikan_quiz"><input type="hidden" name="quiz_id" value="<?= (int)$qz['id'] ?>"><button class="btn-primary" style="padding:9px 15px" type="submit">Publikasikan</button></form><?php endif; ?><form method="post" onsubmit="return confirm('Hapus quiz beserta semua soal dan hasilnya?')"><input type="hidden" name="aksi" value="hapus_quiz"><input type="hidden" name="quiz_id" value="<?= (int)$qz['id'] ?>"><button class="btn-primary" style="padding:9px 15px;background:#B42318" type="submit">Hapus</button></form></div>
           </div><?php endforeach; ?>
           </div>
         <?php endif; ?>
       <?php elseif (!$quizKelola): ?>
         <div class="alert error">Quiz tidak ditemukan atau bukan milik akun guru ini.</div><a class="btn-primary" href="guru.php?page=quiz">Kembali ke daftar quiz</a>
       <?php else: ?>
-        <div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:22px"><div><h3 style="font-size:20px;color:var(--sage-800)"><?= e($quizKelola['judul']) ?></h3><p><?= e($quizKelola['nama_kelas']) ?> · <?= (int)$quizKelola['durasi_menit'] ?> menit</p></div><a class="btn-primary" href="guru.php?page=quiz"><?= svg_icon('arrow-left', 15, 2) ?> Daftar Quiz</a></div>
+        <?php
+          $quizPublished = !empty($quizKelola['published_at']);
+          $jumlahSoal = count($soalKelola);
+          $bisaPublikasi = $jumlahSoal > 0;
+        ?>
+        <div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:22px">
+          <div>
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+              <h3 style="font-size:20px;color:var(--sage-800)"><?= e($quizKelola['judul']) ?></h3>
+              <span class="badge-status <?= $quizPublished ? 'badge-hijau' : 'badge-kuning' ?>"><?= $quizPublished ? 'Sudah dipublikasikan' : 'Draft — belum tampil ke murid' ?></span>
+            </div>
+            <p><?= e($quizKelola['nama_kelas']) ?> · <?= (int)$quizKelola['durasi_menit'] ?> menit · <?= $jumlahSoal ?> soal</p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <a class="btn-primary" href="quiziz.php?id=<?= (int)$quizKelola['id'] ?>">Pratinjau</a>
+            <a class="btn-primary" href="guru.php?page=quiz"><?= svg_icon('arrow-left', 15, 2) ?> Daftar Quiz</a>
+          </div>
+        </div>
+        <?php if (!$quizPublished): ?>
+          <div class="alert info" style="margin-bottom:22px">Quiz ini masih <strong>draft</strong>. Tambahkan minimal satu soal, lalu klik <strong>Selesai &amp; Publikasikan Quiz</strong> di bagian bawah agar murid bisa mengerjakannya.</div>
+        <?php else: ?>
+          <div class="alert" style="margin-bottom:22px">Quiz sudah <strong>dipublikasikan</strong>. Murid di kelas <?= e($quizKelola['nama_kelas']) ?> sudah bisa melihat dan mengerjakan quiz ini.</div>
+        <?php endif; ?>
         <form method="post" enctype="multipart/form-data" action="guru.php?page=quiz&kelola_quiz=<?= (int)$quizKelola['id'] ?>" style="background:#F4F7F5;border:1px solid var(--sage-100);border-radius:16px;padding:22px;margin-bottom:24px">
           <input type="hidden" name="aksi" value="tambah_soal_quiz"><input type="hidden" name="quiz_id" value="<?= (int)$quizKelola['id'] ?>">
           <h3 style="font-size:16px;color:var(--sage-800);margin-bottom:16px">Tambah Soal</h3>
@@ -2497,14 +2567,31 @@ body::after { content: ''; position: fixed; bottom: -10%; right: -5%; width: 60v
           <button class="btn-primary" type="submit">+ Simpan Soal</button>
         </form>
         <script>document.getElementById('gambarSoal')?.addEventListener('change',function(){const f=this.files&&this.files[0],img=document.getElementById('previewGambarSoal');if(!f){img.style.display='none';img.removeAttribute('src');return;}if(!f.type.startsWith('image/')){alert('Pilih file gambar.');this.value='';img.style.display='none';return;}img.src=URL.createObjectURL(f);img.style.display='block';});</script>
-        <h3 style="font-size:16px;color:var(--sage-800);margin-bottom:14px">Daftar Soal (<?= count($soalKelola) ?>)</h3>
-        <?php if (!$soalKelola): ?><div class="empty-state"><p>Belum ada soal. Tambahkan soal di atas.</p></div><?php else: ?>
+        <h3 id="daftar-soal" style="font-size:16px;color:var(--sage-800);margin-bottom:14px">Daftar Soal (<?= $jumlahSoal ?>)</h3>
+        <?php if (!$soalKelola): ?><div class="empty-state"><p>Belum ada soal. Tambahkan soal di atas, lalu publikasikan quiz.</p></div><?php else: ?>
           <div style="display:grid;gap:14px">
           <?php foreach($soalKelola as $i=>$so): ?><div style="border:1px solid var(--sage-100);border-radius:14px;padding:18px;background:#fff"><div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><strong><?= ($i+1) ?>. <?= e($so['pertanyaan']) ?></strong><form method="post" onsubmit="return confirm('Hapus soal ini?')"><input type="hidden" name="aksi" value="hapus_soal_quiz"><input type="hidden" name="quiz_id" value="<?= (int)$quizKelola['id'] ?>"><input type="hidden" name="soal_id" value="<?= (int)$so['id'] ?>"><button type="submit" class="btn-primary" style="padding:7px 12px;background:#B42318">Hapus</button></form></div>
             <?php if(!empty($so['gambar'])): ?><img src="<?= e($so['gambar']) ?>" alt="Foto soal" style="display:block;max-width:100%;max-height:260px;margin:12px 0;border-radius:10px;border:1px solid var(--sage-100)"><?php endif; ?>
             <p style="font-size:13px;color:var(--sage-600);margin-top:10px">A. <?= e($so['opsi_a']) ?> · B. <?= e($so['opsi_b']) ?> · C. <?= e($so['opsi_c']) ?> · D. <?= e($so['opsi_d']) ?></p><p style="margin-top:8px;font-size:12px;font-weight:800;color:var(--sage-600)">Kunci: <?= e($so['kunci']) ?></p></div><?php endforeach; ?>
           </div>
         <?php endif; ?>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:26px;padding-top:22px;border-top:1px solid var(--sage-100)">
+          <a class="btn-primary" style="background:var(--sage-800)" href="guru.php?page=quiz"><?= svg_icon('arrow-left', 15, 2) ?> Kembali ke Daftar Quiz</a>
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+            <?php if (!$quizPublished): ?>
+              <?php if (!$bisaPublikasi): ?><small style="color:var(--sage-600);font-weight:600">Tambahkan minimal 1 soal untuk mempublikasikan.</small><?php endif; ?>
+              <form method="post" onsubmit="return confirm('Publikasikan quiz ini sekarang? Murid di kelas akan bisa mengerjakannya.')">
+                <input type="hidden" name="aksi" value="publikasikan_quiz"><input type="hidden" name="quiz_id" value="<?= (int)$quizKelola['id'] ?>">
+                <button class="btn-primary" type="submit" <?= $bisaPublikasi ? '' : 'disabled' ?> style="<?= $bisaPublikasi ? '' : 'opacity:.55;cursor:not-allowed;' ?>">Selesai &amp; Publikasikan Quiz</button>
+              </form>
+            <?php else: ?>
+              <form method="post" onsubmit="return confirm('Jadikan quiz ini draft? Murid tidak bisa mengerjakannya sampai dipublikasikan lagi.')">
+                <input type="hidden" name="aksi" value="draftkan_quiz"><input type="hidden" name="quiz_id" value="<?= (int)$quizKelola['id'] ?>">
+                <button class="btn-primary" type="submit" style="background:#8A6D1F">Jadikan Draft</button>
+              </form>
+            <?php endif; ?>
+          </div>
+        </div>
       <?php endif; ?>
     </div>
   <?php endif; ?>

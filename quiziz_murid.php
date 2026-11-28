@@ -13,25 +13,26 @@ if (($_SESSION['jenis'] ?? '') !== 'murid') {
 $uid = (int)$_SESSION['user_id'];
 $qid = isset($_GET['id']) ? (int)$_GET['id'] : 0;
 
-if ($qid === 0) { header("Location: quiziz.php"); exit; }
+if ($qid === 0) { header("Location: murid.php?page=quiz"); exit; }
 
-// 1. Cek Akses Murid ke Quiz Ini (Apakah dia anggota kelas?)
-$s = mysqli_prepare($koneksi, "SELECT q.*, k.nama_kelas FROM quiz q JOIN kelas k ON k.id=q.kelas_id JOIN anggota_kelas ak ON ak.kelas_id=q.kelas_id WHERE q.id=? AND ak.user_id=? LIMIT 1");
+// 1. Cek Akses Murid ke Quiz Ini (Apakah dia anggota kelas dan quiz sudah dipublikasikan?)
+$s = mysqli_prepare($koneksi, "SELECT q.*, k.nama_kelas FROM quiz q JOIN kelas k ON k.id=q.kelas_id JOIN anggota_kelas ak ON ak.kelas_id=q.kelas_id WHERE q.id=? AND ak.user_id=? AND q.published_at IS NOT NULL LIMIT 1");
 mysqli_stmt_bind_param($s, 'ii', $qid, $uid); mysqli_stmt_execute($s);
 $quiz = mysqli_fetch_assoc(mysqli_stmt_get_result($s)); mysqli_stmt_close($s);
 
 if (!$quiz) { 
-    header("Location: quiziz.php"); exit; // Ditolak
+    $_SESSION['flash_murid'] = ['pesan'=>'Quiz tidak ditemukan atau belum dipublikasikan oleh gurumu.', 'tipe'=>'error', 'judul'=>'Quiz Tidak Tersedia'];
+    header("Location: murid.php?page=quiz"); exit; // Ditolak
 }
 
 // 2. Cek apakah murid sudah mengerjakan quiz ini (Cegah kerja 2 kali)
-$s = mysqli_prepare($koneksi, "SELECT id FROM quiz_hasil WHERE quiz_id=? AND user_id=? LIMIT 1");
+$s = mysqli_prepare($koneksi, "SELECT id, skor FROM quiz_hasil WHERE quiz_id=? AND user_id=? LIMIT 1");
 mysqli_stmt_bind_param($s, 'ii', $qid, $uid); mysqli_stmt_execute($s);
 $done = mysqli_fetch_assoc(mysqli_stmt_get_result($s)); mysqli_stmt_close($s);
 
 if ($done) { 
-    // Lempar ke halaman hasil di quiziz.php
-    header("Location: quiziz.php?id=$qid&hasil=1"); exit; 
+    $_SESSION['flash_murid'] = ['pesan'=>'Kamu sudah mengerjakan quiz "'.$quiz['judul'].'" dengan skor '.(int)$done['skor'].' / 100.', 'tipe'=>'info', 'judul'=>'Quiz Sudah Dikerjakan'];
+    header("Location: murid.php?page=quiz"); exit; 
 }
 
 // 3. Proses Pengumpulan Jawaban
@@ -62,10 +63,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['kerjakan'])) {
     mysqli_stmt_bind_param($s, 'iiiiss', $qid, $uid, $benar, $total, $skor, $jw_json);
     
     if (mysqli_stmt_execute($s)) { 
-        // Berhasil! Lempar ke halaman hasil di quiziz.php
-        header("Location: quiziz.php?id=$qid&hasil=1&baru=1"); exit; 
+        $_SESSION['flash_murid'] = ['pesan'=>'Jawaban berhasil dikumpulkan! Skor kamu: '.$skor.' / 100 ('.$benar.' benar dari '.$total.' soal).', 'tipe'=>'success', 'judul'=>'Quiz Selesai'];
+        header("Location: murid.php?page=quiz"); exit; 
     } else { 
-        die("Terjadi kesalahan sistem saat menyimpan nilai."); 
+        $_SESSION['flash_murid'] = ['pesan'=>'Terjadi kesalahan sistem saat menyimpan nilai. Silakan coba lagi.', 'tipe'=>'error', 'judul'=>'Gagal Menyimpan'];
+        header("Location: murid.php?page=quiz"); exit;
     }
 }
 
@@ -78,7 +80,8 @@ while($r = mysqli_fetch_assoc($rr)) $soal_list[] = $r;
 mysqli_stmt_close($s);
 
 if(empty($soal_list)) {
-    die("Guru belum memasukkan soal ke dalam quiz ini. <a href='quiziz.php'>Kembali</a>");
+    $_SESSION['flash_murid'] = ['pesan'=>'Guru belum menambahkan soal ke quiz ini. Coba lagi nanti.', 'tipe'=>'info', 'judul'=>'Quiz Belum Siap'];
+    header("Location: murid.php?page=quiz"); exit;
 }
 ?>
 <!DOCTYPE html>
