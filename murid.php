@@ -405,7 +405,7 @@ function inisial_nama($nama) {
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SLearning | Dashboard Murid</title>
-<link rel="icon" type="image/png" href="assets/img/logo-smkn7.png">
+<link rel="icon" type="image/png" href="assets/img/logo-slearning.png">
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 
@@ -418,6 +418,7 @@ function inisial_nama($nama) {
     --shadow-md: 0 8px 24px rgba(109, 140, 109, 0.08);
     --shadow-lg: 0 16px 40px rgba(109, 140, 109, 0.12);
     --radius-sm: 12px; --radius-md: 16px; --radius-lg: 24px;
+    --space-1: 8px; --space-2: 12px; --space-3: 16px; --space-4: 24px; --space-5: 32px;
     --red-bg: #fff0f0; --red-tx: #b42318; --red-bd: #f5c2c0;
     --green-bg: #E8F0E8; --green-tx: #2F402F; --green-bd: #D1E0D1;
     --blue-bg: #FFF8D6; --blue-tx: #2F402F; --blue-bd: #F2E7B5;
@@ -442,7 +443,8 @@ a { color: inherit; text-decoration: none; }
 .murid-avatar-placeholder { width: 42px; height: 42px; border-radius: 12px; background-color: var(--sage-100); color: var(--sage-800); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 16px; border: 2px solid var(--sage-300); }
 
 .logo { display: flex; align-items: center; gap: 10px; text-decoration: none; font-size: 22px; font-weight: 800; color: var(--sage-800); letter-spacing: -0.5px; }
-.logo svg { width: 30px; height: 30px; color: var(--sage-600); }
+.logo .logo-mark { display:flex; align-items:center; flex-shrink:0; }
+.logo .logo-mark img { width:34px; height:34px; object-fit:contain; }
 
 .header-icons { display: flex; align-items: center; gap: 24px; }
 .header-icons a { color: var(--sage-600); transition: all 0.3s ease; position: relative; display: flex; align-items: center; text-decoration: none; background: #FFFFFF; padding: 10px; border-radius: 50%; border: 1px solid var(--sage-50); box-shadow: var(--shadow-sm); }
@@ -504,8 +506,43 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:12px;bor
 .badge-merah { background: var(--red-bg); color: var(--red-tx); border: 1px solid var(--red-bd); }
 .badge-abu { background: #F4F7F5; color: #577357; border: 1px solid #D1E0D1; }
 
-.badge-pengumuman { background: var(--nav-yellow) !important; color: #577357 !important; border: 1px solid var(--nav-yellow-dark); }
-.isi-pengumuman { margin-top: 8px; font-size: 13px; color: var(--ink); line-height: 1.6; padding-left: 12px; border-left: 3px solid var(--nav-yellow-dark); background: #FFF8D6; padding: 10px 12px; border-radius: 0 8px 8px 0; }
+/* ================= NOTIFIKASI & PENGUMUMAN ================= */
+/* 24px rhythm separates the summary, filters, and list so each item can be scanned. */
+.notice-summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3); margin-bottom: var(--space-4); }
+.notice-summary-item { background: #fff; border: 1px solid var(--sage-50); border-radius: var(--radius-md); padding: 18px 20px; box-shadow: var(--shadow-sm); }
+.notice-summary-item span { display: block; font-size: 12px; font-weight: 700; color: var(--sage-600); margin-bottom: 6px; }
+.notice-summary-item strong { display: block; font-size: 20px; font-weight: 800; color: var(--sage-900); line-height: 1.2; }
+.notice-toolbar { display: grid; grid-template-columns: minmax(220px, 2fr) minmax(150px, 1fr) minmax(150px, 1fr); gap: var(--space-3); padding: var(--space-3); margin-bottom: var(--space-4); background: #fff; border: 1px solid var(--sage-50); border-radius: var(--radius-md); }
+.notice-field label { display: block; font-size: 12px; font-weight: 700; color: var(--sage-800); margin-bottom: 8px; }
+.notice-field input, .notice-field select { margin: 0; min-height: 44px; }
+.notice-search { position: relative; margin: 0; }
+.notice-search svg { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--sage-300); pointer-events: none; }
+.notice-search input { padding-left: 42px; }
+.notice-list-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-3); flex-wrap: wrap; margin-bottom: var(--space-3); }
+.notice-list-head h3 { font-size: 18px; font-weight: 800; color: var(--sage-900); margin: 0; }
+.notice-list-head p { font-size: 13px; color: var(--sage-600); font-weight: 600; margin: 0; }
+.notice-list { display: flex; flex-direction: column; gap: var(--space-3); }
+.notice-card { display: flex; gap: var(--space-3); padding: 22px; background: #fff; border: 1px solid var(--sage-50); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); }
+.notice-card[hidden] { display: none; }
+.notice-icon { width: 46px; height: 46px; min-width: 46px; border-radius: 14px; display: flex; align-items: center; justify-content: center; background: var(--sage-50); color: var(--sage-600); }
+.notice-icon.pengumuman { background: var(--nav-yellow); color: var(--sage-800); border: 1px solid var(--nav-yellow-dark); }
+.notice-main { flex: 1; min-width: 0; }
+.notice-head { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--space-3); }
+.notice-title { font-size: 16.5px; line-height: 1.4; font-weight: 800; color: var(--sage-900); margin: 0 0 10px; overflow-wrap: anywhere; }
+.notice-meta { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; font-size: 12.5px; color: var(--sage-600); font-weight: 600; }
+.notice-date-inline { display: inline-flex; align-items: center; gap: 6px; }
+.notice-badge { display: inline-flex; align-items: center; padding: 5px 11px; border-radius: 8px; font-size: 11.5px; font-weight: 700; background: var(--sage-50); color: var(--sage-800); }
+.notice-badge.pengumuman { background: var(--nav-yellow); color: var(--sage-800); border: 1px solid var(--nav-yellow-dark); }
+.notice-badge.quiz { background: var(--sage-100); color: var(--sage-800); }
+.notice-link { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: var(--radius-sm); background: var(--sage-50); color: var(--sage-800); font-size: 13px; font-weight: 700; white-space: nowrap; }
+.notice-link:hover { background: var(--sage-100); }
+.notice-body { margin-top: var(--space-3); padding: 16px 18px; border-radius: var(--radius-sm); background: var(--sage-body); color: var(--sage-800); font-size: 14px; line-height: 1.7; max-width: 65ch; font-weight: 500; overflow-wrap: anywhere; }
+.notice-empty { text-align: center; padding: 48px 24px; background: #fff; border: 1px dashed var(--sage-100); border-radius: var(--radius-lg); }
+.notice-empty[hidden] { display: none; }
+.notice-empty svg { color: var(--sage-300); margin-bottom: 14px; }
+.notice-empty p { color: var(--sage-600); font-weight: 600; font-size: 14px; margin: 0 0 var(--space-3); }
+.notice-reset { min-height: 44px; }
+@media (prefers-reduced-motion: reduce) { .notice-card, .btn { transition: none !important; transform: none !important; animation: none !important; } }
 
 /* ================= BERANDA MURID (SENADA DENGAN WAKA) ================= */
 .murid-hero { background: var(--sage-900); border-radius: var(--radius-lg); padding: 46px 44px; color: #fff; display: flex; justify-content: space-between; align-items: center; margin-bottom: 32px; position: relative; overflow: hidden; box-shadow: var(--shadow-lg); }
@@ -541,19 +578,20 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:12px;bor
 .quick-action-item .qa-text h4 { margin: 0 0 5px; font-size: 14.5px; color: var(--sage-900); font-weight: 700; }
 .quick-action-item .qa-text p { margin: 0; font-size: 12.5px; color: var(--sage-600); font-weight: 500; line-height: 1.45; }
 
-.mini-feed-item { padding: 15px 0; border-bottom: 1px solid var(--sage-50); display: flex; gap: 14px; align-items: flex-start; }
+.mini-feed-item { padding: 18px 0; border-bottom: 1px solid var(--sage-50); display: flex; gap: var(--space-3); align-items: flex-start; }
+.mini-feed-item:first-child { padding-top: 0; }
 .mini-feed-item:last-child { border-bottom: none; padding-bottom: 0; }
-.mini-feed-icon { width: 40px; height: 40px; min-width: 40px; border-radius: 12px; background: var(--sage-50); color: var(--sage-600); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-.mini-feed-icon.pengumuman { background: var(--nav-yellow); color: #577357; border: 1px solid var(--nav-yellow-dark); }
-.mini-feed-icon.quiz { background: #FFF8D6; color: #2F402F; }
+.mini-feed-icon { width: 44px; height: 44px; min-width: 44px; border-radius: 14px; background: var(--sage-50); color: var(--sage-600); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.mini-feed-icon.pengumuman { background: var(--nav-yellow); color: var(--sage-800); border: 1px solid var(--nav-yellow-dark); }
+.mini-feed-icon.quiz { background: var(--sage-100); color: var(--sage-800); }
 .mini-feed-content { flex: 1; min-width: 0; }
-.mini-feed-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 5px; }
-.mini-feed-content h5 { margin: 0; font-size: 14px; color: var(--sage-900); font-weight: 700; line-height: 1.4; }
-.mini-feed-content p { margin: 0; font-size: 12px; color: var(--sage-600); font-weight: 500; }
-.feed-type { font-size: 10px; padding: 3px 8px; border-radius: 6px; font-weight: 800; letter-spacing: 0.5px; text-transform: uppercase; flex-shrink: 0; background: var(--sage-50); color: var(--sage-600); }
-.feed-type.pengumuman { background: var(--nav-yellow); color: #577357; border: 1px solid var(--nav-yellow-dark); }
-.feed-type.quiz { background: #FFF8D6; color: #2F402F; }
-.feed-empty { padding: 14px; background: var(--sage-body); border-radius: var(--radius-sm); text-align: center; font-size: 13px; color: var(--sage-300); font-weight: 600; }
+.mini-feed-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 8px; }
+.mini-feed-content h5 { margin: 0; font-size: 14.5px; color: var(--sage-900); font-weight: 800; line-height: 1.4; overflow-wrap: anywhere; }
+.mini-feed-content p { margin: 0; font-size: 12.5px; color: var(--sage-600); font-weight: 500; line-height: 1.5; }
+.feed-type { font-size: 11.5px; padding: 5px 10px; border-radius: 8px; font-weight: 700; flex-shrink: 0; background: var(--sage-50); color: var(--sage-800); }
+.feed-type.pengumuman { background: var(--nav-yellow); color: var(--sage-800); border: 1px solid var(--nav-yellow-dark); }
+.feed-type.quiz { background: var(--sage-100); color: var(--sage-800); }
+.feed-empty { padding: 18px; background: var(--sage-body); border-radius: var(--radius-sm); text-align: center; font-size: 13px; color: var(--sage-600); font-weight: 600; }
 
 /* ================= DETAIL KELAS MURID ================= */
 .kelas-hero { position: relative; overflow: hidden; background: linear-gradient(135deg, #1D261D 0%, #1d261d 48%, #2f402f 100%); border-radius: var(--radius-lg); padding: 38px 40px; color: #fff; margin-bottom: 26px; box-shadow: var(--shadow-lg); }
@@ -688,7 +726,7 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:12px;bor
 .tugas-upload-note { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 10px 0 0; font-size: 11.5px; color: var(--sage-600); font-weight: 600; }
 .tugas-locked { display: inline-flex; align-items: center; gap: 6px; margin: 12px 0 0; font-size: 12px; font-weight: 700; color: var(--red-tx); background: var(--red-bg); border: 1px solid var(--red-bd); border-radius: 10px; padding: 10px 13px; }
 
-@media(max-width:768px){.header-top{padding:14px 20px;flex-wrap:wrap;gap:16px}.nav-tabs{padding:0 16px}.container{padding:0 13px}.card{padding:18px}.murid-hero{padding:32px 26px;flex-direction:column;align-items:flex-start}.murid-hero-date{position:relative;top:0;right:0;display:inline-flex;margin-bottom:18px}.murid-hero-content{margin:0 auto}.murid-hero h1{font-size:28px}.beranda-grid{grid-template-columns:1fr}.panel-section{padding:22px}.kelas-hero{padding:28px 24px}.kelas-hero h1{font-size:26px}.kelas-hero-top{flex-wrap:wrap}.kelas-hero-mark{display:none}.kkm-card{grid-template-columns:1fr;padding:24px;gap:18px}.tugas-section{padding:22px}.tugas-section-head{flex-direction:column}.tugas-badges{justify-content:flex-start}.kehadiran-panel{padding:22px}.kehadiran-head{flex-direction:column}.kehadiran-grid{grid-template-columns:1fr 1fr}.tugas-accordion summary{padding:16px}.tugas-accordion-body{padding:14px 16px 18px}.tugas-accordion-right{width:100%;justify-content:space-between}.tugas-upload-form input[type="file"]{min-width:100%}}
+@media(max-width:768px){.header-top{padding:14px 20px;flex-wrap:wrap;gap:16px}.nav-tabs{padding:0 16px}.container{padding:0 13px}.card{padding:18px}.murid-hero{padding:32px 26px;flex-direction:column;align-items:flex-start}.murid-hero-date{position:relative;top:0;right:0;display:inline-flex;margin-bottom:18px}.murid-hero-content{margin:0 auto}.murid-hero h1{font-size:28px}.beranda-grid{grid-template-columns:1fr}.panel-section{padding:22px}.kelas-hero{padding:28px 24px}.kelas-hero h1{font-size:26px}.kelas-hero-top{flex-wrap:wrap}.kelas-hero-mark{display:none}.kkm-card{grid-template-columns:1fr;padding:24px;gap:18px}.tugas-section{padding:22px}.tugas-section-head{flex-direction:column}.tugas-badges{justify-content:flex-start}.kehadiran-panel{padding:22px}.kehadiran-head{flex-direction:column}.kehadiran-grid{grid-template-columns:1fr 1fr}.tugas-accordion summary{padding:16px}.tugas-accordion-body{padding:14px 16px 18px}.tugas-accordion-right{width:100%;justify-content:space-between}.tugas-upload-form input[type="file"]{min-width:100%}.notice-summary{grid-template-columns:1fr;gap:12px}.notice-toolbar{grid-template-columns:1fr;gap:12px}.notice-card{flex-direction:column;gap:14px;padding:18px}.notice-head{flex-direction:column;gap:12px}.notice-link{width:100%;justify-content:center}.notice-body{padding:14px 16px}}
 </style>
 </head>
 <body>
@@ -703,7 +741,9 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:12px;bor
         <?php endif; ?>
       </a>
       <a href="murid.php?page=beranda" class="logo">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+        <span class="logo-mark">
+          <img src="assets/img/logo-slearning.png" alt="Logo SLearning" width="34" height="34">
+        </span>
         Slearning <span style="font-size: 12px; background: var(--sage-100); padding: 4px 8px; border-radius: 20px; color: var(--sage-800); margin-left: 4px;">Murid</span>
       </a>
     </div>
@@ -1457,33 +1497,156 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:12px;bor
   </div>
 
 <!-- ================= HALAMAN NOTIFIKASI ================= -->
-<?php elseif ($page === 'notif' || $page === 'notifikasi'): ?>
+<?php elseif ($page === 'notif' || $page === 'notifikasi'):
+  $jumlahNotif = count($notifikasi);
+  $jumlahPengumumanNotif = 0;
+  foreach ($notifikasi as $n) {
+      if (($n['tipe'] ?? '') === 'pengumuman') $jumlahPengumumanNotif++;
+  }
+  $jumlahAktivitasNotif = $jumlahNotif - $jumlahPengumumanNotif;
+?>
   <div class="card">
       <h2>Pemberitahuan & Pengumuman Sekolah</h2>
-      <p class="muted" style="margin-bottom: 20px;">Daftar tugas, aktivitas kuis, dan pengumuman siaran langsung dari sekolah.</p>
-      
-      <?php if (!$notifikasi): ?>
-          <p class="muted">Belum ada pemberitahuan baru.</p>
-      <?php else: foreach($notifikasi as $n): 
-          $is_pengumuman = ($n['tipe'] === 'pengumuman');
-      ?>
-          <div class="notif-item">
-            <p style="margin: 0 0 6px 0;">
-              <span class="badge <?= $is_pengumuman ? 'badge-pengumuman' : '' ?>">
-                  <?= $is_pengumuman ? svg_icon('megaphone', 12, 2.5).' PENGUMUMAN' : e(strtoupper($n['tipe'])) ?>
-              </span> 
-              <b style="margin-left: 4px;"><?= e($n['judul']) ?></b> 
-              <span class="muted" style="font-size:11px; margin-left: 8px;">• <?= e(tanggal_id($n['tanggal'])) ?></span>
-            </p>
-            
-            <?php if ($is_pengumuman && !empty($n['isi'])): ?>
-                <div class="isi-pengumuman">
-                    <?= nl2br(e($n['isi'])) ?>
-                </div>
-            <?php endif; ?>
-          </div>
-      <?php endforeach; endif; ?>
+      <p class="muted">Tugas, kuis, dan pengumuman dari sekolah. Pilih jenis untuk mempersempit daftar.</p>
   </div>
+
+  <div class="notice-summary" role="group" aria-label="Ringkasan pemberitahuan">
+      <div class="notice-summary-item">
+          <span>Semua pemberitahuan</span>
+          <strong><?= $jumlahNotif ?></strong>
+      </div>
+      <div class="notice-summary-item">
+          <span>Pengumuman sekolah</span>
+          <strong><?= $jumlahPengumumanNotif ?></strong>
+      </div>
+      <div class="notice-summary-item">
+          <span>Tugas dan kuis</span>
+          <strong><?= $jumlahAktivitasNotif ?></strong>
+      </div>
+  </div>
+
+  <div class="notice-toolbar" role="group" aria-label="Filter pemberitahuan">
+      <div class="notice-field">
+          <label for="notifCari">Cari pemberitahuan</label>
+          <div class="notice-search">
+              <?= svg_icon('search', 17, 2) ?>
+              <input id="notifCari" type="search" placeholder="Cari judul atau isi..." autocomplete="off">
+          </div>
+      </div>
+      <div class="notice-field">
+          <label for="notifJenis">Jenis</label>
+          <select id="notifJenis">
+              <option value="semua">Semua jenis</option>
+              <option value="pengumuman">Pengumuman</option>
+              <option value="tugas">Tugas</option>
+              <option value="quiz">Kuis</option>
+          </select>
+      </div>
+      <div class="notice-field">
+          <label for="notifUrut">Urutkan</label>
+          <select id="notifUrut">
+              <option value="baru">Terbaru dulu</option>
+              <option value="lama">Terlama dulu</option>
+          </select>
+      </div>
+  </div>
+
+  <div class="notice-list-head">
+      <h3>Daftar pemberitahuan</h3>
+      <p>Menampilkan <strong id="notifShown"><?= $jumlahNotif ?></strong> dari <?= $jumlahNotif ?> pemberitahuan</p>
+  </div>
+
+  <div class="notice-list" id="notifList">
+      <?php if (!$notifikasi): ?>
+          <div class="notice-empty" id="notifEmpty">
+              <?= svg_icon('megaphone', 46, 1.5) ?>
+              <p>Belum ada pemberitahuan. Informasi baru akan muncul di sini.</p>
+          </div>
+      <?php else: foreach($notifikasi as $n): 
+          $is_pengumuman = ($n['tipe'] ?? '') === 'pengumuman';
+          $tipe = strtolower($n['tipe'] ?? 'tugas');
+          $label_tipe = $is_pengumuman ? 'Pengumuman' : ($tipe === 'quiz' ? 'Kuis' : 'Tugas');
+          $icon_tipe = $is_pengumuman ? 'megaphone' : ($tipe === 'quiz' ? 'game' : 'clipboard');
+          $tautan = $is_pengumuman ? '' : ($tipe === 'quiz' ? 'murid.php?page=quiz' : 'murid.php?page=tugas');
+      ?>
+          <article class="notice-card"
+                   data-tipe="<?= e($tipe) ?>"
+                   data-tanggal="<?= (int)strtotime($n['tanggal']) ?>"
+                   data-search="<?= e(strtolower($n['judul'].' '.($n['isi'] ?? ''))) ?>">
+              <div class="notice-icon <?= e($tipe) ?>"><?= svg_icon($icon_tipe, 22, 2) ?></div>
+              <div class="notice-main">
+                  <div class="notice-head">
+                      <div>
+                          <h4 class="notice-title"><?= e($n['judul']) ?></h4>
+                          <div class="notice-meta">
+                              <span class="notice-badge <?= e($tipe) ?>"><?= e($label_tipe) ?></span>
+                              <span class="notice-date-inline">
+                                  <?= svg_icon('calendar', 14, 2) ?>
+                                  <?= $is_pengumuman ? 'Disiarkan ' : 'Ditambahkan ' ?><?= e(tanggal_id($n['tanggal'])) ?>
+                              </span>
+                          </div>
+                      </div>
+                      <?php if ($tautan): ?>
+                          <a class="notice-link" href="<?= $tautan ?>">Lihat <?= e(strtolower($label_tipe)) ?></a>
+                      <?php endif; ?>
+                  </div>
+                  <?php if ($is_pengumuman && !empty($n['isi'])): ?>
+                      <div class="notice-body"><?= nl2br(e($n['isi'])) ?></div>
+                  <?php endif; ?>
+              </div>
+          </article>
+      <?php endforeach; ?>
+          <div class="notice-empty" id="notifEmpty" hidden>
+              <?= svg_icon('search', 46, 1.5) ?>
+              <p>Tidak ada pemberitahuan yang cocok dengan pencarian ini.</p>
+              <button type="button" class="btn btn-light notice-reset" id="notifReset">Hapus filter</button>
+          </div>
+      <?php endif; ?>
+  </div>
+
+  <script>
+    (function () {
+      const cari = document.getElementById('notifCari');
+      const jenis = document.getElementById('notifJenis');
+      const urut = document.getElementById('notifUrut');
+      const list = document.getElementById('notifList');
+      if (!cari || !list) return;
+      const cards = Array.from(list.querySelectorAll('.notice-card'));
+      const empty = document.getElementById('notifEmpty');
+      const shown = document.getElementById('notifShown');
+
+      function terapkan() {
+        const q = cari.value.trim().toLowerCase();
+        const tipe = jenis.value;
+        let tampil = 0;
+        cards.forEach(function (card) {
+          const cocok = (!q || card.dataset.search.indexOf(q) !== -1) &&
+            (tipe === 'semua' || card.dataset.tipe === tipe);
+          card.hidden = !cocok;
+          if (cocok) tampil++;
+        });
+        if (shown) shown.textContent = tampil;
+        if (empty) empty.hidden = tampil !== 0;
+        cards.slice().sort(function (a, b) {
+          return urut.value === 'lama'
+            ? Number(a.dataset.tanggal) - Number(b.dataset.tanggal)
+            : Number(b.dataset.tanggal) - Number(a.dataset.tanggal);
+        }).forEach(function (card) { list.insertBefore(card, empty); });
+      }
+
+      cari.addEventListener('input', terapkan);
+      jenis.addEventListener('change', terapkan);
+      urut.addEventListener('change', terapkan);
+      const reset = document.getElementById('notifReset');
+      if (reset) reset.addEventListener('click', function () {
+        cari.value = '';
+        jenis.value = 'semua';
+        urut.value = 'baru';
+        terapkan();
+        cari.focus();
+      });
+    })();
+  </script>
 
 <!-- ================= HALAMAN PROFIL ================= -->
 <?php elseif ($page === 'profil'): ?>

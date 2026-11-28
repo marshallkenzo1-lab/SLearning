@@ -103,7 +103,7 @@ mysqli_stmt_close($stmtSoal);
 <title>Pratinjau Kuis — <?= e($quiz['judul']) ?></title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="icon" type="image/png" href="assets/img/logo-smkn7.png">
+<link rel="icon" type="image/png" href="assets/img/logo-slearning.png">
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 

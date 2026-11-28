@@ -63,6 +63,10 @@ function tanggal_id($tanggal): string {
     $bulan = [1=>'Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
     return date('j', $waktu).' '.$bulan[(int)date('n', $waktu)].' '.date('Y', $waktu);
 }
+function bulan_singkat($tanggal): string {
+    $bulan = [1=>'Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+    return $bulan[(int)date('n', strtotime($tanggal))] ?? '';
+}
 function tanggal_sekarang(): string {
     $bulan = [1=>'Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
     return date('j').' '.$bulan[(int)date('n')].' '.date('Y');
@@ -249,7 +253,7 @@ if ($page === 'pengguna') {
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dashboard Waka - SLearning</title>
-<link rel="icon" type="image/png" href="assets/img/logo-smkn7.png">
+<link rel="icon" type="image/png" href="assets/img/logo-slearning.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -267,6 +271,7 @@ if ($page === 'pengguna') {
     --shadow-md:0 8px 24px rgba(109,140,109,.08);
     --shadow-lg:0 16px 40px rgba(109,140,109,.12);
     --radius-sm:12px; --radius-md:16px; --radius-lg:24px;
+    --space-1:8px; --space-2:12px; --space-3:16px; --space-4:24px; --space-5:32px;
 }
 * { box-sizing:border-box; margin:0; padding:0; font-family:'Plus Jakarta Sans','Segoe UI',system-ui,Arial,sans-serif; }
 body { background:var(--sage-body); color:var(--sage-900); min-height:100vh; padding-bottom:60px; -webkit-font-smoothing:antialiased; }
@@ -277,7 +282,8 @@ a { color:inherit; text-decoration:none; }
 .header { background:linear-gradient(180deg,var(--nav-yellow) 0%,#FFF8D6 100%); position:relative; z-index:10; padding-top:16px; border-bottom:1px solid var(--nav-yellow-dark); box-shadow:var(--shadow-sm); }
 .header-top { display:flex; justify-content:space-between; align-items:center; max-width:1200px; margin:0 auto; padding:0 32px 14px; }
 .logo { display:flex; align-items:center; gap:10px; font-size:22px; font-weight:800; color:var(--sage-800); letter-spacing:-.5px; }
-.logo svg { width:30px; height:30px; color:var(--sage-600); }
+.logo .logo-mark { display:flex; align-items:center; flex-shrink:0; }
+.logo .logo-mark img { width:34px; height:34px; object-fit:contain; }
 .role-chip { font-size:12px; background:var(--sage-100); padding:4px 10px; border-radius:20px; color:var(--sage-800); font-weight:700; }
 
 .header-icons { display:flex; align-items:center; gap:16px; }
@@ -393,22 +399,51 @@ select { cursor:pointer; }
 .feed-empty { padding:14px; background:var(--sage-body); border-radius:var(--radius-sm); text-align:center; font-size:13px; color:var(--sage-300); font-weight:600; }
 
 /* ================= PENGUMUMAN ================= */
-.announcement-card { background:#fff; border:1px solid var(--sage-50); border-radius:var(--radius-lg); padding:28px; margin-bottom:20px; box-shadow:var(--shadow-sm); display:flex; gap:22px; transition:.25s; }
+/* 24px rhythm keeps the form, summary, and history as three separate reading steps. */
+.announce-summary { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:var(--space-3); margin-bottom:var(--space-5); }
+.announce-summary-item { background:#fff; border:1px solid var(--sage-50); border-radius:var(--radius-md); padding:18px 20px; box-shadow:var(--shadow-sm); }
+.announce-summary-item span { display:block; font-size:12px; font-weight:700; color:var(--sage-600); margin-bottom:6px; }
+.announce-summary-item strong { display:block; font-size:20px; font-weight:800; color:var(--sage-900); line-height:1.2; }
+
+.announce-form-head { margin-bottom:var(--space-4); }
+.announce-card-title { margin:0 0 6px; font-size:18px; font-weight:800; color:var(--sage-900); }
+.announce-card-sub { margin:0; font-size:13.5px; color:var(--sage-600); line-height:1.55; }
+.field-foot { display:flex; justify-content:space-between; gap:var(--space-2); margin:-8px 0 var(--space-3); font-size:12px; color:var(--sage-600); font-weight:600; }
+.announce-form-actions { border-top:1px solid var(--sage-50); padding-top:var(--space-3); display:flex; justify-content:flex-end; }
+.announce-form-actions .btn { min-height:44px; }
+
+.announce-list-head { display:flex; align-items:baseline; justify-content:space-between; gap:var(--space-3); flex-wrap:wrap; margin-bottom:var(--space-3); }
+.announce-list-head h2 { font-size:20px; font-weight:800; color:var(--sage-900); margin:0; }
+.announce-list-head p { font-size:13px; color:var(--sage-600); font-weight:600; margin:0; }
+.announce-toolbar { display:grid; grid-template-columns:minmax(220px,2fr) minmax(150px,1fr) minmax(150px,1fr); gap:var(--space-3); margin-bottom:var(--space-4); padding:var(--space-3); background:#fff; border:1px solid var(--sage-50); border-radius:var(--radius-md); }
+.announce-field label { font-size:12px; font-weight:700; color:var(--sage-800); margin-bottom:8px; }
+.announce-field select, .announce-field input { margin-bottom:0; min-height:44px; }
+.announce-field .search-field { margin-bottom:0; }
+
+.announce-list { display:flex; flex-direction:column; gap:var(--space-3); }
+.announcement-card { background:#fff; border:1px solid var(--sage-50); border-radius:var(--radius-lg); padding:var(--space-4); box-shadow:var(--shadow-sm); display:flex; gap:var(--space-4); transition:box-shadow .2s ease,transform .2s ease; }
+.announcement-card[hidden] { display:none; }
 .announcement-card:hover { box-shadow:var(--shadow-md); transform:translateY(-2px); }
-.announcement-icon { width:54px; height:54px; min-width:54px; background:var(--nav-yellow); border:1px solid var(--nav-yellow-dark); border-radius:var(--radius-md); display:flex; align-items:center; justify-content:center; color:var(--amber-dark); flex-shrink:0; }
-.announcement-content { flex:1; }
-.announcement-header { display:flex; justify-content:space-between; align-items:flex-start; gap:14px; margin-bottom:12px; }
-.announcement-title { font-size:17px; font-weight:800; color:var(--sage-900); margin:0 0 8px; letter-spacing:-.2px; }
-.announcement-meta { font-size:12px; color:var(--sage-600); font-weight:600; display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
-.announcement-meta svg { color:var(--sage-300); }
-.badge-target { padding:4px 10px; border-radius:6px; font-size:11px; font-weight:800; letter-spacing:.5px; }
-.bg-semua { background:var(--sage-50); color:var(--sage-600); }
+.announcement-date { width:64px; min-width:64px; align-self:flex-start; text-align:center; background:var(--sage-body); border:1px solid var(--sage-50); border-radius:var(--radius-md); padding:10px 4px; }
+.announcement-date strong { display:block; font-size:22px; line-height:1; font-weight:800; color:var(--sage-800); }
+.announcement-date span { display:block; margin-top:4px; font-size:11px; font-weight:700; color:var(--sage-600); }
+.announcement-main { flex:1; min-width:0; }
+.announcement-header { display:flex; justify-content:space-between; align-items:flex-start; gap:var(--space-3); margin-bottom:var(--space-2); }
+.announcement-title { font-size:18px; font-weight:800; color:var(--sage-900); margin:0 0 10px; line-height:1.35; overflow-wrap:anywhere; }
+.announcement-meta { font-size:12.5px; color:var(--sage-600); font-weight:600; display:flex; align-items:center; gap:var(--space-2); flex-wrap:wrap; }
+.announcement-meta svg { color:var(--sage-500); flex-shrink:0; }
+.announce-date-inline { display:flex; align-items:center; gap:6px; }
+.badge-target { display:inline-flex; align-items:center; padding:5px 11px; border-radius:8px; font-size:11.5px; font-weight:700; }
+.bg-semua { background:var(--sage-50); color:var(--sage-800); }
 .bg-guru { background:var(--nav-yellow); color:var(--amber-dark); border:1px solid var(--nav-yellow-dark); }
 .bg-murid { background:var(--sage-100); color:var(--sage-800); }
-.announcement-body { font-size:14.5px; color:#577357; line-height:1.65; margin-top:14px; background:var(--sage-body); padding:18px 20px; border-radius:var(--radius-sm); font-weight:500; }
-.announce-empty { text-align:center; padding:56px 20px; }
-.announce-empty svg { color:var(--sage-100); margin-bottom:14px; }
-.announce-empty p { color:var(--sage-600); font-weight:600; font-size:15px; margin:0; }
+.announcement-body { font-size:14.5px; color:var(--sage-800); line-height:1.7; max-width:65ch; background:var(--sage-body); padding:16px 18px; border-radius:var(--radius-sm); font-weight:500; overflow-wrap:anywhere; }
+.announce-empty { text-align:center; padding:48px 24px; background:#fff; border:1px dashed var(--sage-100); border-radius:var(--radius-lg); }
+.announce-empty[hidden] { display:none; }
+.announce-empty svg { color:var(--sage-300); margin-bottom:14px; }
+.announce-empty p { color:var(--sage-600); font-weight:600; font-size:14px; margin:0 0 var(--space-3); }
+.announce-reset { min-height:44px; }
+@media (prefers-reduced-motion:reduce) { .announcement-card, .btn { transition:none!important; transform:none!important; animation:none!important; } }
 
 /* ================= TABEL ================= */
 .table-container { overflow-x:auto; border-radius:var(--radius-md); border:1px solid var(--sage-50); }
@@ -449,7 +484,16 @@ tr:hover td { background:#F4F7F5; }
     .form-grid { grid-template-columns:1fr; }
     .beranda-grid { grid-template-columns:1fr; }
     .search-select { width:100%; }
-    .announcement-card { flex-direction:column; gap:14px; }
+    .announce-summary { grid-template-columns:1fr; gap:12px; }
+    .announce-toolbar { grid-template-columns:1fr; gap:12px; }
+    .announcement-card { flex-direction:column; gap:16px; padding:20px; }
+    .announcement-date { width:auto; min-width:0; display:flex; align-items:baseline; gap:8px; text-align:left; padding:8px 12px; }
+    .announcement-date strong { font-size:18px; }
+    .announcement-date span { margin-top:0; }
+    .announcement-header { flex-direction:column; gap:12px; }
+    .announcement-header form, .announcement-header .btn-danger { width:100%; }
+    .announcement-header .btn-danger { min-height:44px; }
+    .announce-form-actions .btn { width:100%; }
     .card { padding:22px; }
 }
 </style>
@@ -459,7 +503,9 @@ tr:hover td { background:#F4F7F5; }
 <header class="header">
   <div class="header-top">
     <a href="waka.php" class="logo">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+      <span class="logo-mark">
+        <img src="assets/img/logo-slearning.png" alt="Logo SLearning" width="34" height="34">
+      </span>
       Slearning <span class="role-chip">Waka</span>
     </a>
 
@@ -686,32 +732,70 @@ tr:hover td { background:#F4F7F5; }
   <!-- ================= HALAMAN PENGUMUMAN ================= -->
   <?php elseif ($page === 'pengumuman'): ?>
 
+    <?php
+    $q_pengumuman = mysqli_query($koneksi, "SELECT id, judul, isi, target, waktu FROM pengumuman ORDER BY waktu DESC, id DESC");
+    $daftar_pengumuman = [];
+    if ($q_pengumuman) {
+        while ($baris = mysqli_fetch_assoc($q_pengumuman)) {
+            $daftar_pengumuman[] = $baris;
+        }
+    }
+    $total_pengumuman = count($daftar_pengumuman);
+    $total_semua = 0;
+    foreach ($daftar_pengumuman as $item) {
+        if ($item['target'] === 'semua') $total_semua++;
+    }
+    $terbaru = $total_pengumuman ? tanggal_id($daftar_pengumuman[0]['waktu']) : 'Belum ada';
+    ?>
+
     <div class="page-head">
         <h2>Pengumuman Sistem</h2>
-        <p>Siarkan informasi penting ke beranda Guru dan Siswa.</p>
+        <p>Siarkan informasi penting ke beranda guru dan murid. Pengumuman tampil sesuai target penerima.</p>
     </div>
 
-    <div class="card" style="border-top:4px solid var(--sage-500);">
+    <div class="announce-summary" role="group" aria-label="Ringkasan pengumuman">
+        <div class="announce-summary-item">
+            <span>Total pengumuman</span>
+            <strong><?= $total_pengumuman ?></strong>
+        </div>
+        <div class="announce-summary-item">
+            <span>Disiarkan ke semua</span>
+            <strong><?= $total_semua ?></strong>
+        </div>
+        <div class="announce-summary-item">
+            <span>Pengumuman terbaru</span>
+            <strong><?= e($terbaru) ?></strong>
+        </div>
+    </div>
+
+    <div class="card announce-form">
       <form method="POST">
+        <div class="announce-form-head">
+          <h3 class="announce-card-title">Buat pengumuman</h3>
+          <p class="announce-card-sub">Isi singkat dan jelas agar penerima langsung paham maksudnya.</p>
+        </div>
         <div class="form-grid">
             <div>
-                <label>Judul Informasi</label>
-                <input type="text" name="judul" placeholder="Contoh: Pemberitahuan Ujian Akhir" required>
+                <label for="judul">Judul pengumuman</label>
+                <input id="judul" type="text" name="judul" maxlength="120" placeholder="Contoh: Pemberitahuan Ujian Akhir" required>
+                <div class="field-foot"><span>Judul yang mudah dikenali</span><span>Maks. 120 karakter</span></div>
             </div>
             <div>
-                <label>Target Penerima</label>
-                <select name="target" required>
-                <option value="semua">Semua (Guru &amp; Murid)</option>
-                <option value="guru">Khusus Guru Saja</option>
-                <option value="murid">Khusus Murid Saja</option>
+                <label for="target">Target penerima</label>
+                <select id="target" name="target" required>
+                  <option value="semua">Semua, guru dan murid</option>
+                  <option value="guru">Khusus guru</option>
+                  <option value="murid">Khusus murid</option>
                 </select>
+                <div class="field-foot"><span>Pilih siapa yang melihat pengumuman</span></div>
             </div>
         </div>
 
-        <label>Isi Pesan / Keterangan</label>
-        <textarea name="isi" rows="5" placeholder="Ketik detail pengumuman di sini dengan jelas..." required></textarea>
+        <label for="isi">Isi pengumuman</label>
+        <textarea id="isi" name="isi" rows="5" maxlength="1000" placeholder="Tulis informasi yang perlu diketahui penerima..." required></textarea>
+        <div class="field-foot"><span>Gunakan baris baru untuk poin terpisah</span><span id="isiCount">0 / 1000</span></div>
 
-        <div style="display:flex; justify-content:flex-end;">
+        <div class="announce-form-actions">
             <button type="submit" name="buat_pengumuman" class="btn">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/></svg>
                 Siarkan Pengumuman
@@ -720,58 +804,138 @@ tr:hover td { background:#F4F7F5; }
       </form>
     </div>
 
-    <div class="page-head" style="margin:36px 0 20px;">
-        <h2 style="font-size:20px;">Riwayat Informasi Terkirim</h2>
+    <div class="announce-list-head">
+        <div>
+            <h2>Riwayat pengumuman</h2>
+            <p>Menampilkan <strong id="announceShown"><?= $total_pengumuman ?></strong> dari <?= $total_pengumuman ?> pengumuman</p>
+        </div>
     </div>
 
-    <div style="display:flex; flex-direction:column; gap:0;">
-    <?php
-    $q_cek_pengumuman = mysqli_query($koneksi, "SHOW TABLES LIKE 'pengumuman'");
-    if (mysqli_num_rows($q_cek_pengumuman) > 0) {
-        $q_pengumuman = mysqli_query($koneksi, "SELECT * FROM pengumuman ORDER BY waktu DESC");
-        if (mysqli_num_rows($q_pengumuman) == 0):
-        ?>
-        <div class="card announce-empty">
-            <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-            <p>Belum ada riwayat pengumuman.</p>
+    <div class="announce-toolbar" role="group" aria-label="Filter pengumuman">
+      <div class="announce-field">
+        <label for="announceSearch">Cari pengumuman</label>
+        <div class="search-field">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="announceSearch" type="search" placeholder="Cari judul atau isi..." autocomplete="off">
         </div>
-        <?php else: while ($p = mysqli_fetch_assoc($q_pengumuman)):
-            $kelas_badge = 'bg-semua'; $teks_badge = 'GURU & MURID';
-            if ($p['target'] === 'guru') { $kelas_badge = 'bg-guru'; $teks_badge = 'KHUSUS GURU'; }
-            if ($p['target'] === 'murid') { $kelas_badge = 'bg-murid'; $teks_badge = 'KHUSUS MURID'; }
+      </div>
+      <div class="announce-field">
+        <label for="announceTarget">Target penerima</label>
+        <select id="announceTarget">
+          <option value="semua">Semua target</option>
+          <option value="guru">Khusus guru</option>
+          <option value="murid">Khusus murid</option>
+        </select>
+      </div>
+      <div class="announce-field">
+        <label for="announceSort">Urutkan</label>
+        <select id="announceSort">
+          <option value="baru">Terbaru dulu</option>
+          <option value="lama">Terlama dulu</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="announce-list" id="announceList">
+      <?php if ($total_pengumuman === 0): ?>
+        <div class="announce-empty" id="announceEmpty">
+            <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            <p>Belum ada pengumuman. Buat pengumuman pertama lewat form di atas.</p>
+        </div>
+      <?php else: foreach ($daftar_pengumuman as $p):
+            $kelas_badge = 'bg-semua'; $teks_badge = 'Semua penerima';
+            if ($p['target'] === 'guru') { $kelas_badge = 'bg-guru'; $teks_badge = 'Khusus guru'; }
+            if ($p['target'] === 'murid') { $kelas_badge = 'bg-murid'; $teks_badge = 'Khusus murid'; }
         ?>
-        <div class="announcement-card">
-            <div class="announcement-icon">
-                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>
+        <article class="announcement-card" data-id="<?= (int)$p['id'] ?>" data-target="<?= e($p['target']) ?>" data-search="<?= e(strtolower($p['judul'].' '.$p['isi'])) ?>">
+            <div class="announcement-date" aria-hidden="true">
+                <strong><?= date('j', strtotime($p['waktu'])) ?></strong>
+                <span><?= e(bulan_singkat($p['waktu'])) ?></span>
             </div>
-            <div class="announcement-content">
+            <div class="announcement-main">
                 <div class="announcement-header">
                     <div>
-                        <h4 class="announcement-title"><?= e($p['judul']) ?></h4>
+                        <h3 class="announcement-title"><?= e($p['judul']) ?></h3>
                         <div class="announcement-meta">
-                            <span style="display:flex; align-items:center; gap:5px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg> <?= tanggal_id($p['waktu']) ?></span>
                             <span class="badge-target <?= $kelas_badge ?>"><?= $teks_badge ?></span>
+                            <span class="announce-date-inline">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                                Disiarkan <?= e(tanggal_id($p['waktu'])) ?>
+                            </span>
                         </div>
                     </div>
-                    <form method="POST" onsubmit="return confirm('Tarik / Hapus pengumuman ini dari beranda pengguna?');">
-                        <input type="hidden" name="id_pengumuman" value="<?= $p['id'] ?>">
-                        <button type="submit" name="hapus_pengumuman" class="btn-danger" title="Tarik Pengumuman">
-                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
-                            Tarik Info
+                    <form method="POST" onsubmit="return confirm('Tarik pengumuman ini dari beranda pengguna?');">
+                        <input type="hidden" name="id_pengumuman" value="<?= (int)$p['id'] ?>">
+                        <button type="submit" name="hapus_pengumuman" class="btn-danger" aria-label="Tarik pengumuman <?= e($p['judul']) ?>" title="Tarik pengumuman">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                            Tarik info
                         </button>
                     </form>
                 </div>
-                <div class="announcement-body">
-                    <?= nl2br(e($p['isi'])) ?>
-                </div>
+                <div class="announcement-body"><?= nl2br(e($p['isi'])) ?></div>
             </div>
+        </article>
+      <?php endforeach; ?>
+        <div class="announce-empty" id="announceEmpty" hidden>
+            <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <p>Tidak ada pengumuman yang cocok dengan pencarian ini.</p>
+            <button type="button" class="btn btn-ghost announce-reset" id="announceReset">Hapus filter</button>
         </div>
-        <?php endwhile; endif;
-    } else {
-        echo '<div class="card announce-empty"><p>Sistem pengumuman belum aktif sepenuhnya.</p></div>';
-    }
-    ?>
+      <?php endif; ?>
     </div>
+
+    <script>
+      (function () {
+        const search = document.getElementById('announceSearch');
+        const target = document.getElementById('announceTarget');
+        const sort = document.getElementById('announceSort');
+        const list = document.getElementById('announceList');
+        if (!search || !list) return;
+        const cards = Array.from(list.querySelectorAll('.announcement-card'));
+        const empty = document.getElementById('announceEmpty');
+        const shown = document.getElementById('announceShown');
+        const count = document.getElementById('isiCount');
+        const isi = document.getElementById('isi');
+
+        function updateCount() {
+          if (count && isi) count.textContent = isi.value.length + ' / 1000';
+        }
+
+        function applyFilters() {
+          const query = search.value.trim().toLowerCase();
+          const picked = target.value;
+          let visible = 0;
+          cards.forEach(function (card) {
+            const match = (!query || card.dataset.search.indexOf(query) !== -1) &&
+              (picked === 'semua' || card.dataset.target === picked);
+            card.hidden = !match;
+            if (match) visible++;
+          });
+          if (shown) shown.textContent = visible;
+          if (empty) empty.hidden = visible !== 0;
+          const ordered = cards.slice().sort(function (a, b) {
+            return sort.value === 'lama'
+              ? Number(a.dataset.id) - Number(b.dataset.id)
+              : Number(b.dataset.id) - Number(a.dataset.id);
+          });
+          ordered.forEach(function (card) { list.insertBefore(card, empty); });
+        }
+
+        search.addEventListener('input', applyFilters);
+        target.addEventListener('change', applyFilters);
+        sort.addEventListener('change', applyFilters);
+        if (isi) isi.addEventListener('input', updateCount);
+        const reset = document.getElementById('announceReset');
+        if (reset) reset.addEventListener('click', function () {
+          search.value = '';
+          target.value = 'semua';
+          sort.value = 'baru';
+          applyFilters();
+          search.focus();
+        });
+        updateCount();
+      })();
+    </script>
 
   <!-- ================= HALAMAN REPORT ================= -->
   <?php elseif ($page === 'report'): ?>

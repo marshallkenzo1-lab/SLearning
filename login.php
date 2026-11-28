@@ -270,7 +270,7 @@ if (!in_array($initRole, ["murid", "guru", "waka", "admin"], true) || $initRole 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>SLearning | Masuk &amp; Daftar</title>
-<link rel="icon" type="image/png" href="assets/img/logo-smkn7.png">
+<link rel="icon" type="image/png" href="assets/img/logo-slearning.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -298,6 +298,8 @@ a { color:inherit; text-decoration:none; }
 .nav-inner { max-width:1200px; margin:0 auto; padding:12px 24px; display:flex; align-items:center; justify-content:space-between; gap:20px; }
 .brand { display:flex; align-items:center; gap:12px; min-height:44px; }
 .brand img { width:44px; height:44px; object-fit:contain; }
+.brand .brand-mark { display:flex; align-items:center; flex-shrink:0; }
+.brand .brand-mark img { width:40px; height:40px; object-fit:contain; }
 .brand-text strong { font-size:20px; font-weight:800; letter-spacing:-.5px; display:block; color:var(--sage-800); }
 .brand-text span { font-size:11px; font-weight:600; color:var(--sage-600); }
 .nav-actions { display:flex; gap:10px; }
@@ -398,8 +400,10 @@ a { color:inherit; text-decoration:none; }
 <header class="navbar">
   <div class="nav-inner">
     <a class="brand" href="index.php" aria-label="SLearning Beranda">
-      <img src="assets/img/logo-smkn7.png" alt="Logo SMK Negeri 7 Batam">
-      <span class="brand-text"><strong>SLearning</strong><span>SKAJU Learning &bull; SMKN 7</span></span>
+      <span class="brand-mark">
+        <img src="assets/img/logo-slearning.png" alt="Logo SLearning" width="40" height="40">
+      </span>
+      <span class="brand-text"><strong>SLearning</strong><span>SMKN 7 Batam</span></span>
     </a>
     <div class="nav-actions">
       <a class="btn btn-ghost" href="index.php">

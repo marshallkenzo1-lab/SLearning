@@ -28,6 +28,8 @@ button{font-family:inherit}
 .nav-inner{max-width:var(--max);margin:0 auto;padding:12px 24px;display:flex;align-items:center;gap:20px}
 .brand{display:flex;align-items:center;gap:12px;min-height:44px;color:var(--dark)}
 .brand img{width:44px;height:44px;object-fit:contain}
+.brand .brand-mark{display:flex;align-items:center;flex-shrink:0}
+.brand .brand-mark img{width:40px;height:40px;object-fit:contain}
 .brand-text{line-height:1.2}
 .brand-text strong{font-family:var(--font-h);font-size:18px;font-weight:800;letter-spacing:-.02em;display:block}
 .brand-text span{font-size:11px;color:#577357;font-weight:600;letter-spacing:.04em;text-transform:uppercase;display:block}

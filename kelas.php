@@ -82,12 +82,17 @@ if($tugas_dibuka&&!isset($tugas[$tugas_dibuka]))$tugas_dibuka=0;
 <title><?= e($kelas['nama_kelas']) ?> — SLearning</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="icon" type="image/png" href="assets/img/logo-smkn7.png">
+<link rel="icon" type="image/png" href="assets/img/logo-slearning.png">
 <link rel="stylesheet" href="assets/css/slearning.css">
 </head>
 <body>
 <header class="navbar"><div class="nav-inner">
-  <a href="murid.php" class="brand"><img src="assets/img/logo-smkn7.png" alt="Logo"><span class="brand-text"><strong>SLearning</strong><span>Ruang Kelas • SMKN 7</span></span></a>
+  <a href="murid.php" class="brand">
+    <span class="brand-mark">
+      <img src="assets/img/logo-slearning.png" alt="Logo SLearning" width="40" height="40">
+    </span>
+    <span class="brand-text"><strong>SLearning</strong><span>Ruang Kelas • SMKN 7</span></span>
+  </a>
   <div class="nav-right" id="navRight"><span class="pill muted"><?= svg_icon('key',13) ?> <?= e($kelas['kode_gabung']) ?></span><a href="murid.php" class="btn btn-ghost btn-sm"><?= svg_icon('arrow-left',15) ?> Dashboard</a></div>
   <button class="burger" id="burger" aria-label="Buka menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 </div></header>

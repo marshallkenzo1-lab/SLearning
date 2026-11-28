@@ -87,7 +87,7 @@ if(empty($soal_list)) {
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Mengerjakan Quiz: <?= e($quiz['judul']) ?> — SLearning</title>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="icon" type="image/png" href="assets/img/logo-smkn7.png">
+<link rel="icon" type="image/png" href="assets/img/logo-slearning.png">
 <link rel="stylesheet" href="assets/css/slearning.css">
 <style>
     /* DESAIN FOCUS MODE — memakai token sage/kuning yang sama dengan halaman lain */

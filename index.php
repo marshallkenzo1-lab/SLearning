@@ -13,7 +13,7 @@ date_default_timezone_set('Asia/Jakarta');
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="icon" type="image/png" href="assets/img/logo-smkn7.png">
+<link rel="icon" type="image/png" href="assets/img/logo-slearning.png">
 <style>
 :root{
   --nav-yellow:#FFF8D6;
@@ -51,6 +51,8 @@ img{max-width:100%;display:block}
 .nav-inner{max-width:var(--max);margin:0 auto;padding:14px 32px;display:flex;align-items:center;gap:20px}
 .brand{display:flex;align-items:center;gap:12px;color:var(--sage-800);min-height:44px}
 .brand img{width:44px;height:44px;object-fit:contain}
+.brand .brand-mark{display:flex;align-items:center;flex-shrink:0}
+.brand .brand-mark img{width:40px;height:40px;object-fit:contain}
 .brand-text{line-height:1.2}
 .brand-text strong{font-size:20px;font-weight:800;letter-spacing:-.5px;display:block;color:var(--sage-800)}
 .brand-text span{font-size:11px;font-weight:600;color:var(--sage-600)}
@@ -158,13 +160,18 @@ footer{background:linear-gradient(0deg,var(--nav-yellow) 0%,#FFF8D6 100%);color:
 .foot-grid{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:32px;margin-bottom:36px}
 .foot-brand{display:flex;gap:12px;align-items:center;margin-bottom:14px;color:var(--sage-800)}
 .foot-brand img{width:48px;height:48px;object-fit:contain}
+.foot-brand .foot-mark{display:flex;align-items:center;flex-shrink:0}
+.foot-brand .foot-mark img{width:44px;height:44px;object-fit:contain}
+.foot-contact-logo{width:60px;height:60px;object-fit:contain;background:#fff;border:1px solid var(--sage-100);border-radius:var(--radius-sm);padding:6px;margin-bottom:12px}
 .foot-brand strong{font-weight:800;display:block;color:var(--sage-800)}
 .foot-brand small{color:var(--sage-600);font-size:12px;font-weight:600}
 footer p,footer li{font-size:14px;font-weight:500;color:var(--sage-600)}
 footer ul{list-style:none;display:grid;gap:10px;margin-top:12px}
 footer h4{color:var(--sage-800);font-size:14px;font-weight:800;margin-bottom:4px}
 footer a:hover{color:var(--sage-900);text-decoration:underline}
-.foot-bottom{border-top:1px solid var(--nav-yellow-dark);padding-top:18px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:12.5px;font-weight:600;color:var(--sage-600)}
+.foot-bottom{border-top:1px solid var(--nav-yellow-dark);padding-top:16px;display:flex;justify-content:space-between;align-items:center;gap:10px 24px;flex-wrap:wrap;font-size:12.5px;font-weight:500;color:var(--sage-600)}
+.foot-bottom strong{color:var(--sage-800);font-weight:800}
+.foot-mentor{display:inline-block;background:#fff;border:1px solid var(--sage-100);border-radius:8px;padding:2px 9px;color:var(--sage-800);font-weight:700}
 
 /* reveal */
 .reveal{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .6s ease}
@@ -202,8 +209,10 @@ footer a:hover{color:var(--sage-900);text-decoration:underline}
 <header class="navbar">
   <div class="nav-inner">
     <a class="brand" href="index.php">
-      <img src="assets/img/logo-smkn7.png" alt="Logo SMK Negeri 7 Batam">
-      <span class="brand-text"><strong>SLearning</strong><span>SKAJU Learning • SMKN 7</span></span>
+      <span class="brand-mark">
+        <img src="assets/img/logo-slearning.png" alt="Logo SLearning" width="40" height="40">
+      </span>
+      <span class="brand-text"><strong>SLearning</strong><span>SMK Negeri 7 Batam</span></span>
     </a>
     <nav class="nav-links" id="navLinks" aria-label="Navigasi utama">
       <a href="#fitur">Fitur</a>
@@ -355,10 +364,12 @@ footer a:hover{color:var(--sage-900);text-decoration:underline}
     <div class="foot-grid">
       <div>
         <div class="foot-brand">
-          <img src="assets/img/logo-smkn7.png" alt="Logo SMK Negeri 7 Batam">
-          <div><strong>SLearning • SKAJU Learning</strong><small>SMK Negeri 7 Batam</small></div>
+          <span class="foot-mark">
+            <img src="assets/img/logo-slearning.png" alt="Logo SLearning" width="44" height="44">
+          </span>
+          <div><strong>SLearning</strong><small>SMK Negeri 7 Batam</small></div>
         </div>
-        <p>Platform pembelajaran untuk quiz dan pengumpulan tugas. Mencetak generasi siap kerja, terampil, dan berdaya saing global.</p>
+        <p>Platform quiz dan pengumpulan tugas untuk siswa SMK Negeri 7 Batam.</p>
       </div>
       <div>
         <h4>Menu</h4>
@@ -371,6 +382,7 @@ footer a:hover{color:var(--sage-900);text-decoration:underline}
         </ul>
       </div>
       <div>
+        <img class="foot-contact-logo" src="assets/img/logo-smkn7-transparent.png" alt="Logo SKAJU SMK Negeri 7 Batam" width="60" height="60">
         <h4>Kontak Sekolah</h4>
         <ul>
           <li>Perumahan Sekawan Pemko, Belian, Batam Kota, Kepulauan Riau 29463</li>
@@ -381,9 +393,8 @@ footer a:hover{color:var(--sage-900);text-decoration:underline}
       </div>
     </div>
     <div class="foot-bottom">
-      <span>© <?php echo date('Y'); ?> SLearning — SMK Negeri 7 Batam. Untuk keperluan pembelajaran.</span>
-      <span>Halaman guest • <a href="cek-db.php" style="color:#577357">cek-db</a></span>
-      <span style="width:100%;text-align:center">Dikembangkan oleh siswa SMK Negeri 7 Batam &bull; Guru Pembimbing: <strong>Debby Fransurya</strong></span>
+      <span>© <?php echo date('Y'); ?> <strong>SLearning</strong>, SMK Negeri 7 Batam</span>
+      <span>Dikembangkan oleh siswa SMKN 7, dibimbing oleh <span class="foot-mentor">Debby Fransurya</span></span>
     </div>
   </div>
 </footer>
