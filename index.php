@@ -37,7 +37,7 @@ date_default_timezone_set('Asia/Jakarta');
 }
 *{margin:0;padding:0;box-sizing:border-box;font-family:var(--font)}
 html{scroll-behavior:smooth}
-body{background:var(--sage-body);color:var(--sage-900);font-size:16px;line-height:1.6;min-height:100vh;position:relative;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+body{background:var(--sage-body);color:var(--sage-900);font-size:16px;line-height:1.6;min-height:100vh;position:relative;-webkit-font-smoothing:antialiased}
 body::before{content:'';position:fixed;top:-10%;left:-5%;width:50vw;height:50vw;background:radial-gradient(circle,rgba(255,248,214,.8) 0%,rgba(255,248,214,0) 70%);border-radius:50%;pointer-events:none;z-index:-1}
 body::after{content:'';position:fixed;bottom:-10%;right:-5%;width:60vw;height:60vw;background:radial-gradient(circle,rgba(109,140,109,.15) 0%,rgba(109,140,109,0) 70%);border-radius:50%;pointer-events:none;z-index:-1}
 h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em;color:var(--sage-800)}
@@ -202,6 +202,7 @@ footer a:hover{color:var(--sage-900);text-decoration:underline}
   .foot-grid{grid-template-columns:1fr}
 }
 </style>
+<link rel="stylesheet" href="assets/css/slearning-responsive.css">
 </head>
 <body>
 

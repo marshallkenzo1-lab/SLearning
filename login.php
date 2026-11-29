@@ -398,6 +398,7 @@ a { color:inherit; text-decoration:none; }
     .form-options { flex-direction:column; align-items:flex-start; gap:10px; }
 }
 </style>
+<link rel="stylesheet" href="assets/css/slearning-responsive.css">
 </head>
 
 <body>

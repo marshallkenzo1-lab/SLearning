@@ -167,6 +167,7 @@ body { background: var(--sage-body); color: var(--sage-900); min-height: 100vh; 
 .btn-back:hover { background: var(--sage-900); }
 .btn-back svg { width: 15px; height: 15px; }
 </style>
+<link rel="stylesheet" href="assets/css/slearning-responsive.css">
 </head>
 <body>
 

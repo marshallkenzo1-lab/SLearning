@@ -386,11 +386,7 @@ if ($inKelas !== '0') {
 $notifikasi = [];
 // 1. Ambil Notifikasi Tugas & Kuis dari kelas
 if ($inKelas !== '0') {
-<<<<<<< HEAD
     $r = mysqli_query($koneksi, "SELECT t.id, t.judul_tugas AS judul, 'tugas' AS tipe, t.created_at AS tanggal, COALESCE(t.deskripsi, '') AS isi FROM tugas t WHERE t.kelas_id IN ($inKelas) UNION ALL SELECT q.id, q.judul AS judul, 'quiz' AS tipe, q.created_at AS tanggal, COALESCE(q.deskripsi, '') AS isi FROM quiz q WHERE q.kelas_id IN ($inKelas)");
-=======
-    $r = mysqli_query($koneksi, "SELECT judul_tugas as judul, 'tugas' as tipe, created_at as tanggal, '' as isi FROM tugas WHERE kelas_id IN ($inKelas) UNION SELECT judul, 'quiz' as tipe, created_at as tanggal, '' as isi FROM quiz WHERE kelas_id IN ($inKelas) AND published_at IS NOT NULL");
->>>>>>> 685473ce73750e8cbfcbbec5be4e82d819682c21
     if ($r) {
         while ($x = mysqli_fetch_assoc($r)) {
             $x['kunci'] = notifikasi_kunci($x['tipe'], $x['id']);
@@ -839,6 +835,7 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:12px;bor
 @media(max-width:768px){.header-top{padding:14px 20px;flex-wrap:wrap;gap:16px}.nav-tabs{padding:0 16px}.container{padding:0 13px}.card{padding:18px}.murid-hero{padding:32px 26px;flex-direction:column;align-items:flex-start}.murid-hero-date{position:relative;top:0;right:0;display:inline-flex;margin-bottom:18px}.murid-hero-content{margin:0 auto}.murid-hero h1{font-size:28px}.beranda-grid{grid-template-columns:1fr}.panel-section{padding:22px}.kelas-hero{padding:28px 24px}.kelas-hero h1{font-size:26px}.kelas-hero-top{flex-wrap:wrap}.kelas-hero-mark{display:none}.kkm-card{grid-template-columns:1fr;padding:24px;gap:18px}.tugas-section{padding:22px}.tugas-section-head{flex-direction:column}.tugas-badges{justify-content:flex-start}.kehadiran-panel{padding:22px}.kehadiran-head{flex-direction:column}.kehadiran-grid{grid-template-columns:1fr 1fr}.tugas-accordion summary{padding:16px}.tugas-accordion-body{padding:14px 16px 18px}.tugas-accordion-right{width:100%;justify-content:space-between}.tugas-upload-form input[type="file"]{min-width:100%}.notice-summary{grid-template-columns:1fr;gap:12px}.notice-toolbar{grid-template-columns:1fr;gap:12px}.tugas-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.notice-card{flex-direction:column;gap:14px;padding:18px}.notice-head{flex-direction:column;gap:12px}.notice-foot .notice-link{width:auto}.notice-body{padding:10px 14px}.join-modal-actions{grid-template-columns:1fr}.kelas-list{grid-template-columns:1fr}}
 @media(max-width:480px){.tugas-stats{grid-template-columns:1fr}}
 </style>
+<link rel="stylesheet" href="assets/css/slearning-responsive.css">
 </head>
 <body>
 <header class="header">
@@ -860,12 +857,12 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:12px;bor
     </div>
     
     <div class="header-icons">
-      <a href="#" onclick="bukaPanduan(event)" title="Buku Panduan Penggunaan">
+      <a href="#" onclick="bukaPanduan(event)" title="Buku Panduan Penggunaan" aria-label="Buku Panduan Penggunaan">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
       </a>
 
       <div class="dropdown">
-        <a href="#" onclick="toggleDropdown(event)" title="Menu Lanjutan">
+        <a href="#" onclick="toggleDropdown(event)" title="Menu Lanjutan" aria-label="Menu Lanjutan">
           <?php if($jumlahBelumDibaca > 0): ?><div class="notif-dot"></div><?php endif; ?>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="1.5"/><circle cx="12" cy="5" r="1.5"/><circle cx="12" cy="19" r="1.5"/></svg>
         </a>
@@ -1921,7 +1918,7 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:12px;bor
   <div class="card">
     <h2>Pengaturan Profil Murid</h2>
     <form method="post" enctype="multipart/form-data">
-      <div style="display:flex; align-items:center; gap:20px; margin-bottom: 20px;">
+      <div class="profile-photo-row" style="display:flex; align-items:center; gap:20px; margin-bottom: 20px;">
           <?php if (!empty($foto_profil) && file_exists(__DIR__ . '/' . $foto_profil)): ?>
               <img src="<?= e($foto_profil) ?>" alt="Foto Profil" width="80" height="80" style="width: 80px; height: 80px; border-radius: 20px; object-fit: cover; border: 2px solid var(--sage-300);">
           <?php else: ?>
@@ -1929,7 +1926,7 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:12px;bor
                   <?= e(inisial_nama($nama_murid)) ?>
               </div>
           <?php endif; ?>
-          <div>
+          <div class="profile-photo-field">
               <label style="margin-bottom:4px; display:block;">Ubah Foto Profil</label>
               <input type="file" name="foto" accept=".jpg,.jpeg,.png,.webp" style="margin:0; padding:8px; width:auto; border:none; background:transparent;">
               <p class="muted" style="margin:4px 0 0 0; font-size:11px;">Format: JPG, PNG, WEBP (Maks: 2MB)</p>

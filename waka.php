@@ -301,7 +301,7 @@ if ($page === 'pengguna') {
     --space-1: 8px; --space-2: 12px; --space-3: 16px; --space-4: 24px; --space-5: 32px;
 }
 * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', 'Segoe UI', system-ui, Arial, sans-serif; }
-body { background-color: var(--sage-body); color: var(--sage-900); min-height: 100vh; padding-bottom: 60px; position: relative; overflow-x: hidden; -webkit-font-smoothing: antialiased; }
+body { background-color: var(--sage-body); color: var(--sage-900); min-height: 100vh; padding-bottom: 60px; position: relative; -webkit-font-smoothing: antialiased; }
 body::before { content: ''; position: fixed; top: -10%; left: -5%; width: 50vw; height: 50vw; background: radial-gradient(circle, rgba(255, 248, 214, 0.8) 0%, rgba(255, 248, 214, 0) 70%); border-radius: 50%; pointer-events: none; z-index: -1; }
 body::after { content: ''; position: fixed; bottom: -10%; right: -5%; width: 60vw; height: 60vw; background: radial-gradient(circle, rgba(109, 140, 109, 0.15) 0%, rgba(109, 140, 109, 0) 70%); border-radius: 50%; pointer-events: none; z-index: -1; }
 a { color: inherit; text-decoration: none; }
@@ -442,21 +442,19 @@ select { cursor: pointer; }
 .feed-label { font-size: 11px; color: var(--sage-300); font-weight: 800; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 12px; }
 .feed-empty { padding: 14px; background: var(--sage-body); border-radius: var(--radius-sm); text-align: center; font-size: 13px; color: var(--sage-300); font-weight: 600; }
 
-<<<<<<< HEAD
 /* ================= PENGUMUMAN ================= */
-/* 24px rhythm keeps the form, summary, and history as three separate reading steps. */
-.announce-summary { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:var(--space-3); margin-bottom:var(--space-4); }
-.announce-summary-item { display:flex; flex-direction:column; justify-content:center; min-width:0; background:#fff; border:1px solid var(--sage-50); border-radius:var(--radius-md); padding:18px 20px; box-shadow:var(--shadow-sm); }
-.announce-summary-item span { display:block; font-size:12px; font-weight:700; color:var(--sage-600); margin-bottom:6px; overflow-wrap:anywhere; }
-.announce-summary-item strong { display:block; font-size:20px; font-weight:800; color:var(--sage-900); line-height:1.2; overflow-wrap:anywhere; }
-=======
-/* ================= PENGUMUMAN (Disamakan dengan desain Beranda) ================= */
+.announce-summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3); margin-bottom: var(--space-4); }
+.announce-summary-item { display: flex; flex-direction: column; justify-content: center; min-width: 0; background: #fff; border: 1px solid var(--sage-50); border-radius: var(--radius-md); padding: 18px 20px; box-shadow: var(--shadow-sm); }
+.announce-summary-item span { display: block; font-size: 12px; font-weight: 700; color: var(--sage-600); margin-bottom: 6px; overflow-wrap: anywhere; }
+.announce-summary-item strong { display: block; font-size: 20px; font-weight: 800; color: var(--sage-900); line-height: 1.2; overflow-wrap: anywhere; }
+.announce-form-head { margin-bottom: var(--space-3); }
+.announce-card-title { margin: 0 0 6px; font-size: 17px; font-weight: 800; color: var(--sage-900); }
+.announce-card-sub { margin: 0; font-size: 13px; font-weight: 600; color: var(--sage-600); line-height: 1.5; }
 .announce-grid { display: grid; grid-template-columns: 1fr 1.15fr; gap: 24px; align-items: start; margin-bottom: 32px; }
 .announce-form-panel { position: sticky; top: 24px; }
 .field-foot { display: flex; justify-content: space-between; gap: 8px; margin: -10px 0 16px; font-size: 12px; color: var(--sage-600); font-weight: 600; }
 .announce-form-actions { border-top: 1px solid var(--sage-50); padding-top: 16px; display: flex; justify-content: flex-end; }
-.announce-form-actions .btn { width: 100%; min-height: 46px; }
->>>>>>> 685473ce73750e8cbfcbbec5be4e82d819682c21
+.announce-form-actions .btn { width: 100%; min-height: 44px; }
 
 .announce-toolbar { display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: 10px; margin-bottom: 18px; padding: 14px; background: var(--sage-body); border: 1px solid var(--sage-50); border-radius: var(--radius-md); }
 .announce-toolbar input, .announce-toolbar select { margin-bottom: 0; padding: 11px 14px; font-size: 13px; background: #fff; }
@@ -544,6 +542,7 @@ tr:hover td { background: #F4F7F5; }
     .card { padding: 22px; }
 }
 </style>
+<link rel="stylesheet" href="assets/css/slearning-responsive.css">
 </head>
 <body>
 
@@ -563,13 +562,13 @@ tr:hover td { background: #F4F7F5; }
 
     <div class="header-icons">
       <!-- Ikon Buku Panduan -->
-      <a href="#" onclick="bukaPanduan(event)" title="Buku Panduan Penggunaan">
+      <a href="#" onclick="bukaPanduan(event)" title="Buku Panduan Penggunaan" aria-label="Buku Panduan Penggunaan">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
       </a>
 
       <!-- Menu Titik Tiga -->
       <div class="dropdown">
-        <a href="#" onclick="toggleDropdown(event)" title="Menu Lanjutan">
+        <a href="#" onclick="toggleDropdown(event)" title="Menu Lanjutan" aria-label="Menu Lanjutan">
           <?php if ($total_laporan_baru > 0): ?><div class="notif-dot"></div><?php endif; ?>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="1.5"/><circle cx="12" cy="5" r="1.5"/><circle cx="12" cy="19" r="1.5"/></svg>
         </a>
@@ -784,10 +783,9 @@ tr:hover td { background: #F4F7F5; }
     $terbaru = $total_pengumuman ? tanggal_id($daftar_pengumuman[0]['waktu']) : 'Belum ada';
     ?>
 
-<<<<<<< HEAD
     <div class="page-head">
         <h2>Pengumuman Sistem</h2>
-        <p>Siarkan Informasi Penting Ke Beranda Guru Dan Murid. Pengumuman Tampil Sesuai Target Penerima.</p>
+        <p>Siarkan informasi penting ke beranda guru dan murid. Pengumuman tampil sesuai target penerima.</p>
     </div>
 
     <div class="announce-summary" role="group" aria-label="Ringkasan Pengumuman">
@@ -809,28 +807,28 @@ tr:hover td { background: #F4F7F5; }
       <form method="POST">
         <div class="announce-form-head">
           <h3 class="announce-card-title">Buat Pengumuman</h3>
-          <p class="announce-card-sub">Isi Singkat Dan Jelas Agar Penerima Langsung Paham Maksudnya.</p>
+          <p class="announce-card-sub">Isi singkat dan jelas agar penerima langsung paham maksudnya.</p>
         </div>
         <div class="form-grid">
             <div>
                 <label for="judul">Judul Pengumuman</label>
                 <input id="judul" type="text" name="judul" maxlength="120" placeholder="Contoh: Pemberitahuan Ujian Akhir" required>
-                <div class="field-foot"><span>Judul Yang Mudah Dikenali</span><span>Maks. 120 Karakter</span></div>
+                <div class="field-foot"><span>Judul mudah dikenali</span><span>Maks. 120 karakter</span></div>
             </div>
             <div>
                 <label for="target">Target Penerima</label>
                 <select id="target" name="target" required>
-                  <option value="semua">Semua, Guru Dan Murid</option>
+                  <option value="semua">Semua, guru dan murid</option>
                   <option value="guru">Khusus Guru</option>
                   <option value="murid">Khusus Murid</option>
                 </select>
-                <div class="field-foot"><span>Pilih Siapa Yang Melihat Pengumuman</span></div>
+                <div class="field-foot"><span>Pilih siapa yang melihat pengumuman</span></div>
             </div>
         </div>
 
         <label for="isi">Isi Pengumuman</label>
-        <textarea id="isi" name="isi" rows="5" maxlength="1000" placeholder="Tulis Informasi Yang Perlu Diketahui Penerima..." required></textarea>
-        <div class="field-foot"><span>Gunakan Baris Baru Untuk Poin Terpisah</span><span id="isiCount">0 / 1000</span></div>
+        <textarea id="isi" name="isi" rows="5" maxlength="1000" placeholder="Tulis informasi yang perlu diketahui penerima..." required></textarea>
+        <div class="field-foot"><span>Gunakan baris baru untuk poin terpisah</span><span id="isiCount">0 / 1000</span></div>
 
         <div class="announce-form-actions">
             <button type="submit" name="buat_pengumuman" class="btn">
@@ -844,7 +842,7 @@ tr:hover td { background: #F4F7F5; }
     <div class="announce-list-head">
         <div>
             <h2>Riwayat Pengumuman</h2>
-            <p>Menampilkan <strong id="announceShown"><?= $total_pengumuman ?></strong> Dari <?= $total_pengumuman ?> Pengumuman</p>
+            <p>Menampilkan <strong id="announceShown"><?= $total_pengumuman ?></strong> dari <?= $total_pengumuman ?> pengumuman</p>
         </div>
     </div>
 
@@ -853,7 +851,7 @@ tr:hover td { background: #F4F7F5; }
         <label for="announceSearch">Cari Pengumuman</label>
         <div class="search-field">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-          <input id="announceSearch" type="search" placeholder="Cari Judul Atau Isi..." autocomplete="off">
+          <input id="announceSearch" type="search" placeholder="Cari judul atau isi..." autocomplete="off">
         </div>
       </div>
       <div class="announce-field">
@@ -877,7 +875,7 @@ tr:hover td { background: #F4F7F5; }
       <?php if ($total_pengumuman === 0): ?>
         <div class="announce-empty" id="announceEmpty">
             <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-            <p>Belum Ada Pengumuman. Buat Pengumuman Pertama Lewat Form Di Atas.</p>
+            <p>Belum ada pengumuman. Buat pengumuman pertama lewat form di atas.</p>
         </div>
       <?php else: foreach ($daftar_pengumuman as $p):
             $kelas_badge = 'bg-semua'; $teks_badge = 'Semua Penerima';
@@ -886,129 +884,11 @@ tr:hover td { background: #F4F7F5; }
         ?>
         <article class="announcement-card" data-id="<?= (int)$p['id'] ?>" data-target="<?= e($p['target']) ?>" data-search="<?= e(strtolower($p['judul'].' '.$p['isi'])) ?>">
             <div class="announcement-date" aria-hidden="true">
-=======
-    <!-- HERO BANNER (Sama seperti Beranda) -->
-    <div class="waka-hero">
-      <div class="waka-hero-date">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-        <?= tanggal_sekarang() ?>
-      </div>
-      <div class="waka-hero-content">
-        <h1>Pusat <span>Pengumuman</span></h1>
-        <p>Siarkan informasi resmi ke beranda guru dan murid secara instan. Setiap pengumuman akan langsung tampil sesuai target penerima yang dipilih.</p>
-        <a href="#judul" class="waka-hero-btn" onclick="setTimeout(()=>document.getElementById('judul').focus(),100)">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/></svg>
-          Tulis Pengumuman Sekarang
-        </a>
-      </div>
-    </div>
-
-    <!-- 3 KOTAK STATISTIK (Sama seperti .grid-stat di Beranda) -->
-    <div class="grid-stat">
-      <div class="stat-box">
-        <div class="stat-icon">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-        </div>
-        <div>
-          <h3><?= $total_pengumuman ?></h3>
-          <p>Total Pengumuman Aktif</p>
-        </div>
-      </div>
-      <div class="stat-box">
-        <div class="stat-icon">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-        </div>
-        <div>
-          <h3><?= $total_semua ?></h3>
-          <p>Disiarkan ke Semua Warga</p>
-        </div>
-      </div>
-      <div class="stat-box">
-        <div class="stat-icon">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-        </div>
-        <div>
-          <h3 style="font-size:24px; line-height:1.35;"><?= e($terbaru) ?></h3>
-          <p>Siaran Terakhir</p>
-        </div>
-      </div>
-    </div>
-
-    <!-- SPLIT VIEW PANEL (Sama seperti .beranda-grid) -->
-    <div class="announce-grid">
-      <!-- PANEL KIRI: FORM BUAT PENGUMUMAN -->
-      <div class="panel-section announce-form-panel">
-        <div class="section-title">Buat Pengumuman Baru</div>
-        <form method="POST">
-          <label for="judul">Judul Pengumuman</label>
-          <input id="judul" type="text" name="judul" maxlength="120" placeholder="Contoh: Pemberitahuan Ujian Akhir" required>
-          <div class="field-foot"><span>Judul singkat &amp; jelas</span><span>Maks. 120 karakter</span></div>
-
-          <label for="target">Target Penerima</label>
-          <select id="target" name="target" required>
-            <option value="semua">Semua (Guru &amp; Murid)</option>
-            <option value="guru">Khusus Guru</option>
-            <option value="murid">Khusus Murid</option>
-          </select>
-
-          <label for="isi">Isi Pengumuman</label>
-          <textarea id="isi" name="isi" rows="6" maxlength="1000" placeholder="Tulis informasi yang perlu diketahui penerima..." required></textarea>
-          <div class="field-foot"><span>Gunakan baris baru untuk poin terpisah</span><span id="isiCount">0 / 1000</span></div>
-
-          <div class="announce-form-actions">
-            <button type="submit" name="buat_pengumuman" class="btn">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/></svg>
-              Siarkan Pengumuman
-            </button>
-          </div>
-        </form>
-      </div>
-
-      <!-- PANEL KANAN: RIWAYAT PENGUMUMAN -->
-      <div class="panel-section">
-        <div class="panel-title">
-          <span class="section-title" style="margin-bottom:0;">Riwayat Siaran</span>
-          <span style="font-size:12px; color:var(--sage-600); font-weight:700; background:var(--sage-50); padding:6px 12px; border-radius:50px;">
-            <strong id="announceShown"><?= $total_pengumuman ?></strong> / <?= $total_pengumuman ?> info
-          </span>
-        </div>
-
-        <div class="announce-toolbar" role="group" aria-label="Filter pengumuman">
-          <div class="search-field">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-            <input id="announceSearch" type="search" placeholder="Cari judul atau isi..." autocomplete="off">
-          </div>
-          <select id="announceTarget" aria-label="Filter target penerima">
-            <option value="semua">Semua Target</option>
-            <option value="guru">Khusus Guru</option>
-            <option value="murid">Khusus Murid</option>
-          </select>
-          <select id="announceSort" aria-label="Urutkan pengumuman">
-            <option value="baru">Terbaru</option>
-            <option value="lama">Terlama</option>
-          </select>
-        </div>
-
-        <div class="announce-list" id="announceList">
-          <?php if ($total_pengumuman === 0): ?>
-            <div class="announce-empty" id="announceEmpty">
-              <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-              <p>Belum ada pengumuman disiarkan.</p>
-            </div>
-          <?php else: foreach ($daftar_pengumuman as $p):
-              $kelas_badge = 'bg-semua'; $teks_badge = 'Semua Penerima';
-              if ($p['target'] === 'guru') { $kelas_badge = 'bg-guru'; $teks_badge = 'Khusus Guru'; }
-              if ($p['target'] === 'murid') { $kelas_badge = 'bg-murid'; $teks_badge = 'Khusus Murid'; }
-          ?>
-            <article class="announcement-card" data-id="<?= (int)$p['id'] ?>" data-target="<?= e($p['target']) ?>" data-search="<?= e(strtolower($p['judul'].' '.$p['isi'])) ?>">
-              <div class="announcement-date" aria-hidden="true">
->>>>>>> 685473ce73750e8cbfcbbec5be4e82d819682c21
                 <strong><?= date('j', strtotime($p['waktu'])) ?></strong>
                 <span><?= e(bulan_singkat($p['waktu'])) ?></span>
               </div>
               <div class="announcement-main">
                 <div class="announcement-header">
-<<<<<<< HEAD
                     <div>
                         <h3 class="announcement-title"><?= judul_ui($p['judul']) ?></h3>
                         <div class="announcement-meta">
@@ -1019,32 +899,13 @@ tr:hover td { background: #F4F7F5; }
                             </span>
                         </div>
                     </div>
-                    <form method="POST" onsubmit="return confirm('Tarik Pengumuman Ini Dari Beranda Pengguna?');">
+                    <form method="POST" onsubmit="return confirm('Tarik pengumuman ini dari beranda pengguna?');">
                         <input type="hidden" name="id_pengumuman" value="<?= (int)$p['id'] ?>">
-                        <button type="submit" name="hapus_pengumuman" class="btn-danger" aria-label="Tarik Pengumuman <?= e($p['judul']) ?>" title="Tarik Pengumuman">
+                        <button type="submit" name="hapus_pengumuman" class="btn-danger" aria-label="Tarik pengumuman <?= e($p['judul']) ?>" title="Tarik pengumuman">
                             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
                             Tarik Info
                         </button>
                     </form>
-=======
-                  <div>
-                    <h3 class="announcement-title"><?= e($p['judul']) ?></h3>
-                    <div class="announcement-meta">
-                      <span class="badge-target <?= $kelas_badge ?>"><?= $teks_badge ?></span>
-                      <span class="announce-date-inline">
-                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-                        <?= e(tanggal_id($p['waktu'])) ?>
-                      </span>
-                    </div>
-                  </div>
-                  <form method="POST" onsubmit="return confirm('Tarik pengumuman ini dari beranda pengguna?');">
-                    <input type="hidden" name="id_pengumuman" value="<?= (int)$p['id'] ?>">
-                    <button type="submit" name="hapus_pengumuman" class="btn-danger" style="padding:7px 13px; font-size:12px;" title="Tarik pengumuman">
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
-                      Tarik
-                    </button>
-                  </form>
->>>>>>> 685473ce73750e8cbfcbbec5be4e82d819682c21
                 </div>
                 <div class="announcement-body"><?= nl2br(e($p['isi'])) ?></div>
               </div>
@@ -1055,19 +916,8 @@ tr:hover td { background: #F4F7F5; }
               <p>Tidak ada pengumuman yang cocok dengan pencarian ini.</p>
               <button type="button" class="btn btn-ghost" id="announceReset">Reset Filter</button>
             </div>
-<<<<<<< HEAD
-        </article>
-      <?php endforeach; ?>
-        <div class="announce-empty" id="announceEmpty" hidden>
-            <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-            <p>Tidak Ada Pengumuman Yang Cocok Dengan Pencarian Ini.</p>
-            <button type="button" class="btn btn-ghost announce-reset" id="announceReset">Hapus Filter</button>
-=======
           <?php endif; ?>
->>>>>>> 685473ce73750e8cbfcbbec5be4e82d819682c21
         </div>
-      </div>
-    </div>
 
     <script>
       (function () {

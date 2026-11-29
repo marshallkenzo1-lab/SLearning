@@ -23,6 +23,7 @@ $db_ok = $koneksi ? true : false;
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="icon" type="image/png" href="assets/img/logo-slearning.png">
 <link rel="stylesheet" href="assets/css/slearning.css">
+<link rel="stylesheet" href="assets/css/slearning-responsive.css">
 </head>
 <body>
 <header class="navbar"><div class="nav-inner">

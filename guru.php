@@ -721,7 +721,7 @@ if ($page === 'beranda') {
 }
 * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', sans-serif; }
 :focus-visible { outline: 3px solid var(--sage-500); outline-offset: 2px; }
-body { background-color: var(--sage-body); color: var(--sage-900); min-height: 100vh; padding-bottom: 60px; position: relative; overflow-x: hidden; }
+body { background-color: var(--sage-body); color: var(--sage-900); min-height: 100vh; padding-bottom: 60px; position: relative; }
 
 body::before { content: ''; position: fixed; top: -10%; left: -5%; width: 50vw; height: 50vw; background: radial-gradient(circle, rgba(255, 248, 214, 0.8) 0%, rgba(255, 248, 214, 0) 70%); border-radius: 50%; pointer-events: none; z-index: -1; }
 body::after { content: ''; position: fixed; bottom: -10%; right: -5%; width: 60vw; height: 60vw; background: radial-gradient(circle, rgba(109, 140, 109, 0.15) 0%, rgba(109, 140, 109, 0) 70%); border-radius: 50%; pointer-events: none; z-index: -1; }
@@ -1124,6 +1124,7 @@ body::after { content: ''; position: fixed; bottom: -10%; right: -5%; width: 60v
     .panel-item .btn-primary { width: 100%; }
 }
 </style>
+<link rel="stylesheet" href="assets/css/slearning-responsive.css">
 </head>
 <body>
 
@@ -1137,12 +1138,12 @@ body::after { content: ''; position: fixed; bottom: -10%; right: -5%; width: 60v
     </a>
     
     <div class="header-icons">
-      <a href="#" onclick="bukaPanduan(event)" title="Buku Panduan Penggunaan">
+      <a href="#" onclick="bukaPanduan(event)" title="Buku Panduan Penggunaan" aria-label="Buku Panduan Penggunaan">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
       </a>
 
       <div class="dropdown">
-        <a href="#" onclick="toggleDropdown(event)" title="Menu Lanjutan">
+        <a href="#" onclick="toggleDropdown(event)" title="Menu Lanjutan" aria-label="Menu Lanjutan">
           <?php if($jumlahBelumDibaca > 0): ?><div class="notif-dot"></div><?php endif; ?>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="1.5"/><circle cx="12" cy="5" r="1.5"/><circle cx="12" cy="19" r="1.5"/></svg>
         </a>
@@ -1459,7 +1460,6 @@ body::after { content: ''; position: fixed; bottom: -10%; right: -5%; width: 60v
 
   <!-- ================= HALAMAN KELAS ================= -->
   <?php elseif ($page === 'kelas'): ?>
-<<<<<<< HEAD
     <div class="card-manage class-create">
       <div class="class-create-head">
         <div>
@@ -1539,94 +1539,11 @@ body::after { content: ''; position: fixed; bottom: -10%; right: -5%; width: 60v
       <div class="empty-state">
         <?= svg_icon('book', 56, 1.5) ?>
         <p>Belum Ada Kelas. Buat Kelas Pertama Memakai Kolom Di Atas.</p>
-=======
-    <?php
-      $total_murid_semua = 0;
-      $total_arsip = 0;
-      $total_aktif = 0;
-      foreach ($list_kelas as $k_item) {
-          $total_murid_semua += (int)$k_item['jml_murid'];
-          if (!empty($k_item['arsip'])) {
-              $total_arsip++;
-          } else {
-              $total_aktif++;
-          }
-      }
-    ?>
-    <div class="beranda-hero">
-      <div>
-        <h1>Manajemen <span>Ruang Kelas</span> <?= svg_icon('graduation', 26, 2) ?></h1>
-        <p>Kelola kelas pengajaran Anda, bagikan kode gabung &amp; QR code ke murid, serta pantau anggota kelas secara real-time.</p>
-      </div>
-      <a href="#form-tambah-section" onclick="document.getElementById('nama_kelas_baru').focus();" class="btn-primary" style="background: #fff; color: var(--sage-900);">
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
-        Buat Kelas Baru
-      </a>
-    </div>
-
-    <div class="stats-grid">
-      <div class="stat-card">
-        <div class="stat-icon"><?= svg_icon('graduation', 24, 2) ?></div>
-        <div class="stat-info">
-          <h3><?= $jml_kelas ?></h3>
-          <p>Total Ruang Kelas</p>
-        </div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-icon" style="background: var(--sage-50); color: var(--sage-800);"><?= svg_icon('users', 24, 2) ?></div>
-        <div class="stat-info">
-          <h3><?= $total_murid_semua ?></h3>
-          <p>Total Murid Tergabung</p>
-        </div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-icon" style="background: #E8F0E8; color: #2F402F;"><?= svg_icon('check-circle', 24, 2) ?></div>
-        <div class="stat-info">
-          <h3><?= $total_aktif ?></h3>
-          <p>Kelas Aktif</p>
-        </div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-icon" style="background: #fff0f0; color: #b42318;"><?= svg_icon('archive', 24, 2) ?></div>
-        <div class="stat-info">
-          <h3><?= $total_arsip ?></h3>
-          <p>Kelas Diarsip</p>
-        </div>
-      </div>
-    </div>
-
-    <div class="card-manage" id="form-tambah-section">
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 12px;">
-        <div>
-          <h2>Buat Kelas Pengajaran Baru</h2>
-          <p>Ketik nama mata pelajaran atau tingkat kelas untuk membuat ruang belajar baru.</p>
-        </div>
-      </div>
-      
-      <form id="form-tambah-kelas" action="guru.php?page=kelas" method="POST" style="display: flex; gap: 12px; flex-wrap: wrap;">
-        <input type="hidden" name="aksi" value="tambah_kelas">
-        <input type="hidden" name="redirect_page" value="kelas">
-        <input type="text" id="nama_kelas_baru" name="nama_kelas_baru" class="input-elegant" style="flex: 1; min-width: 280px;" placeholder="Ketik nama kelas baru, contoh: XII Rekayasa Perangkat Lunak 1..." required>
-        <button type="submit" class="btn-primary" style="white-space: nowrap;">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
-          Simpan &amp; Buat Kelas
-        </button>
-      </form>
-    </div>
-
-    <h3 class="section-title">Daftar Kelas Terdaftar (<?= count($list_kelas) ?>)</h3>
-    
-    <?php if (empty($list_kelas)): ?>
-      <div class="empty-state">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-        <p>Belum ada kelas yang terdaftar. Silakan buat kelas baru di atas.</p>
->>>>>>> 685473ce73750e8cbfcbbec5be4e82d819682c21
       </div>
     <?php else: ?>
       <div class="class-grid" id="kelasList">
         <?php foreach ($list_kelas as $kls):
           $id_kls = (int)$kls['id_kelas'];
-<<<<<<< HEAD
           $jml_pending = (int)($kls['jml_pending'] ?? 0);
           $link_gabung_kelas = sl_join_url($kls['kode_gabung']);
           $statusKelas = !empty($kls['arsip']) ? 'arsip' : 'aktif';
@@ -1644,28 +1561,6 @@ body::after { content: ''; position: fixed; bottom: -10%; right: -5%; width: 60v
             <div class="class-info">
               <h4><?= $namaKelasTampil ?></h4>
               <p class="murid-count">Tahun Ajaran <?= e($kls['tahun_ajaran'] ?? '-') ?></p>
-=======
-          $q_pend = mysqli_query($koneksi, "SELECT COUNT(*) as c FROM anggota_kelas WHERE kelas_id=$id_kls AND status='pending'");
-          $jml_pending = $q_pend ? mysqli_fetch_assoc($q_pend)['c'] : 0;
-          $is_arsip = !empty($kls['arsip']);
-        ?>
-        <div class="class-card" style="<?= $is_arsip ? 'opacity: 0.85; background: #fafafa;' : '' ?>">
-          <div class="class-card-header">
-            <div class="class-icon" style="<?= $is_arsip ? 'background:var(--red-bg); color:var(--red-tx); border-color:var(--red-bd);' : 'background:var(--sage-50); color:var(--sage-800); border-color:var(--sage-100);' ?>">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-            </div>
-            <div class="class-info">
-              <h4><?= e($kls['nama_kelas']) ?></h4>
-              <span class="murid-count">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
-                <?= (int)$kls['jml_murid'] ?> Murid Tergabung
-              </span>
-              <span class="murid-count" style="margin-top:4px;">
-                <span class="badge-status <?= $is_arsip ? 'badge-merah' : 'badge-hijau' ?>" style="font-size:10.5px; padding:2px 8px;">
-                  TA <?= e($kls['tahun_ajaran'] ?? '-') ?> <?= $is_arsip ? '• ARSIP' : '• AKTIF' ?>
-                </span>
-              </span>
->>>>>>> 685473ce73750e8cbfcbbec5be4e82d819682c21
             </div>
             <span class="class-status <?= $statusKelas ?>"><?= $statusKelas === 'arsip' ? 'Arsip' : 'Aktif' ?></span>
           </div>
@@ -1695,21 +1590,9 @@ body::after { content: ''; position: fixed; bottom: -10%; right: -5%; width: 60v
             </button>
           </div>
 
-<<<<<<< HEAD
           <div class="class-actions">
             <a href="guru.php?page=detail_kelas&id=<?= $id_kls ?>&tab=murid" class="btn-masuk-kelas">Buka Ruang Kelas</a>
             <form method="POST" onsubmit="return confirm('Hapus Kelas Ini?')">
-=======
-          <div class="btn-card-action">
-            <a href="guru.php?page=detail_kelas&id=<?= $id_kls ?>&tab=murid" class="btn-masuk-kelas">
-              Buka Ruang Kelas
-              <?php if($jml_pending > 0): ?>
-                <span style="background:var(--red-tx); border-radius:50px; padding:2px 8px; font-size:10px; margin-left:4px; font-weight:900; color:#fff;"><?= $jml_pending ?> Izin</span>
-              <?php endif; ?>
-            </a>
-            
-            <form method="POST" onsubmit="return confirm('Apakah Anda yakin ingin menghapus kelas ini?')" style="display:inline;">
->>>>>>> 685473ce73750e8cbfcbbec5be4e82d819682c21
               <input type="hidden" name="aksi" value="hapus_kelas">
               <input type="hidden" name="redirect_page" value="kelas">
               <input type="hidden" name="kelas_id" value="<?= $id_kls ?>">
@@ -1745,7 +1628,6 @@ body::after { content: ''; position: fixed; bottom: -10%; right: -5%; width: 60v
       </div>
     <?php endif; ?>
 
-<<<<<<< HEAD
     <div class="modal-overlay" id="qrModal" role="dialog" aria-modal="true" aria-labelledby="qrModalTitle" aria-hidden="true">
       <div class="modal-content">
         <div class="modal-header">
@@ -1926,8 +1808,6 @@ body::after { content: ''; position: fixed; bottom: -10%; right: -5%; width: 60v
       })();
     </script>
 
-=======
->>>>>>> 685473ce73750e8cbfcbbec5be4e82d819682c21
   <!-- ================= HALAMAN DETAIL KELAS & PENILAIAN TUGAS ================= -->
   <?php elseif ($page === 'detail_kelas'): ?>
     <?php
@@ -2994,34 +2874,34 @@ body::after { content: ''; position: fixed; bottom: -10%; right: -5%; width: 60v
         <div class="empty-state"><p>Belum ada murid yang bergabung di kelas ini.</p></div>
       <?php else: ?>
         <div style="overflow-x:auto;background:#fff;border:1px solid var(--sage-100);border-radius:var(--radius-lg);box-shadow:var(--shadow-sm); margin-top:24px;">
-          <table style="width:100%;border-collapse:collapse;min-width:850px;font-size:13.5px">
+          <table class="table-rekap" style="width:100%">
             <thead>
               <tr style="background:var(--sage-50);color:var(--sage-800);text-align:left; border-bottom: 2px solid var(--sage-100);">
-                <th style="padding:16px 20px; font-weight:800;">Nama Murid</th>
-                <th style="padding:16px;text-align:center; font-weight:800;">Hadir</th>
-                <th style="padding:16px;text-align:center; font-weight:800;">Izin</th>
-                <th style="padding:16px;text-align:center; font-weight:800;">Sakit</th>
-                <th style="padding:16px;text-align:center; font-weight:800;">Alpa</th>
-                <th style="padding:16px;text-align:center; font-weight:800;">Belum Absen</th>
-                <th style="padding:16px 20px;text-align:center; font-weight:800;">Persentase Kehadiran</th>
+                <th style="font-weight:800;">Nama Murid</th>
+                <th style="text-align:center; font-weight:800;">Hadir</th>
+                <th style="text-align:center; font-weight:800;">Izin</th>
+                <th style="text-align:center; font-weight:800;">Sakit</th>
+                <th style="text-align:center; font-weight:800;">Alpa</th>
+                <th style="text-align:center; font-weight:800;">Belum Absen</th>
+                <th style="text-align:center; font-weight:800;">Persentase Kehadiran</th>
               </tr>
             </thead>
             <tbody>
               <?php foreach ($data_rekap as $r): ?>
                 <tr style="border-top:1px solid var(--sage-50); transition: background 0.2s;" onmouseover="this.style.background='var(--sage-50)'" onmouseout="this.style.background='transparent'">
-                  <td style="padding:16px 20px;font-weight:700; color:var(--sage-900);"><?= e($r['nama_murid']) ?></td>
-                  <td style="padding:16px;text-align:center;"><span class="badge-status badge-hijau" style="font-size:12px; min-width:32px; justify-content:center;"><?= (int)$r['hadir'] ?></span></td>
-                  <td style="padding:16px;text-align:center;"><span class="badge-status badge-kuning" style="font-size:12px; min-width:32px; justify-content:center;"><?= (int)$r['izin'] ?></span></td>
-                  <td style="padding:16px;text-align:center;"><span class="badge-status badge-biru" style="font-size:12px; min-width:32px; justify-content:center;"><?= (int)$r['sakit'] ?></span></td>
-                  <td style="padding:16px;text-align:center;">
+                  <td style="font-weight:700; color:var(--sage-900);"><?= e($r['nama_murid']) ?></td>
+                  <td style="text-align:center;"><span class="badge-status badge-hijau" style="font-size:12px; min-width:32px; justify-content:center;"><?= (int)$r['hadir'] ?></span></td>
+                  <td style="text-align:center;"><span class="badge-status badge-kuning" style="font-size:12px; min-width:32px; justify-content:center;"><?= (int)$r['izin'] ?></span></td>
+                  <td style="text-align:center;"><span class="badge-status badge-biru" style="font-size:12px; min-width:32px; justify-content:center;"><?= (int)$r['sakit'] ?></span></td>
+                  <td style="text-align:center;">
                     <?php if ($r['alpa'] > 0): ?>
                       <span class="badge-status badge-merah" style="font-size:12px; min-width:32px; justify-content:center;"><?= (int)$r['alpa'] ?></span>
                     <?php else: ?>
                       <span style="color:var(--sage-600); font-weight:500;">0</span>
                     <?php endif; ?>
                   </td>
-                  <td style="padding:16px;text-align:center;"><span class="badge-status badge-abu" style="font-size:12px; min-width:32px; justify-content:center;"><?= (int)$r['belum_absen'] ?></span></td>
-                  <td style="padding:16px 20px;text-align:center;">
+                  <td style="text-align:center;"><span class="badge-status badge-abu" style="font-size:12px; min-width:32px; justify-content:center;"><?= (int)$r['belum_absen'] ?></span></td>
+                  <td style="text-align:center;">
                     <?php 
                       $p = $r['persentase'];
                       $badge_class = 'badge-hijau';

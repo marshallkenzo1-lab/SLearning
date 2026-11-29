@@ -128,6 +128,7 @@ if(empty($soal_list)) {
         .focus-footer { flex-direction: column; gap: 15px; text-align: center; }
     }
 </style>
+<link rel="stylesheet" href="assets/css/slearning-responsive.css">
 </head>
 <body>
 

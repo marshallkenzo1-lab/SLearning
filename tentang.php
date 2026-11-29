@@ -67,7 +67,7 @@ function inisial_dua(string $nama): string {
 }
 *{margin:0;padding:0;box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{font-family:var(--font);font-size:16px;line-height:1.6;color:var(--sage-900);background:var(--sage-body);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body{font-family:var(--font);font-size:16px;line-height:1.6;color:var(--sage-900);background:var(--sage-body);-webkit-font-smoothing:antialiased}
 body::before{content:'';position:fixed;top:-12%;right:-8%;width:52vw;height:52vw;background:radial-gradient(circle,rgba(255,248,214,.75) 0%,rgba(255,248,214,0) 70%);border-radius:50%;pointer-events:none;z-index:-1}
 h1,h2,h3,h4{line-height:1.15;letter-spacing:-.02em;color:var(--sage-800)}
 a{text-decoration:none;color:inherit}
@@ -240,6 +240,7 @@ footer{background:linear-gradient(0deg,var(--nav-yellow) 0%,#FFF8D6 100%);border
   *,*::before,*::after{animation:none!important;transition:none!important}
 }
 </style>
+<link rel="stylesheet" href="assets/css/slearning-responsive.css">
 </head>
 <body>
 <a class="skip" href="#konten">Lewati ke konten</a>
