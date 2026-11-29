@@ -72,6 +72,12 @@ function tanggal_sekarang(): string {
     return date('j').' '.$bulan[(int)date('n')].' '.date('Y');
 }
 
+// Helper judul_ui() dipakai untuk kapitalisasi tampilan. Dimuat setelah helper lokal
+// agar e() dan tanggal_id() versi waka.php tetap dipakai.
+if (is_file(__DIR__ . '/config/helpers.php')) {
+    require_once __DIR__ . '/config/helpers.php';
+}
+
 /* =========================
    AUTENTIKASI
    ========================= */
@@ -400,10 +406,10 @@ select { cursor:pointer; }
 
 /* ================= PENGUMUMAN ================= */
 /* 24px rhythm keeps the form, summary, and history as three separate reading steps. */
-.announce-summary { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:var(--space-3); margin-bottom:var(--space-5); }
-.announce-summary-item { background:#fff; border:1px solid var(--sage-50); border-radius:var(--radius-md); padding:18px 20px; box-shadow:var(--shadow-sm); }
-.announce-summary-item span { display:block; font-size:12px; font-weight:700; color:var(--sage-600); margin-bottom:6px; }
-.announce-summary-item strong { display:block; font-size:20px; font-weight:800; color:var(--sage-900); line-height:1.2; }
+.announce-summary { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:var(--space-3); margin-bottom:var(--space-4); }
+.announce-summary-item { display:flex; flex-direction:column; justify-content:center; min-width:0; background:#fff; border:1px solid var(--sage-50); border-radius:var(--radius-md); padding:18px 20px; box-shadow:var(--shadow-sm); }
+.announce-summary-item span { display:block; font-size:12px; font-weight:700; color:var(--sage-600); margin-bottom:6px; overflow-wrap:anywhere; }
+.announce-summary-item strong { display:block; font-size:20px; font-weight:800; color:var(--sage-900); line-height:1.2; overflow-wrap:anywhere; }
 
 .announce-form-head { margin-bottom:var(--space-4); }
 .announce-card-title { margin:0 0 6px; font-size:18px; font-weight:800; color:var(--sage-900); }
@@ -750,50 +756,50 @@ tr:hover td { background:#F4F7F5; }
 
     <div class="page-head">
         <h2>Pengumuman Sistem</h2>
-        <p>Siarkan informasi penting ke beranda guru dan murid. Pengumuman tampil sesuai target penerima.</p>
+        <p>Siarkan Informasi Penting Ke Beranda Guru Dan Murid. Pengumuman Tampil Sesuai Target Penerima.</p>
     </div>
 
-    <div class="announce-summary" role="group" aria-label="Ringkasan pengumuman">
+    <div class="announce-summary" role="group" aria-label="Ringkasan Pengumuman">
         <div class="announce-summary-item">
-            <span>Total pengumuman</span>
+            <span>Total Pengumuman</span>
             <strong><?= $total_pengumuman ?></strong>
         </div>
         <div class="announce-summary-item">
-            <span>Disiarkan ke semua</span>
+            <span>Disiarkan Ke Semua</span>
             <strong><?= $total_semua ?></strong>
         </div>
         <div class="announce-summary-item">
-            <span>Pengumuman terbaru</span>
-            <strong><?= e($terbaru) ?></strong>
+            <span>Pengumuman Terbaru</span>
+            <strong><?= judul_ui($terbaru) ?></strong>
         </div>
     </div>
 
     <div class="card announce-form">
       <form method="POST">
         <div class="announce-form-head">
-          <h3 class="announce-card-title">Buat pengumuman</h3>
-          <p class="announce-card-sub">Isi singkat dan jelas agar penerima langsung paham maksudnya.</p>
+          <h3 class="announce-card-title">Buat Pengumuman</h3>
+          <p class="announce-card-sub">Isi Singkat Dan Jelas Agar Penerima Langsung Paham Maksudnya.</p>
         </div>
         <div class="form-grid">
             <div>
-                <label for="judul">Judul pengumuman</label>
+                <label for="judul">Judul Pengumuman</label>
                 <input id="judul" type="text" name="judul" maxlength="120" placeholder="Contoh: Pemberitahuan Ujian Akhir" required>
-                <div class="field-foot"><span>Judul yang mudah dikenali</span><span>Maks. 120 karakter</span></div>
+                <div class="field-foot"><span>Judul Yang Mudah Dikenali</span><span>Maks. 120 Karakter</span></div>
             </div>
             <div>
-                <label for="target">Target penerima</label>
+                <label for="target">Target Penerima</label>
                 <select id="target" name="target" required>
-                  <option value="semua">Semua, guru dan murid</option>
-                  <option value="guru">Khusus guru</option>
-                  <option value="murid">Khusus murid</option>
+                  <option value="semua">Semua, Guru Dan Murid</option>
+                  <option value="guru">Khusus Guru</option>
+                  <option value="murid">Khusus Murid</option>
                 </select>
-                <div class="field-foot"><span>Pilih siapa yang melihat pengumuman</span></div>
+                <div class="field-foot"><span>Pilih Siapa Yang Melihat Pengumuman</span></div>
             </div>
         </div>
 
-        <label for="isi">Isi pengumuman</label>
-        <textarea id="isi" name="isi" rows="5" maxlength="1000" placeholder="Tulis informasi yang perlu diketahui penerima..." required></textarea>
-        <div class="field-foot"><span>Gunakan baris baru untuk poin terpisah</span><span id="isiCount">0 / 1000</span></div>
+        <label for="isi">Isi Pengumuman</label>
+        <textarea id="isi" name="isi" rows="5" maxlength="1000" placeholder="Tulis Informasi Yang Perlu Diketahui Penerima..." required></textarea>
+        <div class="field-foot"><span>Gunakan Baris Baru Untuk Poin Terpisah</span><span id="isiCount">0 / 1000</span></div>
 
         <div class="announce-form-actions">
             <button type="submit" name="buat_pengumuman" class="btn">
@@ -806,32 +812,32 @@ tr:hover td { background:#F4F7F5; }
 
     <div class="announce-list-head">
         <div>
-            <h2>Riwayat pengumuman</h2>
-            <p>Menampilkan <strong id="announceShown"><?= $total_pengumuman ?></strong> dari <?= $total_pengumuman ?> pengumuman</p>
+            <h2>Riwayat Pengumuman</h2>
+            <p>Menampilkan <strong id="announceShown"><?= $total_pengumuman ?></strong> Dari <?= $total_pengumuman ?> Pengumuman</p>
         </div>
     </div>
 
-    <div class="announce-toolbar" role="group" aria-label="Filter pengumuman">
+    <div class="announce-toolbar" role="group" aria-label="Filter Pengumuman">
       <div class="announce-field">
-        <label for="announceSearch">Cari pengumuman</label>
+        <label for="announceSearch">Cari Pengumuman</label>
         <div class="search-field">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-          <input id="announceSearch" type="search" placeholder="Cari judul atau isi..." autocomplete="off">
+          <input id="announceSearch" type="search" placeholder="Cari Judul Atau Isi..." autocomplete="off">
         </div>
       </div>
       <div class="announce-field">
-        <label for="announceTarget">Target penerima</label>
+        <label for="announceTarget">Target Penerima</label>
         <select id="announceTarget">
-          <option value="semua">Semua target</option>
-          <option value="guru">Khusus guru</option>
-          <option value="murid">Khusus murid</option>
+          <option value="semua">Semua Target</option>
+          <option value="guru">Khusus Guru</option>
+          <option value="murid">Khusus Murid</option>
         </select>
       </div>
       <div class="announce-field">
         <label for="announceSort">Urutkan</label>
         <select id="announceSort">
-          <option value="baru">Terbaru dulu</option>
-          <option value="lama">Terlama dulu</option>
+          <option value="baru">Terbaru Dulu</option>
+          <option value="lama">Terlama Dulu</option>
         </select>
       </div>
     </div>
@@ -840,12 +846,12 @@ tr:hover td { background:#F4F7F5; }
       <?php if ($total_pengumuman === 0): ?>
         <div class="announce-empty" id="announceEmpty">
             <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-            <p>Belum ada pengumuman. Buat pengumuman pertama lewat form di atas.</p>
+            <p>Belum Ada Pengumuman. Buat Pengumuman Pertama Lewat Form Di Atas.</p>
         </div>
       <?php else: foreach ($daftar_pengumuman as $p):
-            $kelas_badge = 'bg-semua'; $teks_badge = 'Semua penerima';
-            if ($p['target'] === 'guru') { $kelas_badge = 'bg-guru'; $teks_badge = 'Khusus guru'; }
-            if ($p['target'] === 'murid') { $kelas_badge = 'bg-murid'; $teks_badge = 'Khusus murid'; }
+            $kelas_badge = 'bg-semua'; $teks_badge = 'Semua Penerima';
+            if ($p['target'] === 'guru') { $kelas_badge = 'bg-guru'; $teks_badge = 'Khusus Guru'; }
+            if ($p['target'] === 'murid') { $kelas_badge = 'bg-murid'; $teks_badge = 'Khusus Murid'; }
         ?>
         <article class="announcement-card" data-id="<?= (int)$p['id'] ?>" data-target="<?= e($p['target']) ?>" data-search="<?= e(strtolower($p['judul'].' '.$p['isi'])) ?>">
             <div class="announcement-date" aria-hidden="true">
@@ -855,7 +861,7 @@ tr:hover td { background:#F4F7F5; }
             <div class="announcement-main">
                 <div class="announcement-header">
                     <div>
-                        <h3 class="announcement-title"><?= e($p['judul']) ?></h3>
+                        <h3 class="announcement-title"><?= judul_ui($p['judul']) ?></h3>
                         <div class="announcement-meta">
                             <span class="badge-target <?= $kelas_badge ?>"><?= $teks_badge ?></span>
                             <span class="announce-date-inline">
@@ -864,11 +870,11 @@ tr:hover td { background:#F4F7F5; }
                             </span>
                         </div>
                     </div>
-                    <form method="POST" onsubmit="return confirm('Tarik pengumuman ini dari beranda pengguna?');">
+                    <form method="POST" onsubmit="return confirm('Tarik Pengumuman Ini Dari Beranda Pengguna?');">
                         <input type="hidden" name="id_pengumuman" value="<?= (int)$p['id'] ?>">
-                        <button type="submit" name="hapus_pengumuman" class="btn-danger" aria-label="Tarik pengumuman <?= e($p['judul']) ?>" title="Tarik pengumuman">
+                        <button type="submit" name="hapus_pengumuman" class="btn-danger" aria-label="Tarik Pengumuman <?= e($p['judul']) ?>" title="Tarik Pengumuman">
                             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
-                            Tarik info
+                            Tarik Info
                         </button>
                     </form>
                 </div>
@@ -878,8 +884,8 @@ tr:hover td { background:#F4F7F5; }
       <?php endforeach; ?>
         <div class="announce-empty" id="announceEmpty" hidden>
             <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-            <p>Tidak ada pengumuman yang cocok dengan pencarian ini.</p>
-            <button type="button" class="btn btn-ghost announce-reset" id="announceReset">Hapus filter</button>
+            <p>Tidak Ada Pengumuman Yang Cocok Dengan Pencarian Ini.</p>
+            <button type="button" class="btn btn-ghost announce-reset" id="announceReset">Hapus Filter</button>
         </div>
       <?php endif; ?>
     </div>

@@ -97,7 +97,7 @@ if($tugas_dibuka&&!isset($tugas[$tugas_dibuka]))$tugas_dibuka=0;
   <button class="burger" id="burger" aria-label="Buka menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 </div></header>
 <main class="page page-grid-bg"><div class="container page-inner">
-  <section class="welcome"><div><small>Ruang Kelas Aktif</small><h1><?= e($kelas['nama_kelas']) ?></h1><p>Pengajar: <strong style="color:#fff"><?= e($kelas['nama_guru'] ?? 'Guru Pengampu') ?></strong> • <?= count($tugas) ?> tugas • <?= count($quiz) ?> quiz • <?= count($absen) ?> sesi absensi</p></div>
+  <section class="welcome"><div><small>Ruang Kelas Aktif</small><h1><?= e($kelas['nama_kelas']) ?></h1><p>Pembimbing: <strong style="color:#fff"><?= e($kelas['nama_guru'] ?? 'Guru Pembimbing') ?></strong> • <?= count($tugas) ?> tugas • <?= count($quiz) ?> quiz • <?= count($absen) ?> sesi absensi</p></div>
   <div style="position:relative;z-index:2;display:flex;gap:10px;flex-wrap:wrap"><a href="#tugas" class="btn btn-yellow"><?= svg_icon('clipboard',16) ?> Tugas</a><a href="#quiz" class="btn btn-ghost" style="background:#fff"><?= svg_icon('help',16) ?> Quiziz</a></div></section>
 
   <?php if($pesan!==''): ?><div class="alert <?= $tipe==='success'?'success':'error' ?>"><?= svg_icon($tipe==='success'?'check-circle':'info',18) ?><span><?= e($pesan) ?></span></div><?php endif; ?>

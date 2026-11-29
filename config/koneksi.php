@@ -142,6 +142,14 @@ $__schema = [
         UNIQUE KEY uniq_quiz_user (quiz_id, user_id),
         KEY user_id (user_id)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4",
+    "CREATE TABLE IF NOT EXISTS notifikasi_dibaca (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        user_id INT NOT NULL,
+        kunci VARCHAR(100) NOT NULL,
+        dibaca_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        UNIQUE KEY uniq_notifikasi_dibaca (user_id, kunci),
+        KEY user_id (user_id)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4",
     "CREATE TABLE IF NOT EXISTS report_murid (
         id INT AUTO_INCREMENT PRIMARY KEY,
         guru_id INT NOT NULL,

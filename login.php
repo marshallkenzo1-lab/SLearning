@@ -39,7 +39,10 @@ if (isset($_SESSION["user_id"], $_SESSION["jenis"])) {
         $dest = $dashboardFiles[$roleNow];
         // admin.php belum ada di proyek; waka.php adalah dashboard Waka/Superadmin.
         if ($roleNow === "admin" && is_file(__DIR__ . "/waka.php")) $dest = "waka.php";
-        if (is_file(__DIR__ . "/" . $dest)) { header("Location: " . $dest); exit; }
+        if (is_file(__DIR__ . "/" . $dest)) {
+            if ($roleNow === 'murid' && !empty($_SESSION['kode_gabung_pending'])) $dest .= '?page=kelas';
+            header("Location: " . $dest); exit;
+        }
         $dashboardMissing = $dest;
     } else {
         session_unset(); session_destroy(); session_start();
@@ -205,8 +208,12 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 if ($user && ($user["level"] ?? "") === "user" && ($user["status_persetujuan"] ?? "approved") === "approved") {
                     startUserSession($user);
                     $dest = $dashboardFiles["murid"];
-                    if (is_file(__DIR__ . "/" . $dest)) { header("Location: " . $dest); exit; }
-                    $dashboardMissing = $dest;
+                    if (!is_file(__DIR__ . "/" . $dest)) {
+                        $dashboardMissing = $dest;
+                    } else {
+                        if (!empty($_SESSION['kode_gabung_pending'])) $dest .= '?page=kelas';
+                        header("Location: " . $dest); exit;
+                    }
                 } else $error = "Nama/NIS atau password murid salah, atau akun belum disetujui.";
             }
         } else {

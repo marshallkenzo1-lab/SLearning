@@ -6,6 +6,60 @@ if (!function_exists('e')) {
     function e($v) { return htmlspecialchars((string)($v ?? ''), ENT_QUOTES, 'UTF-8'); }
 }
 
+if (!function_exists('judul_ui')) {
+    function judul_ui($teks) {
+        $teks = trim((string)($teks ?? ''));
+        return e(ucwords(strtolower($teks), " \t\r\n\f\v.-/"));
+    }
+}
+
+if (!function_exists('notifikasi_kunci')) {
+    function notifikasi_kunci($tipe, $id) {
+        $tipe = strtolower(preg_replace('/[^a-z0-9]/i', '', (string)$tipe));
+        if ($tipe === '') $tipe = 'notifikasi';
+        return $tipe . '-' . (int)$id;
+    }
+}
+
+if (!function_exists('notifikasi_sudah_dibaca')) {
+    function notifikasi_sudah_dibaca(mysqli $db, $userId, array $kunciList): array {
+        $kunciList = array_values(array_unique(array_filter($kunciList, 'strlen')));
+        if (!$kunciList) return [];
+        $temp = [];
+        foreach ($kunciList as $kunci) {
+            $temp[] = '?';
+        }
+        $stmt = mysqli_prepare($db, 'SELECT kunci FROM notifikasi_dibaca WHERE user_id=? AND kunci IN (' . implode(',', $temp) . ')');
+        if (!$stmt) return [];
+        $types = 'i' . str_repeat('s', count($kunciList));
+        $params = array_merge([(int)$userId], $kunciList);
+        mysqli_stmt_bind_param($stmt, $types, ...$params);
+        mysqli_stmt_execute($stmt);
+        $result = mysqli_stmt_get_result($stmt);
+        $sudah = [];
+        while ($row = mysqli_fetch_assoc($result)) {
+            $sudah[$row['kunci']] = true;
+        }
+        mysqli_stmt_close($stmt);
+        return $sudah;
+    }
+}
+
+if (!function_exists('notifikasi_tandai_dibaca')) {
+    function notifikasi_tandai_dibaca(mysqli $db, $userId, array $kunciList): void {
+        $kunciList = array_values(array_unique(array_filter($kunciList, 'strlen')));
+        if (!$kunciList) return;
+        $stmt = mysqli_prepare($db, 'INSERT IGNORE INTO notifikasi_dibaca (user_id, kunci) VALUES (?, ?)');
+        if (!$stmt) return;
+        $uid = (int)$userId;
+        foreach ($kunciList as $kunci) {
+            mysqli_stmt_bind_param($stmt, 'is', $uid, $kunci);
+            @mysqli_stmt_execute($stmt);
+        }
+        mysqli_stmt_close($stmt);
+    }
+}
+
 if (!function_exists('tanggal_id')) {
     function tanggal_id($datetime, $with_time = true) {
         if (empty($datetime) || $datetime === '0000-00-00 00:00:00') return '-';
@@ -119,5 +173,21 @@ if (!function_exists('session_guard')) {
         $_SESSION['username'] = $u['username'];
         $_SESSION['email'] = $u['email'];
         return $u;
+    }
+}
+
+if (!function_exists('sl_join_url')) {
+    /**
+     * Tautan undangan kelas. Dipakai guru.php, qr.php, dan halaman murid.
+     * Kode dibatasi 30 karakter sesuai kolom kode_gabung di database.
+     */
+    function sl_join_url($kode): string {
+        $kode = strtoupper(trim((string)$kode));
+        $scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
+        $host = (string)($_SERVER['HTTP_HOST'] ?? 'localhost');
+        if (!preg_match('/^[A-Za-z0-9.\-]+(:\d{1,5})?$/', $host)) $host = 'localhost';
+        $dir = str_replace('\\', '/', dirname((string)($_SERVER['SCRIPT_NAME'] ?? '/')));
+        $dir = rtrim($dir, '/');
+        return $scheme . '://' . $host . ($dir !== '' ? $dir : '') . '/murid.php?page=kelas&gabung=' . rawurlencode($kode);
     }
 }
