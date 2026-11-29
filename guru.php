@@ -346,10 +346,39 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['aksi'])) {
         if ($judul !== '' && $kelasValid) {
             $st = mysqli_prepare($koneksi, "INSERT INTO quiz (guru_id, kelas_id, judul, deskripsi, durasi_menit) VALUES (?,?,?,?,?)");
             mysqli_stmt_bind_param($st, 'iissi', $user_id, $kelas_id, $judul, $deskripsi, $durasi);
-            if (mysqli_stmt_execute($st)) { $quizBaru = mysqli_insert_id($koneksi); flash_set('Quiz berhasil dibuat. Sekarang tambahkan soal dan foto jika diperlukan.'); mysqli_stmt_close($st); header('Location: guru.php?page=quiz&kelola_quiz='.$quizBaru); exit; }
+            if (mysqli_stmt_execute($st)) { $quizBaru = mysqli_insert_id($koneksi); flash_set('Quiz berhasil dibuat sebagai draft. Tambahkan soal, lalu klik Selesai & Publikasikan agar murid bisa mengerjakan.'); mysqli_stmt_close($st); header('Location: guru.php?page=quiz&kelola_quiz='.$quizBaru); exit; }
             mysqli_stmt_close($st); flash_set('Quiz gagal dibuat: periksa struktur tabel quiz.', 'error');
         } else flash_set('Judul quiz dan kelas yang kamu ajar wajib dipilih.', 'error');
         header('Location: guru.php?page=quiz'); exit;
+    }
+
+    if ($aksi === 'publikasikan_quiz') {
+        $quiz_id = (int)($_POST['quiz_id'] ?? 0);
+        $st = mysqli_prepare($koneksi, "SELECT q.id, q.published_at, (SELECT COUNT(*) FROM quiz_soal qs WHERE qs.quiz_id=q.id) AS jumlah_soal FROM quiz q WHERE q.id=? AND q.guru_id=? LIMIT 1");
+        mysqli_stmt_bind_param($st, 'ii', $quiz_id, $user_id); mysqli_stmt_execute($st);
+        $quizPub = mysqli_fetch_assoc(mysqli_stmt_get_result($st)); mysqli_stmt_close($st);
+        if (!$quizPub) {
+            flash_set('Quiz tidak ditemukan atau bukan milik akunmu.', 'error');
+            header('Location: guru.php?page=quiz'); exit;
+        }
+        if ((int)$quizPub['jumlah_soal'] < 1) {
+            flash_set('Tambahkan minimal satu soal sebelum mempublikasikan quiz.', 'error');
+            header('Location: guru.php?page=quiz&kelola_quiz='.$quiz_id.'#daftar-soal'); exit;
+        }
+        $up = mysqli_prepare($koneksi, "UPDATE quiz SET published_at = NOW() WHERE id=? AND guru_id=?");
+        mysqli_stmt_bind_param($up, 'ii', $quiz_id, $user_id);
+        $ok = mysqli_stmt_execute($up); mysqli_stmt_close($up);
+        flash_set($ok ? 'Quiz berhasil dipublikasikan. Murid di kelas sudah bisa mengerjakan quiz ini.' : 'Gagal mempublikasikan quiz. Coba lagi.', $ok ? 'success' : 'error');
+        header('Location: guru.php?page=quiz'); exit;
+    }
+
+    if ($aksi === 'draftkan_quiz') {
+        $quiz_id = (int)($_POST['quiz_id'] ?? 0);
+        $up = mysqli_prepare($koneksi, "UPDATE quiz SET published_at = NULL WHERE id=? AND guru_id=?");
+        mysqli_stmt_bind_param($up, 'ii', $quiz_id, $user_id);
+        $ok = mysqli_stmt_execute($up); mysqli_stmt_close($up);
+        flash_set($ok ? 'Quiz dikembalikan ke draft. Murid tidak bisa mengerjakannya sampai dipublikasikan lagi.' : 'Gagal mengubah status quiz.', $ok ? 'success' : 'error');
+        header('Location: guru.php?page=quiz&kelola_quiz='.$quiz_id); exit;
     }
 
     if ($aksi === 'tambah_soal_quiz') {
@@ -358,10 +387,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['aksi'])) {
         $opsi_a = trim($_POST['opsi_a'] ?? ''); $opsi_b = trim($_POST['opsi_b'] ?? '');
         $opsi_c = trim($_POST['opsi_c'] ?? ''); $opsi_d = trim($_POST['opsi_d'] ?? '');
         $kunci = strtoupper(trim($_POST['kunci'] ?? ''));
-        $cekQuiz = mysqli_prepare($koneksi, "SELECT id FROM quiz WHERE id=? AND guru_id=? LIMIT 1");
+        $cekQuiz = mysqli_prepare($koneksi, "SELECT id, published_at FROM quiz WHERE id=? AND guru_id=? LIMIT 1");
         mysqli_stmt_bind_param($cekQuiz, 'ii', $quiz_id, $user_id); mysqli_stmt_execute($cekQuiz);
         $quizValid = mysqli_fetch_assoc(mysqli_stmt_get_result($cekQuiz)); mysqli_stmt_close($cekQuiz);
         if (!$quizValid) { flash_set('Quiz tidak ditemukan atau bukan milik akunmu.', 'error'); header('Location: guru.php?page=quiz'); exit; }
+        $masihDraft = empty($quizValid['published_at']);
         if ($pertanyaan === '' || $opsi_a === '' || $opsi_b === '' || $opsi_c === '' || $opsi_d === '' || !in_array($kunci, ['A','B','C','D'], true)) {
             flash_set('Isi pertanyaan, semua pilihan A–D, dan kunci jawaban.', 'error'); header('Location: guru.php?page=quiz&kelola_quiz='.$quiz_id); exit;
         }
@@ -371,20 +401,34 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['aksi'])) {
         $st = mysqli_prepare($koneksi, "INSERT INTO quiz_soal (quiz_id, pertanyaan, opsi_a, opsi_b, opsi_c, opsi_d, kunci, gambar) VALUES (?,?,?,?,?,?,?,?)");
         if ($st) {
             mysqli_stmt_bind_param($st, 'isssssss', $quiz_id, $pertanyaan, $opsi_a, $opsi_b, $opsi_c, $opsi_d, $kunci, $gambar);
-            if (mysqli_stmt_execute($st)) flash_set('Soal berhasil ditambahkan' . ($gambar !== '' ? ' beserta fotonya.' : '.'));
+            if (mysqli_stmt_execute($st)) {
+                $msgSoal = 'Soal berhasil ditambahkan' . ($gambar !== '' ? ' beserta fotonya.' : '.');
+                if ($masihDraft) $msgSoal .= ' Quiz masih draft; klik Selesai & Publikasikan agar murid bisa mengerjakan.';
+                flash_set($msgSoal);
+            }
             else { if ($gambar !== '') @unlink(__DIR__ . '/' . $gambar); flash_set('Gagal menyimpan soal. Pastikan kolom gambar tersedia di tabel quiz_soal.', 'error'); }
             mysqli_stmt_close($st);
         } else { if ($gambar !== '') @unlink(__DIR__ . '/' . $gambar); flash_set('Gagal menyiapkan penyimpanan soal.', 'error'); }
-        header('Location: guru.php?page=quiz&kelola_quiz='.$quiz_id); exit;
+        header('Location: guru.php?page=quiz&kelola_quiz='.$quiz_id.'#daftar-soal'); exit;
     }
 
     if ($aksi === 'hapus_soal_quiz') {
         $soal_id = (int)($_POST['soal_id'] ?? 0); $quiz_id = (int)($_POST['quiz_id'] ?? 0);
         $st = mysqli_prepare($koneksi, "SELECT qs.gambar FROM quiz_soal qs JOIN quiz q ON q.id=qs.quiz_id WHERE qs.id=? AND qs.quiz_id=? AND q.guru_id=? LIMIT 1");
         mysqli_stmt_bind_param($st, 'iii', $soal_id, $quiz_id, $user_id); mysqli_stmt_execute($st); $rowSoal = mysqli_fetch_assoc(mysqli_stmt_get_result($st)); mysqli_stmt_close($st);
-        if ($rowSoal) { mysqli_query($koneksi, "DELETE FROM quiz_soal WHERE id=$soal_id AND quiz_id=$quiz_id"); if (!empty($rowSoal['gambar'])) { $path = __DIR__ . '/' . $rowSoal['gambar']; if (is_file($path)) @unlink($path); } flash_set('Soal berhasil dihapus.'); }
+        if ($rowSoal) {
+            mysqli_query($koneksi, "DELETE FROM quiz_soal WHERE id=$soal_id AND quiz_id=$quiz_id");
+            if (!empty($rowSoal['gambar'])) { $path = __DIR__ . '/' . $rowSoal['gambar']; if (is_file($path)) @unlink($path); }
+            $sisaSoal = mysqli_fetch_assoc(mysqli_query($koneksi, "SELECT COUNT(*) AS c FROM quiz_soal WHERE quiz_id=$quiz_id"));
+            if ((int)($sisaSoal['c'] ?? 0) === 0) {
+                mysqli_query($koneksi, "UPDATE quiz SET published_at=NULL WHERE id=$quiz_id AND guru_id=$user_id");
+                flash_set('Soal terakhir dihapus. Quiz otomatis menjadi draft dan tidak tampil ke murid.');
+            } else {
+                flash_set('Soal berhasil dihapus.');
+            }
+        }
         else flash_set('Soal tidak ditemukan.', 'error');
-        header('Location: guru.php?page=quiz&kelola_quiz='.$quiz_id); exit;
+        header('Location: guru.php?page=quiz&kelola_quiz='.$quiz_id.'#daftar-soal'); exit;
     }
 
     if ($aksi === 'hapus_quiz') {
@@ -788,7 +832,7 @@ body::after { content: ''; position: fixed; bottom: -10%; right: -5%; width: 60v
 .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 24px; }
 .form-label { display: block; font-size: 13px; font-weight: 700; color: var(--sage-800); margin-bottom: 8px; }
 
-/* Dashboard Beranda */
+/* Dashboard Beranda & Hero Theme */
 .beranda-hero { background: radial-gradient(circle at 85% 20%, rgba(109, 140, 109, 0.3) 0%, transparent 48%), var(--sage-900); border-radius: var(--radius-lg); padding: 42px 44px; border: 1px solid var(--sage-800); display: flex; justify-content: space-between; align-items: center; gap: 24px; margin-bottom: 32px; box-shadow: var(--shadow-lg); }
 .beranda-hero h1 { font-size: 28px; font-weight: 800; color: #fff; margin-bottom: 8px; display: flex; align-items: center; gap: 10px; }
 .beranda-hero h1 span { color: var(--nav-yellow); }
@@ -814,7 +858,6 @@ body::after { content: ''; position: fixed; bottom: -10%; right: -5%; width: 60v
 .quick-btn svg { width: 22px; height: 22px; color: var(--sage-500); }
 
 /* ================= NOTIFIKASI & PENGUMUMAN GURU ================= */
-/* 24px rhythm keeps counts, filters, and rows separate so each notice is easy to scan. */
 .notif-card { background: #fff; border: 1px solid var(--sage-50); border-radius: var(--radius-lg); padding: 28px; margin-bottom: var(--space-4); box-shadow: var(--shadow-sm); }
 .notif-card h2 { font-size: 22px; font-weight: 800; color: var(--sage-900); margin-bottom: 6px; }
 .notif-card p { font-size: 14px; color: var(--sage-600); line-height: 1.6; }
@@ -1416,6 +1459,7 @@ body::after { content: ''; position: fixed; bottom: -10%; right: -5%; width: 60v
 
   <!-- ================= HALAMAN KELAS ================= -->
   <?php elseif ($page === 'kelas'): ?>
+<<<<<<< HEAD
     <div class="card-manage class-create">
       <div class="class-create-head">
         <div>
@@ -1495,11 +1539,94 @@ body::after { content: ''; position: fixed; bottom: -10%; right: -5%; width: 60v
       <div class="empty-state">
         <?= svg_icon('book', 56, 1.5) ?>
         <p>Belum Ada Kelas. Buat Kelas Pertama Memakai Kolom Di Atas.</p>
+=======
+    <?php
+      $total_murid_semua = 0;
+      $total_arsip = 0;
+      $total_aktif = 0;
+      foreach ($list_kelas as $k_item) {
+          $total_murid_semua += (int)$k_item['jml_murid'];
+          if (!empty($k_item['arsip'])) {
+              $total_arsip++;
+          } else {
+              $total_aktif++;
+          }
+      }
+    ?>
+    <div class="beranda-hero">
+      <div>
+        <h1>Manajemen <span>Ruang Kelas</span> <?= svg_icon('graduation', 26, 2) ?></h1>
+        <p>Kelola kelas pengajaran Anda, bagikan kode gabung &amp; QR code ke murid, serta pantau anggota kelas secara real-time.</p>
+      </div>
+      <a href="#form-tambah-section" onclick="document.getElementById('nama_kelas_baru').focus();" class="btn-primary" style="background: #fff; color: var(--sage-900);">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+        Buat Kelas Baru
+      </a>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon"><?= svg_icon('graduation', 24, 2) ?></div>
+        <div class="stat-info">
+          <h3><?= $jml_kelas ?></h3>
+          <p>Total Ruang Kelas</p>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background: var(--sage-50); color: var(--sage-800);"><?= svg_icon('users', 24, 2) ?></div>
+        <div class="stat-info">
+          <h3><?= $total_murid_semua ?></h3>
+          <p>Total Murid Tergabung</p>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background: #E8F0E8; color: #2F402F;"><?= svg_icon('check-circle', 24, 2) ?></div>
+        <div class="stat-info">
+          <h3><?= $total_aktif ?></h3>
+          <p>Kelas Aktif</p>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background: #fff0f0; color: #b42318;"><?= svg_icon('archive', 24, 2) ?></div>
+        <div class="stat-info">
+          <h3><?= $total_arsip ?></h3>
+          <p>Kelas Diarsip</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card-manage" id="form-tambah-section">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 12px;">
+        <div>
+          <h2>Buat Kelas Pengajaran Baru</h2>
+          <p>Ketik nama mata pelajaran atau tingkat kelas untuk membuat ruang belajar baru.</p>
+        </div>
+      </div>
+      
+      <form id="form-tambah-kelas" action="guru.php?page=kelas" method="POST" style="display: flex; gap: 12px; flex-wrap: wrap;">
+        <input type="hidden" name="aksi" value="tambah_kelas">
+        <input type="hidden" name="redirect_page" value="kelas">
+        <input type="text" id="nama_kelas_baru" name="nama_kelas_baru" class="input-elegant" style="flex: 1; min-width: 280px;" placeholder="Ketik nama kelas baru, contoh: XII Rekayasa Perangkat Lunak 1..." required>
+        <button type="submit" class="btn-primary" style="white-space: nowrap;">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+          Simpan &amp; Buat Kelas
+        </button>
+      </form>
+    </div>
+
+    <h3 class="section-title">Daftar Kelas Terdaftar (<?= count($list_kelas) ?>)</h3>
+    
+    <?php if (empty($list_kelas)): ?>
+      <div class="empty-state">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        <p>Belum ada kelas yang terdaftar. Silakan buat kelas baru di atas.</p>
+>>>>>>> 685473ce73750e8cbfcbbec5be4e82d819682c21
       </div>
     <?php else: ?>
       <div class="class-grid" id="kelasList">
         <?php foreach ($list_kelas as $kls):
           $id_kls = (int)$kls['id_kelas'];
+<<<<<<< HEAD
           $jml_pending = (int)($kls['jml_pending'] ?? 0);
           $link_gabung_kelas = sl_join_url($kls['kode_gabung']);
           $statusKelas = !empty($kls['arsip']) ? 'arsip' : 'aktif';
@@ -1517,6 +1644,28 @@ body::after { content: ''; position: fixed; bottom: -10%; right: -5%; width: 60v
             <div class="class-info">
               <h4><?= $namaKelasTampil ?></h4>
               <p class="murid-count">Tahun Ajaran <?= e($kls['tahun_ajaran'] ?? '-') ?></p>
+=======
+          $q_pend = mysqli_query($koneksi, "SELECT COUNT(*) as c FROM anggota_kelas WHERE kelas_id=$id_kls AND status='pending'");
+          $jml_pending = $q_pend ? mysqli_fetch_assoc($q_pend)['c'] : 0;
+          $is_arsip = !empty($kls['arsip']);
+        ?>
+        <div class="class-card" style="<?= $is_arsip ? 'opacity: 0.85; background: #fafafa;' : '' ?>">
+          <div class="class-card-header">
+            <div class="class-icon" style="<?= $is_arsip ? 'background:var(--red-bg); color:var(--red-tx); border-color:var(--red-bd);' : 'background:var(--sage-50); color:var(--sage-800); border-color:var(--sage-100);' ?>">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            </div>
+            <div class="class-info">
+              <h4><?= e($kls['nama_kelas']) ?></h4>
+              <span class="murid-count">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+                <?= (int)$kls['jml_murid'] ?> Murid Tergabung
+              </span>
+              <span class="murid-count" style="margin-top:4px;">
+                <span class="badge-status <?= $is_arsip ? 'badge-merah' : 'badge-hijau' ?>" style="font-size:10.5px; padding:2px 8px;">
+                  TA <?= e($kls['tahun_ajaran'] ?? '-') ?> <?= $is_arsip ? '• ARSIP' : '• AKTIF' ?>
+                </span>
+              </span>
+>>>>>>> 685473ce73750e8cbfcbbec5be4e82d819682c21
             </div>
             <span class="class-status <?= $statusKelas ?>"><?= $statusKelas === 'arsip' ? 'Arsip' : 'Aktif' ?></span>
           </div>
@@ -1546,9 +1695,21 @@ body::after { content: ''; position: fixed; bottom: -10%; right: -5%; width: 60v
             </button>
           </div>
 
+<<<<<<< HEAD
           <div class="class-actions">
             <a href="guru.php?page=detail_kelas&id=<?= $id_kls ?>&tab=murid" class="btn-masuk-kelas">Buka Ruang Kelas</a>
             <form method="POST" onsubmit="return confirm('Hapus Kelas Ini?')">
+=======
+          <div class="btn-card-action">
+            <a href="guru.php?page=detail_kelas&id=<?= $id_kls ?>&tab=murid" class="btn-masuk-kelas">
+              Buka Ruang Kelas
+              <?php if($jml_pending > 0): ?>
+                <span style="background:var(--red-tx); border-radius:50px; padding:2px 8px; font-size:10px; margin-left:4px; font-weight:900; color:#fff;"><?= $jml_pending ?> Izin</span>
+              <?php endif; ?>
+            </a>
+            
+            <form method="POST" onsubmit="return confirm('Apakah Anda yakin ingin menghapus kelas ini?')" style="display:inline;">
+>>>>>>> 685473ce73750e8cbfcbbec5be4e82d819682c21
               <input type="hidden" name="aksi" value="hapus_kelas">
               <input type="hidden" name="redirect_page" value="kelas">
               <input type="hidden" name="kelas_id" value="<?= $id_kls ?>">
@@ -1584,6 +1745,7 @@ body::after { content: ''; position: fixed; bottom: -10%; right: -5%; width: 60v
       </div>
     <?php endif; ?>
 
+<<<<<<< HEAD
     <div class="modal-overlay" id="qrModal" role="dialog" aria-modal="true" aria-labelledby="qrModalTitle" aria-hidden="true">
       <div class="modal-content">
         <div class="modal-header">
@@ -1764,6 +1926,8 @@ body::after { content: ''; position: fixed; bottom: -10%; right: -5%; width: 60v
       })();
     </script>
 
+=======
+>>>>>>> 685473ce73750e8cbfcbbec5be4e82d819682c21
   <!-- ================= HALAMAN DETAIL KELAS & PENILAIAN TUGAS ================= -->
   <?php elseif ($page === 'detail_kelas'): ?>
     <?php
@@ -1778,14 +1942,18 @@ body::after { content: ''; position: fixed; bottom: -10%; right: -5%; width: 60v
     <?php if (!$kelas_ini): ?>
       <div class="empty-state"><p>Kelas tidak ditemukan atau Anda tidak memiliki akses.</p></div>
     <?php else: ?>
-      <div class="card-manage" style="padding-bottom: 28px;">
-        <a href="guru.php?page=kelas" style="display:inline-flex; align-items:center; gap:6px; color:var(--sage-600); text-decoration:none; font-weight:700; font-size:13px; margin-bottom:12px;"><?= svg_icon('arrow-left', 14, 2) ?> Kembali ke Daftar Kelas</a>
-        <h2 style="font-size:24px; margin-bottom:8px;"><?= e($kelas_ini['nama_kelas']) ?></h2>
-        <p>Tahun Ajaran: <strong><?= e($kelas_ini['tahun_ajaran'] ?? '-') ?></strong><?= !empty($kelas_ini['arsip']) ? ' • <strong style="color:var(--red-tx)">ARSIP</strong>' : '' ?></p>
-        <p>Kode Gabung: <strong style="background:var(--nav-yellow); padding:2px 8px; border-radius:4px; color:var(--sage-800); font-family:monospace;"><?= e($kelas_ini['kode_gabung']) ?></strong></p>
+      <div class="beranda-hero" style="background: radial-gradient(circle at 85% 20%, rgba(242, 231, 181, 0.25) 0%, transparent 50%), var(--sage-900); padding: 32px 36px; margin-bottom: 28px;">
+        <div>
+          <a href="guru.php?page=kelas" style="display:inline-flex; align-items:center; gap:6px; color:var(--nav-yellow); text-decoration:none; font-weight:700; font-size:13px; margin-bottom:10px;"><?= svg_icon('arrow-left', 14, 2) ?> Kembali ke Daftar Kelas</a>
+          <h1 style="font-size:24px; margin-bottom:6px; color:#fff;"><?= e($kelas_ini['nama_kelas']) ?></h1>
+          <p style="color:#D1E0D1; font-size:13.5px;">Tahun Ajaran: <strong style="color:#fff;"><?= e($kelas_ini['tahun_ajaran'] ?? '-') ?></strong> <?= !empty($kelas_ini['arsip']) ? ' • <span style="color:var(--red-bd)">ARSIP</span>' : ' • <span style="color:var(--nav-yellow)">AKTIF</span>' ?></p>
+        </div>
+        <div style="background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.2); border-radius: var(--radius-md); padding: 12px 20px; text-align: center; backdrop-filter: blur(4px);">
+          <span style="display:block; font-size:11px; color:#D1E0D1; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:2px;">Kode Gabung</span>
+          <strong style="font-size:18px; color:var(--nav-yellow); font-family:monospace;"><?= e($kelas_ini['kode_gabung']) ?></strong>
+        </div>
       </div>
 
-      <!-- NAVIGASI SUB-TAB RUANG KELAS -->
       <div class="sub-nav-wrapper">
           <a href="guru.php?page=detail_kelas&id=<?= $detail_kelas_id ?>&tab=murid" class="btn-sub-nav <?= $tab === 'murid' ? 'active' : '' ?>">
               <?= svg_icon('users', 16, 2) ?> Daftar Murid
@@ -2062,7 +2230,6 @@ body::after { content: ''; position: fixed; bottom: -10%; right: -5%; width: 60v
                   }
                   ?>
 
-                  <!-- BADGE RINGKASAN STIKER -->
                   <div style="display:flex; gap:12px; flex-wrap:wrap; margin-bottom:24px;">
                       <span class="badge-status badge-hijau" style="font-size:13px; padding:8px 16px;">Hadir: <?= $rekap_st['hadir'] ?></span>
                       <span class="badge-status badge-kuning" style="font-size:13px; padding:8px 16px;">Izin: <?= $rekap_st['izin'] ?></span>
@@ -2071,7 +2238,6 @@ body::after { content: ''; position: fixed; bottom: -10%; right: -5%; width: 60v
                       <span class="badge-status badge-abu" style="font-size:13px; padding:8px 16px;">Belum Absen: <?= $rekap_st['belum_absen'] ?></span>
                   </div>
 
-                  <!-- PEMANTAUAN STATUS KEHADIRAN (READ-ONLY) -->
                   <div class="task-section-box">
                       <div class="task-section-header">
                           <h3 style="font-size:16px; font-weight:800; color:var(--sage-900);">Status Kehadiran Siswa (Monitoring Read-Only)</h3>
@@ -2108,7 +2274,6 @@ body::after { content: ''; position: fixed; bottom: -10%; right: -5%; width: 60v
               <?php endif; ?>
 
           <?php else: ?>
-              <!-- FORM BUKA SESI ABSENSI BERBASIS WAKTU KELAS -->
               <div class="card-manage" style="margin-bottom:24px;">
                   <h3 style="font-size:18px; font-weight:800; color:var(--sage-800); margin-bottom:12px;">+ Buka Sesi Absensi Kelas Ini</h3>
                   <form action="guru.php?page=detail_kelas&id=<?= $detail_kelas_id ?>&tab=absensi" method="POST">
@@ -2183,7 +2348,6 @@ body::after { content: ''; position: fixed; bottom: -10%; right: -5%; width: 60v
       <?php endif; ?>
 
     <?php endif; ?>
-
 
   <!-- ================= HALAMAN PROFIL MURID ================= -->
   <?php elseif ($page === 'profil_murid'): ?>
@@ -2296,7 +2460,6 @@ body::after { content: ''; position: fixed; bottom: -10%; right: -5%; width: 60v
       
     <?php endif; ?>
 
-
   <!-- ================= HALAMAN MENU BARU: LAPOR WAKA ================= -->
   <?php elseif ($page === 'lapor_waka'): ?>
     <?php
@@ -2309,7 +2472,6 @@ body::after { content: ''; position: fixed; bottom: -10%; right: -5%; width: 60v
         </h2>
         <p style="font-size: 13.5px; color: var(--sage-600); margin-bottom: 24px;">Pilih kategori: melaporkan masalah murid atau mengirimkan saran/keluhan pribadi Anda sebagai guru.</p>
 
-        <!-- Navigasi Tab Laporan -->
         <div class="sub-nav-wrapper">
             <a href="guru.php?page=lapor_waka&tab=murid" class="btn-sub-nav <?= $tab_lapor === 'murid' ? 'active' : '' ?>">
                 <?= svg_icon('graduation', 16, 2) ?> Laporan Murid
@@ -2445,7 +2607,6 @@ body::after { content: ''; position: fixed; bottom: -10%; right: -5%; width: 60v
 
     <?php endif; ?>
 
-
   <!-- ================= HALAMAN ABSENSI ================= -->
   <?php elseif ($page === 'absensi'): ?>
     <?php
@@ -2460,10 +2621,12 @@ body::after { content: ''; position: fixed; bottom: -10%; right: -5%; width: 60v
         <?php if (!$sesi_det): ?>
             <div class="empty-state"><p>Sesi absensi tidak ditemukan atau Anda tidak memiliki akses.</p></div>
         <?php else: ?>
-            <div class="card-manage" style="padding-bottom: 24px;">
-                <a href="guru.php?page=absensi" style="display:inline-flex; align-items:center; gap:6px; color:var(--sage-600); text-decoration:none; font-weight:700; font-size:13px; margin-bottom:12px;"><?= svg_icon('arrow-left', 14, 2) ?> Kembali ke Sesi Absensi</a>
-                <h2 style="font-size:22px; margin-bottom:6px;"><?= e($sesi_det['judul_absensi']) ?></h2>
-                <p>Kelas: <strong><?= e($sesi_det['nama_kelas']) ?></strong> &nbsp;|&nbsp; Tanggal: <strong><?= date('d M Y', strtotime($sesi_det['tanggal'])) ?></strong> &nbsp;|&nbsp; Jam: <strong><?= substr($sesi_det['jam_mulai'],0,5) ?> - <?= substr($sesi_det['jam_selesai'],0,5) ?> WIB</strong></p>
+            <div class="beranda-hero" style="background: radial-gradient(circle at 85% 20%, rgba(242, 231, 181, 0.25) 0%, transparent 50%), var(--sage-900); padding: 32px 36px; margin-bottom: 28px;">
+                <div>
+                    <a href="guru.php?page=absensi" style="display:inline-flex; align-items:center; gap:6px; color:var(--nav-yellow); text-decoration:none; font-weight:700; font-size:13px; margin-bottom:10px;"><?= svg_icon('arrow-left', 14, 2) ?> Kembali ke Sesi Absensi</a>
+                    <h1 style="font-size:24px; margin-bottom:6px; color:#fff;"><?= e($sesi_det['judul_absensi']) ?></h1>
+                    <p style="color:#D1E0D1; font-size:13.5px;">Kelas: <strong style="color:#fff;"><?= e($sesi_det['nama_kelas']) ?></strong> &nbsp;|&nbsp; Tanggal: <strong style="color:#fff;"><?= date('d M Y', strtotime($sesi_det['tanggal'])) ?></strong> &nbsp;|&nbsp; Jam: <strong style="color:var(--nav-yellow);"><?= substr($sesi_det['jam_mulai'],0,5) ?> - <?= substr($sesi_det['jam_selesai'],0,5) ?> WIB</strong></p>
+                </div>
             </div>
 
             <?php
@@ -2500,7 +2663,6 @@ body::after { content: ''; position: fixed; bottom: -10%; right: -5%; width: 60v
             }
             ?>
 
-            <!-- BADGE RINGKASAN STIKER -->
             <div style="display:flex; gap:12px; flex-wrap:wrap; margin-bottom:24px;">
                 <span class="badge-status badge-hijau" style="font-size:13px; padding:8px 16px;">Hadir: <?= $rekap_st['hadir'] ?></span>
                 <span class="badge-status badge-kuning" style="font-size:13px; padding:8px 16px;">Izin: <?= $rekap_st['izin'] ?></span>
@@ -2509,7 +2671,6 @@ body::after { content: ''; position: fixed; bottom: -10%; right: -5%; width: 60v
                 <span class="badge-status badge-abu" style="font-size:13px; padding:8px 16px;">Belum Absen: <?= $rekap_st['belum_absen'] ?></span>
             </div>
 
-            <!-- PEMANTAUAN STATUS KEHADIRAN (READ-ONLY) -->
             <div class="task-section-box">
                 <div class="task-section-header">
                     <h3 style="font-size:16px; font-weight:800; color:var(--sage-900);">Status Kehadiran Murid (Monitoring Read-Only)</h3>
@@ -2546,7 +2707,70 @@ body::after { content: ''; position: fixed; bottom: -10%; right: -5%; width: 60v
         <?php endif; ?>
 
     <?php else: ?>
-        <div class="card-manage">
+        <?php
+        $list_absen_sesi = [];
+        $qa = mysqli_query($koneksi, "SELECT a.id, a.judul_absensi, a.tanggal, a.jam_mulai, a.jam_selesai, k.nama_kelas, 
+            (SELECT COUNT(*) FROM anggota_kelas ak WHERE ak.kelas_id=a.kelas_id AND COALESCE(ak.status, 'disetujui') = 'disetujui') AS total_murid,
+            (SELECT COUNT(*) FROM absensi_hadir ah WHERE ah.absensi_id=a.id AND ah.status='hadir') AS total_hadir
+            FROM absensi a JOIN kelas k ON k.id=a.kelas_id WHERE a.guru_id=$user_id ORDER BY a.id DESC");
+        if($qa) { while ($ra = mysqli_fetch_assoc($qa)) $list_absen_sesi[] = $ra; }
+
+        $sesi_hari_ini_count = 0;
+        $sesi_aktif_count = 0;
+        $now_time = date('H:i:s');
+        foreach ($list_absen_sesi as $ab_stat) {
+            if ($ab_stat['tanggal'] === $tgl_hari_ini) {
+                $sesi_hari_ini_count++;
+                if ($now_time >= $ab_stat['jam_mulai'] && $now_time <= $ab_stat['jam_selesai']) {
+                    $sesi_aktif_count++;
+                }
+            }
+        }
+        ?>
+
+        <div class="beranda-hero">
+          <div>
+            <h1>Kelola <span>Absensi Siswa</span> <?= svg_icon('calendar', 26, 2) ?></h1>
+            <p>Buka sesi kehadiran berbasis rentang jam. Sistem mengunci absensi otomatis dan menandai siswa yang tidak hadir sebagai ALPA setelah batas waktu berakhir.</p>
+          </div>
+          <a href="#form-absen-section" onclick="document.querySelector('[name=judul_absensi]')?.focus();" class="btn-primary" style="background: #fff; color: var(--sage-900);">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+            Buka Sesi Baru
+          </a>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-icon"><?= svg_icon('calendar', 24, 2) ?></div>
+            <div class="stat-info">
+              <h3><?= count($list_absen_sesi) ?></h3>
+              <p>Total Sesi Absensi</p>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon" style="background: var(--sage-50); color: var(--sage-800);"><?= svg_icon('clock', 24, 2) ?></div>
+            <div class="stat-info">
+              <h3><?= $sesi_hari_ini_count ?></h3>
+              <p>Sesi Hari Ini</p>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon" style="background: #E8F0E8; color: #2F402F;"><?= svg_icon('check-circle', 24, 2) ?></div>
+            <div class="stat-info">
+              <h3><?= $sesi_aktif_count ?></h3>
+              <p>Sesi Sedang Berlangsung</p>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon" style="background: var(--nav-yellow); color: var(--sage-800);"><?= svg_icon('lock', 24, 2) ?></div>
+            <div class="stat-info">
+              <h3>Auto-Alpha</h3>
+              <p>Sistem Kunci Otomatis</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="card-manage" id="form-absen-section">
           <h2>Buka Sesi Absensi Berbasis Waktu</h2>
           <p>Tentukan jam mulai dan batas jam selesai. Siswa yang tidak mengisi kehadiran hingga jam selesai terlewat akan otomatis ditandai ALPA oleh sistem.</p>
           
@@ -2587,22 +2811,29 @@ body::after { content: ''; position: fixed; bottom: -10%; right: -5%; width: 60v
           </form>
         </div>
 
-        <h3 class="section-title">Riwayat Sesi Absensi Aktif</h3>
-        <?php
-        $list_absen_sesi = [];
-        $qa = mysqli_query($koneksi, "SELECT a.id, a.judul_absensi, a.tanggal, a.jam_mulai, a.jam_selesai, k.nama_kelas, 
-            (SELECT COUNT(*) FROM anggota_kelas ak WHERE ak.kelas_id=a.kelas_id AND COALESCE(ak.status, 'disetujui') = 'disetujui') AS total_murid,
-            (SELECT COUNT(*) FROM absensi_hadir ah WHERE ah.absensi_id=a.id AND ah.status='hadir') AS total_hadir
-            FROM absensi a JOIN kelas k ON k.id=a.kelas_id WHERE a.guru_id=$user_id ORDER BY a.id DESC");
-        if($qa) { while ($ra = mysqli_fetch_assoc($qa)) $list_absen_sesi[] = $ra; }
-        ?>
+        <h3 class="section-title">Riwayat Sesi Absensi Aktif (<?= count($list_absen_sesi) ?>)</h3>
+        
         <?php if(empty($list_absen_sesi)): ?>
           <div class="empty-state"><p>Belum ada sesi absensi yang dibuka.</p></div>
         <?php else: ?>
           <div class="class-grid">
-            <?php foreach ($list_absen_sesi as $ab): ?>
+            <?php foreach ($list_absen_sesi as $ab): 
+              $is_today = ($ab['tanggal'] === $tgl_hari_ini);
+              $is_active = ($is_today && $now_time >= $ab['jam_mulai'] && $now_time <= $ab['jam_selesai']);
+              $is_expired = ($ab['tanggal'] < $tgl_hari_ini || ($is_today && $now_time > $ab['jam_selesai']));
+            ?>
             <div class="class-card">
-              <h4 style="font-size:16px; font-weight:800; color:var(--sage-800); margin-bottom:6px;"><?= e($ab['judul_absensi']) ?></h4>
+              <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; margin-bottom:12px;">
+                <h4 style="font-size:16px; font-weight:800; color:var(--sage-800); line-height:1.3;"><?= e($ab['judul_absensi']) ?></h4>
+                <?php if ($is_active): ?>
+                  <span class="badge-status badge-hijau" style="font-size:10.5px; padding:2px 8px; flex-shrink:0;">SEDANG BERLANGSUNG</span>
+                <?php elseif ($is_expired): ?>
+                  <span class="badge-status badge-abu" style="font-size:10.5px; padding:2px 8px; flex-shrink:0;">SELESAI / TERKUNCI</span>
+                <?php else: ?>
+                  <span class="badge-status badge-kuning" style="font-size:10.5px; padding:2px 8px; flex-shrink:0;">BELUM DIMULAI</span>
+                <?php endif; ?>
+              </div>
+
               <p style="display:flex; align-items:center; gap:6px; font-size:13.5px; color:var(--sage-600); font-weight:600; margin-bottom:4px;"><?= svg_icon('map-pin', 14, 2) ?> Kelas: <?= e($ab['nama_kelas']) ?></p>
               <p style="display:flex; align-items:center; gap:6px; font-size:13px; color:var(--sage-600); font-weight:600; margin-bottom:4px;"><?= svg_icon('calendar', 14, 2) ?> Tanggal: <?= date('d M Y', strtotime($ab['tanggal'])) ?></p>
               <p style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; font-size:13px; color:var(--sage-600); font-weight:600; margin-bottom:20px;"><?= svg_icon('clock', 14, 2) ?> Jam: <?= substr($ab['jam_mulai'],0,5) ?> - <?= substr($ab['jam_selesai'],0,5) ?> WIB &nbsp;|&nbsp; <?= svg_icon('users', 14, 2) ?> Hadir: <strong><?= (int)$ab['total_hadir'] ?>/<?= (int)$ab['total_murid'] ?></strong></p>
@@ -2611,7 +2842,7 @@ body::after { content: ''; position: fixed; bottom: -10%; right: -5%; width: 60v
                   <a href="guru.php?page=absensi&detail=<?= (int)$ab['id'] ?>" class="btn-primary" style="font-size:12px; padding:10px 14px; text-decoration:none;">
                       <?= svg_icon('search', 15, 2) ?> Pantau Kehadiran (Read-Only)
                   </a>
-                  <form method="POST" onsubmit="return confirm('Hapus sesi absensi ini?')">
+                  <form method="POST" onsubmit="return confirm('Apakah Anda yakin ingin menghapus sesi absensi ini?')">
                     <input type="hidden" name="aksi" value="hapus_absen">
                     <input type="hidden" name="absen_id" value="<?= (int)$ab['id'] ?>">
                     <button type="submit" class="btn-hapus" style="width:100%;">Hapus Sesi Absensi</button>
@@ -2623,8 +2854,7 @@ body::after { content: ''; position: fixed; bottom: -10%; right: -5%; width: 60v
         <?php endif; ?>
     <?php endif; ?>
 
-
-  <!-- ================= HALAMAN REKAP ABSENSI ================= -->
+  <!-- ================= HALAMAN REKAP ABSENSI (DESAIN DISESUAIKAN) ================= -->
   <?php elseif ($page === 'rekap_absensi'): ?>
     <?php
       $kelas_rekap_id = (int)($_GET['kelas_id'] ?? ($list_kelas[0]['id_kelas'] ?? 0));
@@ -2634,24 +2864,94 @@ body::after { content: ''; position: fixed; bottom: -10%; right: -5%; width: 60v
       [$mulai_rekap, $akhir_rekap] = rekapRentangTanggal($periode_rekap, $tanggal_ref_rekap);
       [$kelas_rekap, $data_rekap, $jumlah_sesi_rekap] = rekapAmbilData($koneksi, $user_id, $kelas_rekap_id, $mulai_rekap, $akhir_rekap);
       $query_rekap_base = 'guru.php?page=rekap_absensi&kelas_id='.(int)$kelas_rekap_id.'&periode='.urlencode($periode_rekap).'&tanggal_ref='.urlencode($tanggal_ref_rekap);
+
+      // Hitung ringkasan statistik rekap
+      $total_murid_rekap = count($data_rekap);
+      $total_persen_rekap = 0;
+      foreach ($data_rekap as $dr) {
+          $total_persen_rekap += $dr['persentase'];
+      }
+      $avg_persen_rekap = $total_murid_rekap > 0 ? round($total_persen_rekap / $total_murid_rekap, 1) : 0;
     ?>
-    <div class="card-manage">
-      <h2>Rekap Kehadiran Murid</h2>
-      <p>Lihat ringkasan absensi mingguan atau bulanan dan unduh datanya sebagai Excel atau CSV.</p>
+
+    <div class="beranda-hero">
+      <div>
+        <h1>Rekap <span>Kehadiran Siswa</span> <?= svg_icon('file-text', 26, 2) ?></h1>
+        <p>Pantau laporan partisipasi presensi kelas secara rinci (mingguan/bulanan) dan ekspor laporan rekapitulasi langsung dalam format Excel (.xlsx) atau CSV.</p>
+      </div>
+      <a href="#form-filter-rekap" onclick="document.querySelector('[name=kelas_id]')?.focus();" class="btn-primary" style="background: #fff; color: var(--sage-900);">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+        Filter Rekap
+      </a>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon"><?= svg_icon('calendar', 24, 2) ?></div>
+        <div class="stat-info">
+          <h3><?= (int)$jumlah_sesi_rekap ?></h3>
+          <p>Total Sesi Rekap</p>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background: var(--sage-50); color: var(--sage-800);"><?= svg_icon('users', 24, 2) ?></div>
+        <div class="stat-info">
+          <h3><?= $total_murid_rekap ?></h3>
+          <p>Siswa Di-rekap</p>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background: #E8F0E8; color: #2F402F;"><?= svg_icon('activity', 24, 2) ?></div>
+        <div class="stat-info">
+          <h3><?= $avg_persen_rekap ?>%</h3>
+          <p>Rata-rata Hadir Kelas</p>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background: var(--nav-yellow); color: var(--sage-800);"><?= svg_icon('clock', 24, 2) ?></div>
+        <div class="stat-info">
+          <h3><?= ucfirst($periode_rekap) ?></h3>
+          <p>Periode Waktu</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card-manage" id="form-filter-rekap">
+      <h2>Filter Data &amp; Periode Rekap Absensi</h2>
+      <p>Pilih kelas, rentang waktu (mingguan atau bulanan), serta tanggal acuan untuk menampilkan rekapitulasi.</p>
+      
       <form method="GET" action="guru.php" style="margin-top:24px;">
         <input type="hidden" name="page" value="rekap_absensi">
         <div class="form-grid">
-          <div><label class="form-label">Pilih Kelas</label>
-            <select name="kelas_id" class="input-elegant" required>
-              <?php foreach ($list_kelas as $kls): ?><option value="<?= (int)$kls['id_kelas'] ?>" <?= (int)$kls['id_kelas']===$kelas_rekap_id?'selected':'' ?>><?= e($kls['nama_kelas']) ?></option><?php endforeach; ?>
+          <div>
+            <label class="form-label">Pilih Kelas Pengajaran</label>
+            <select name="kelas_id" class="input-elegant" required style="cursor:pointer;">
+              <?php foreach ($list_kelas as $kls): ?>
+                <option value="<?= (int)$kls['id_kelas'] ?>" <?= (int)$kls['id_kelas']===$kelas_rekap_id?'selected':'' ?>><?= e($kls['nama_kelas']) ?></option>
+              <?php endforeach; ?>
             </select>
           </div>
-          <div><label class="form-label">Periode Rekap</label>
-            <select name="periode" class="input-elegant"><option value="mingguan" <?= $periode_rekap==='mingguan'?'selected':'' ?>>Mingguan</option><option value="bulanan" <?= $periode_rekap==='bulanan'?'selected':'' ?>>Bulanan</option></select>
+          <div>
+            <label class="form-label">Periode Rekap</label>
+            <select name="periode" class="input-elegant" style="cursor:pointer;">
+              <option value="mingguan" <?= $periode_rekap==='mingguan'?'selected':'' ?>>Mingguan (7 Hari)</option>
+              <option value="bulanan" <?= $periode_rekap==='bulanan'?'selected':'' ?>>Bulanan (1 Bulan Penuh)</option>
+            </select>
           </div>
         </div>
-        <div style="margin-bottom:24px;max-width:360px"><label class="form-label">Pilih tanggal acuan</label><input type="date" name="tanggal_ref" class="input-elegant" value="<?= e($tanggal_ref_rekap) ?>" required><p style="font-size:12px;color:var(--sage-600);margin-top:8px">Tanggal ini menentukan minggu atau bulan yang akan direkap.</p></div>
-        <button type="submit" class="btn-primary">Tampilkan Rekap</button>
+
+        <div class="form-grid">
+          <div>
+            <label class="form-label">Tanggal Acuan Rekap</label>
+            <input type="date" name="tanggal_ref" class="input-elegant" value="<?= e($tanggal_ref_rekap) ?>" required>
+            <p style="font-size:12px;color:var(--sage-600);margin-top:6px">Sistem akan menghitung rentang minggu/bulan yang menaungi tanggal ini.</p>
+          </div>
+          <div style="display:flex; align-items:flex-end;">
+            <button type="submit" class="btn-primary" style="width:100%; justify-center:center;">
+              <?= svg_icon('search', 16, 2) ?> Tampilkan Rekap Kehadiran
+            </button>
+          </div>
+        </div>
       </form>
     </div>
 
@@ -2660,39 +2960,150 @@ body::after { content: ''; position: fixed; bottom: -10%; right: -5%; width: 60v
     <?php elseif (!$kelas_rekap): ?>
       <div class="empty-state"><p>Kelas tidak ditemukan atau bukan milik akun guru ini.</p></div>
     <?php else: ?>
-      <div class="card-manage" style="padding:26px">
+      <div class="card-manage" style="padding:28px">
         <div style="display:flex;justify-content:space-between;gap:16px;align-items:flex-start;flex-wrap:wrap">
-          <div><h2><?= e($kelas_rekap['nama_kelas']) ?></h2><p><?= $periode_rekap==='mingguan'?'Rekap Mingguan':'Rekap Bulanan' ?>: <strong><?= e($mulai_rekap) ?></strong> sampai <strong><?= e($akhir_rekap) ?></strong></p><p style="margin-top:8px">Total sesi absensi: <strong><?= (int)$jumlah_sesi_rekap ?></strong></p></div>
+          <div>
+            <h2 style="font-size:22px; margin-bottom:6px;"><?= e($kelas_rekap['nama_kelas']) ?></h2>
+            <p style="font-size:14px; color:var(--sage-600);">
+              <?= $periode_rekap==='mingguan'?'Rekap Mingguan':'Rekap Bulanan' ?>: <strong style="color:var(--sage-800);"><?= date('d M Y', strtotime($mulai_rekap)) ?></strong> s.d. <strong style="color:var(--sage-800);"><?= date('d M Y', strtotime($akhir_rekap)) ?></strong>
+            </p>
+            <p style="margin-top:6px; font-size:13px; color:var(--sage-600);">Total Sesi Dilaksanakan: <strong style="color:var(--sage-900);"><?= (int)$jumlah_sesi_rekap ?> Sesi</strong></p>
+          </div>
+
           <div style="display:flex;gap:10px;flex-wrap:wrap">
-            <a class="btn-primary" href="<?= e($query_rekap_base.'&ekspor_rekap=xlsx') ?>">Download Excel (.xlsx)</a>
-            <a class="btn-primary" style="background:#fff;color:var(--sage-800);border:1px solid var(--sage-100);box-shadow:none" href="<?= e($query_rekap_base.'&ekspor_rekap=csv') ?>">Download CSV</a>
+            <a class="btn-primary" href="<?= e($query_rekap_base.'&ekspor_rekap=xlsx') ?>" style="background:var(--sage-800);">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              Export Excel (.xlsx)
+            </a>
+            <a class="btn-primary" style="background:#fff;color:var(--sage-800);border:1px solid var(--sage-100);box-shadow:none" href="<?= e($query_rekap_base.'&ekspor_rekap=csv') ?>">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              Export CSV
+            </a>
           </div>
         </div>
-        <p style="font-size:12px;margin-top:16px">Catatan: sesi absensi yang batas waktunya telah terlewat dan belum diisi oleh murid akan otomatis terhitung sebagai <strong>Alpa</strong>.</p>
+
+        <div style="margin-top:16px; padding:12px 16px; background:var(--sage-50); border-radius:var(--radius-sm); border:1px solid var(--sage-100); font-size:12.5px; color:var(--sage-800); display:flex; align-items:center; gap:8px;">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+          <span>Sesi absensi yang telah melewati waktu jam selesai dan belum diisi oleh murid akan secara otomatis dihitung sebagai status <strong>Alpa</strong>.</span>
+        </div>
       </div>
+
       <?php if ($jumlah_sesi_rekap === 0): ?>
         <div class="empty-state"><p>Tidak ada sesi absensi untuk kelas dan rentang tanggal tersebut.</p></div>
       <?php elseif (empty($data_rekap)): ?>
         <div class="empty-state"><p>Belum ada murid yang bergabung di kelas ini.</p></div>
       <?php else: ?>
-        <div style="overflow-x:auto;background:#fff;border:1px solid var(--sage-100);border-radius:var(--radius-lg);box-shadow:var(--shadow-sm)">
-          <table style="width:100%;border-collapse:collapse;min-width:850px;font-size:13px">
-            <thead><tr style="background:var(--sage-50);color:var(--sage-800);text-align:left">
-              <th style="padding:14px">Nama Murid</th><th style="padding:14px;text-align:center">Hadir</th><th style="padding:14px;text-align:center">Izin</th><th style="padding:14px;text-align:center">Sakit</th><th style="padding:14px;text-align:center">Alpa</th><th style="padding:14px;text-align:center">Belum Absen</th><th style="padding:14px;text-align:center">Persentase Hadir</th>
-            </tr></thead><tbody>
-              <?php foreach ($data_rekap as $r): ?><tr style="border-top:1px solid var(--sage-50)">
-                <td style="padding:14px;font-weight:700"><?= e($r['nama_murid']) ?></td><td style="padding:14px;text-align:center"><?= (int)$r['hadir'] ?></td><td style="padding:14px;text-align:center"><?= (int)$r['izin'] ?></td><td style="padding:14px;text-align:center"><?= (int)$r['sakit'] ?></td><td style="padding:14px;text-align:center;color:<?= $r['alpa']>0?'var(--red-tx)':'inherit' ?>;font-weight:<?= $r['alpa']>0?'800':'500' ?>"><?= (int)$r['alpa'] ?></td><td style="padding:14px;text-align:center"><?= (int)$r['belum_absen'] ?></td><td style="padding:14px;text-align:center;font-weight:800"><?= number_format($r['persentase'],1,',','.') ?>%</td>
-              </tr><?php endforeach; ?>
+        <div style="overflow-x:auto;background:#fff;border:1px solid var(--sage-100);border-radius:var(--radius-lg);box-shadow:var(--shadow-sm); margin-top:24px;">
+          <table style="width:100%;border-collapse:collapse;min-width:850px;font-size:13.5px">
+            <thead>
+              <tr style="background:var(--sage-50);color:var(--sage-800);text-align:left; border-bottom: 2px solid var(--sage-100);">
+                <th style="padding:16px 20px; font-weight:800;">Nama Murid</th>
+                <th style="padding:16px;text-align:center; font-weight:800;">Hadir</th>
+                <th style="padding:16px;text-align:center; font-weight:800;">Izin</th>
+                <th style="padding:16px;text-align:center; font-weight:800;">Sakit</th>
+                <th style="padding:16px;text-align:center; font-weight:800;">Alpa</th>
+                <th style="padding:16px;text-align:center; font-weight:800;">Belum Absen</th>
+                <th style="padding:16px 20px;text-align:center; font-weight:800;">Persentase Kehadiran</th>
+              </tr>
+            </thead>
+            <tbody>
+              <?php foreach ($data_rekap as $r): ?>
+                <tr style="border-top:1px solid var(--sage-50); transition: background 0.2s;" onmouseover="this.style.background='var(--sage-50)'" onmouseout="this.style.background='transparent'">
+                  <td style="padding:16px 20px;font-weight:700; color:var(--sage-900);"><?= e($r['nama_murid']) ?></td>
+                  <td style="padding:16px;text-align:center;"><span class="badge-status badge-hijau" style="font-size:12px; min-width:32px; justify-content:center;"><?= (int)$r['hadir'] ?></span></td>
+                  <td style="padding:16px;text-align:center;"><span class="badge-status badge-kuning" style="font-size:12px; min-width:32px; justify-content:center;"><?= (int)$r['izin'] ?></span></td>
+                  <td style="padding:16px;text-align:center;"><span class="badge-status badge-biru" style="font-size:12px; min-width:32px; justify-content:center;"><?= (int)$r['sakit'] ?></span></td>
+                  <td style="padding:16px;text-align:center;">
+                    <?php if ($r['alpa'] > 0): ?>
+                      <span class="badge-status badge-merah" style="font-size:12px; min-width:32px; justify-content:center;"><?= (int)$r['alpa'] ?></span>
+                    <?php else: ?>
+                      <span style="color:var(--sage-600); font-weight:500;">0</span>
+                    <?php endif; ?>
+                  </td>
+                  <td style="padding:16px;text-align:center;"><span class="badge-status badge-abu" style="font-size:12px; min-width:32px; justify-content:center;"><?= (int)$r['belum_absen'] ?></span></td>
+                  <td style="padding:16px 20px;text-align:center;">
+                    <?php 
+                      $p = $r['persentase'];
+                      $badge_class = 'badge-hijau';
+                      if ($p < 50) $badge_class = 'badge-merah';
+                      elseif ($p < 80) $badge_class = 'badge-kuning';
+                    ?>
+                    <span class="badge-status <?= $badge_class ?>" style="font-size:13px; font-weight:800; padding:6px 14px;">
+                      <?= number_format($p, 1, ',', '.') ?>%
+                    </span>
+                  </td>
+                </tr>
+              <?php endforeach; ?>
             </tbody>
           </table>
         </div>
       <?php endif; ?>
     <?php endif; ?>
 
-  <!-- ================= HALAMAN TUGAS ================= -->
+  <!-- ================= HALAMAN TUGAS (DESAIN DISESUAIKAN BERANDA) ================= -->
   <?php elseif ($page === 'tugas'): ?>
-    <div class="card-manage">
-      <h2>Buat & Publikasikan Tugas</h2>
+    <?php 
+    $list_tugas = [];
+    $q = mysqli_query($koneksi, "SELECT t.id, t.judul_tugas AS judul, t.deadline, t.kelas_id, k.nama_kelas AS kelas,
+        (SELECT COUNT(*) FROM anggota_kelas ak WHERE ak.kelas_id=t.kelas_id AND COALESCE(ak.status, 'disetujui') = 'disetujui') AS jml_target,
+        (SELECT COUNT(*) FROM pengumpulan_tugas pt WHERE pt.tugas_id=t.id) AS jml_kumpul
+        FROM tugas t JOIN kelas k ON t.kelas_id=k.id WHERE t.guru_id=$user_id ORDER BY t.id DESC");
+    if($q) { while ($r = mysqli_fetch_assoc($q)) $list_tugas[] = $r; }
+
+    $total_tugas = count($list_tugas);
+    $total_pengumpulan = 0;
+    $total_target_murid = 0;
+    foreach ($list_tugas as $tg_item) {
+        $total_pengumpulan += (int)$tg_item['jml_kumpul'];
+        $total_target_murid += (int)$tg_item['jml_target'];
+    }
+    $total_perlu_dinilai = count($notif_tugas_belum_dinilai);
+    ?>
+
+    <div class="beranda-hero">
+      <div>
+        <h1>Manajemen <span>Tugas Siswa</span> <?= svg_icon('file-text', 26, 2) ?></h1>
+        <p>Buat instruksi tugas baru, tentukan batas waktu pengumpulan (deadline), serta pantau status pengumpulan dan berikan nilai kepada siswa.</p>
+      </div>
+      <a href="#form-tugas-section" onclick="document.querySelector('[name=judul_tugas]')?.focus();" class="btn-primary" style="background: #fff; color: var(--sage-900);">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+        Buat Tugas Baru
+      </a>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon"><?= svg_icon('file-text', 24, 2) ?></div>
+        <div class="stat-info">
+          <h3><?= $total_tugas ?></h3>
+          <p>Total Tugas Dipublikasi</p>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background: var(--sage-50); color: var(--sage-800);"><?= svg_icon('upload', 24, 2) ?></div>
+        <div class="stat-info">
+          <h3><?= $total_pengumpulan ?></h3>
+          <p>Total Tugas Dikumpulkan</p>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background: #fff0f0; color: #b42318;"><?= svg_icon('bell', 24, 2) ?></div>
+        <div class="stat-info">
+          <h3><?= $total_perlu_dinilai ?></h3>
+          <p>Tugas Perlu Dinilai</p>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background: var(--nav-yellow); color: var(--sage-800);"><?= svg_icon('users', 24, 2) ?></div>
+        <div class="stat-info">
+          <h3><?= $total_target_murid ?></h3>
+          <p>Target Siswa</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card-manage" id="form-tugas-section">
+      <h2>Buat & Publikasikan Tugas Baru</h2>
       <p>Unggah materi atau berikan instruksi tugas baru kepada siswa (tanggal deadline hanya bisa dipilih ke depan).</p>
       
       <form action="guru.php?page=tugas" method="POST" enctype="multipart/form-data" style="margin-top: 24px;">
@@ -2733,15 +3144,7 @@ body::after { content: ''; position: fixed; bottom: -10%; right: -5%; width: 60v
       </form>
     </div>
 
-    <h3 class="section-title">Daftar Tugas Terkirim</h3>
-    <?php 
-    $list_tugas = [];
-    $q = mysqli_query($koneksi, "SELECT t.id, t.judul_tugas AS judul, t.deadline, k.nama_kelas AS kelas,
-        (SELECT COUNT(*) FROM anggota_kelas ak WHERE ak.kelas_id=t.kelas_id AND COALESCE(ak.status, 'disetujui') = 'disetujui') AS jml_target,
-        (SELECT COUNT(*) FROM pengumpulan_tugas pt WHERE pt.tugas_id=t.id) AS jml_kumpul
-        FROM tugas t JOIN kelas k ON t.kelas_id=k.id WHERE t.guru_id=$user_id ORDER BY t.id DESC");
-    if($q) { while ($r = mysqli_fetch_assoc($q)) $list_tugas[] = $r; }
-    ?>
+    <h3 class="section-title">Daftar Tugas Terkirim (<?= $total_tugas ?>)</h3>
     <?php if (empty($list_tugas)): ?>
       <div class="empty-state"><p>Belum ada tugas yang dipublikasikan.</p></div>
     <?php else: ?>
@@ -2752,16 +3155,20 @@ body::after { content: ''; position: fixed; bottom: -10%; right: -5%; width: 60v
           <p style="display:flex; align-items:center; gap:6px; font-size:13px; color:var(--sage-600); font-weight:600; margin-bottom:4px;"><?= svg_icon('map-pin', 14, 2) ?> Kelas: <?= e($tg['kelas']) ?></p>
           <p style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; font-size:13px; color:var(--sage-600); font-weight:600; margin-bottom:20px;"><?= svg_icon('clock', 14, 2) ?> Deadline: <?= e($tg['deadline'] ?: 'Tanpa Batas') ?> &nbsp;|&nbsp; <?= svg_icon('upload', 14, 2) ?> Kumpul: <strong><?= (int)$tg['jml_kumpul'] ?>/<?= (int)$tg['jml_target'] ?></strong></p>
           
-          <form method="POST" onsubmit="return confirm('Hapus tugas ini?')" style="margin-top:auto;">
-            <input type="hidden" name="aksi" value="hapus_tugas">
-            <input type="hidden" name="tugas_id" value="<?= (int)$tg['id'] ?>">
-            <button type="submit" class="btn-hapus" style="width:100%;">Hapus Tugas</button>
-          </form>
+          <div style="display:flex; gap:8px; margin-top:auto;">
+            <a href="guru.php?page=detail_kelas&id=<?= (int)$tg['kelas_id'] ?>&tab=tugas" class="btn-masuk-kelas" style="font-size:12px; padding:10px 14px; text-decoration:none;">
+              Buka &amp; Nilai
+            </a>
+            <form method="POST" onsubmit="return confirm('Apakah Anda yakin ingin menghapus tugas ini?')" style="display:inline;">
+              <input type="hidden" name="aksi" value="hapus_tugas">
+              <input type="hidden" name="tugas_id" value="<?= (int)$tg['id'] ?>">
+              <button type="submit" class="btn-hapus">Hapus</button>
+            </form>
+          </div>
         </div>
         <?php endforeach; ?>
       </div>
     <?php endif; ?>
-
 
   <!-- ================= HALAMAN PROFIL ================= -->
   <?php elseif ($page === 'profil'): ?>
@@ -2783,7 +3190,6 @@ body::after { content: ''; position: fixed; bottom: -10%; right: -5%; width: 60v
       </form>
     </div>
 
-
   <!-- ================= HALAMAN QUIZ ================= -->
   <?php else: ?>
     <?php
@@ -2794,39 +3200,69 @@ body::after { content: ''; position: fixed; bottom: -10%; right: -5%; width: 60v
         mysqli_stmt_bind_param($sq, 'ii', $kelolaQuizId, $user_id); mysqli_stmt_execute($sq); $quizKelola = mysqli_fetch_assoc(mysqli_stmt_get_result($sq)); mysqli_stmt_close($sq);
         if ($quizKelola) { $ss = mysqli_prepare($koneksi, "SELECT * FROM quiz_soal WHERE quiz_id=? ORDER BY id ASC"); mysqli_stmt_bind_param($ss, 'i', $kelolaQuizId); mysqli_stmt_execute($ss); $rs=mysqli_stmt_get_result($ss); while($rr=mysqli_fetch_assoc($rs)) $soalKelola[]=$rr; mysqli_stmt_close($ss); }
       }
-      $dq = mysqli_query($koneksi, "SELECT q.id,q.judul,q.deskripsi,q.durasi_menit,q.kelas_id,k.nama_kelas,(SELECT COUNT(*) FROM quiz_soal qs WHERE qs.quiz_id=q.id) AS jumlah_soal,(SELECT COUNT(*) FROM quiz_hasil qh WHERE qh.quiz_id=q.id) AS peserta FROM quiz q JOIN kelas k ON k.id=q.kelas_id WHERE q.guru_id=$user_id ORDER BY q.id DESC");
+      $dq = mysqli_query($koneksi, "SELECT q.id,q.judul,q.deskripsi,q.durasi_menit,q.kelas_id,q.published_at,k.nama_kelas,(SELECT COUNT(*) FROM quiz_soal qs WHERE qs.quiz_id=q.id) AS jumlah_soal,(SELECT COUNT(*) FROM quiz_hasil qh WHERE qh.quiz_id=q.id) AS peserta FROM quiz q JOIN kelas k ON k.id=q.kelas_id WHERE q.guru_id=$user_id ORDER BY q.id DESC");
       while($dq && $rr=mysqli_fetch_assoc($dq)) $daftarQuiz[]=$rr;
     ?>
     <div class="card-manage">
-      <h2>Modul Quiziz Pengajar</h2>
-      <p style="margin-bottom:22px">Buat kuis pilihan ganda, tambahkan foto pada soal, dan pantau hasil murid.</p>
+      <div class="card-header" style="margin-bottom:20px;">
+        <h2>Modul Quiziz Pengajar</h2>
+        <p style="font-size:13.5px;color:var(--sage-600);margin-bottom:0">Buat kuis pilihan ganda, tambahkan foto pada soal, dan pantau hasil murid.</p>
+      </div>
       <?php if (!$quizKelola): ?>
-        <h3 style="font-size:16px;color:var(--sage-800);margin-bottom:14px">Buat Quiz Baru</h3>
-        <form method="post" action="guru.php?page=quiz">
-          <input type="hidden" name="aksi" value="buat_quiz"><input type="hidden" name="redirect_page" value="quiz">
-          <div class="form-grid">
-            <div><label class="form-label">Judul Quiz</label><input class="input-elegant" name="judul_quiz" required maxlength="180" placeholder="Contoh: Quiz Basis Data"></div>
-            <div><label class="form-label">Kelas</label><select class="input-elegant" name="kelas_id" required><option value="">-- Pilih kelas --</option><?php foreach($list_kelas as $kls): ?><option value="<?= (int)$kls['id_kelas'] ?>"><?= e($kls['nama_kelas']) ?></option><?php endforeach; ?></select></div>
-          </div>
-          <div class="form-grid">
-            <div><label class="form-label">Durasi (menit)</label><input class="input-elegant" type="number" name="durasi_menit" min="1" max="300" value="15" required></div>
-            <div><label class="form-label">Deskripsi (opsional)</label><input class="input-elegant" name="deskripsi_quiz" placeholder="Petunjuk atau materi quiz"></div>
-          </div>
-          <button class="btn-primary" type="submit">+ Buat Quiz</button>
-        </form>
-        <?php if (!$daftarQuiz): ?><div class="empty-state" style="margin-top:22px"><p>Belum ada quiz. Buat quiz pertamamu di atas.</p></div><?php else: ?>
-          <h3 style="font-size:16px;color:var(--sage-800);margin:30px 0 14px">Quiz yang Sudah Dibuat</h3>
-          <div style="display:grid;gap:14px">
-          <?php foreach($daftarQuiz as $qz): ?><div style="background:#fff;border:1px solid var(--sage-100);border-radius:16px;padding:18px;display:flex;justify-content:space-between;gap:14px;align-items:center;flex-wrap:wrap">
-            <div><strong style="color:var(--sage-800)"><?= e($qz['judul']) ?></strong><p style="margin-top:5px"><?= e($qz['nama_kelas']) ?> · <?= (int)$qz['jumlah_soal'] ?> soal · <?= (int)$qz['durasi_menit'] ?> menit · <?= (int)$qz['peserta'] ?> peserta</p></div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn-primary" style="padding:9px 15px" href="guru.php?page=quiz&kelola_quiz=<?= (int)$qz['id'] ?>">Kelola Soal</a><a class="btn-primary" style="padding:9px 15px;background:var(--sage-800)" href="quiziz.php?id=<?= (int)$qz['id'] ?>">Pratinjau</a><form method="post" onsubmit="return confirm('Hapus quiz beserta semua soal dan hasilnya?')"><input type="hidden" name="aksi" value="hapus_quiz"><input type="hidden" name="quiz_id" value="<?= (int)$qz['id'] ?>"><button class="btn-primary" style="padding:9px 15px;background:#B42318" type="submit">Hapus</button></form></div>
-          </div><?php endforeach; ?>
-          </div>
-        <?php endif; ?>
+        <div class="card-section">
+          <h3 style="font-size:16px;color:var(--sage-800);margin-bottom:6px">Buat Quiz Baru</h3>
+          <p style="font-size:13px;color:var(--sage-600);margin-bottom:14px">Quiz dibuat sebagai draft. Setelah soal ditambahkan, klik <strong>Selesai &amp; Publikasikan</strong> agar murid bisa mengerjakan.</p>
+          <form method="post" action="guru.php?page=quiz">
+            <input type="hidden" name="aksi" value="buat_quiz"><input type="hidden" name="redirect_page" value="quiz">
+            <div class="form-grid">
+              <div><label class="form-label">Judul Quiz</label><input class="input-elegant" name="judul_quiz" required maxlength="180" placeholder="Contoh: Quiz Basis Data"></div>
+              <div><label class="form-label">Kelas</label><select class="input-elegant" name="kelas_id" required><option value="">-- Pilih kelas --</option><?php foreach($list_kelas as $kls): ?><option value="<?= (int)$kls['id_kelas'] ?>"><?= e($kls['nama_kelas']) ?></option><?php endforeach; ?></select></div>
+            </div>
+            <div class="form-grid">
+              <div><label class="form-label">Durasi (menit)</label><input class="input-elegant" type="number" name="durasi_menit" min="1" max="300" value="15" required></div>
+              <div><label class="form-label">Deskripsi (opsional)</label><input class="input-elegant" name="deskripsi_quiz" placeholder="Petunjuk atau materi quiz"></div>
+            </div>
+            <button class="btn-primary" type="submit">+ Buat Quiz</button>
+          </form>
+          <?php if (!$daftarQuiz): ?><div class="empty-state" style="margin-top:22px"><p>Belum ada quiz. Buat quiz pertamamu di atas.</p></div><?php else: ?>
+            <h3 style="font-size:16px;color:var(--sage-800);margin:30px 0 14px">Quiz yang Sudah Dibuat</h3>
+            <div style="display:grid;gap:14px">
+            <?php foreach($daftarQuiz as $qz): $isPub = !empty($qz['published_at']); ?><div style="background:#fff;border:1px solid var(--sage-100);border-radius:16px;padding:18px;display:flex;justify-content:space-between;gap:14px;align-items:center;flex-wrap:wrap">
+              <div>
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><strong style="color:var(--sage-800)"><?= e($qz['judul']) ?></strong><span class="badge-status <?= $isPub ? 'badge-hijau' : 'badge-kuning' ?>"><?= $isPub ? 'Dipublikasikan' : 'Draft' ?></span></div>
+                <p style="margin-top:5px"><?= e($qz['nama_kelas']) ?> · <?= (int)$qz['jumlah_soal'] ?> soal · <?= (int)$qz['durasi_menit'] ?> menit · <?= (int)$qz['peserta'] ?> peserta</p>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn-primary" style="padding:9px 15px" href="guru.php?page=quiz&kelola_quiz=<?= (int)$qz['id'] ?>">Kelola Soal</a><a class="btn-primary" style="padding:9px 15px;background:var(--sage-800)" href="quiziz.php?id=<?= (int)$qz['id'] ?>">Pratinjau</a><?php if (!$isPub && (int)$qz['jumlah_soal'] > 0): ?><form method="post" onsubmit="return confirm('Publikasikan quiz ini sekarang? Murid di kelas akan bisa mengerjakannya.')"><input type="hidden" name="aksi" value="publikasikan_quiz"><input type="hidden" name="quiz_id" value="<?= (int)$qz['id'] ?>"><button class="btn-primary" style="padding:9px 15px" type="submit">Publikasikan</button></form><?php endif; ?><form method="post" onsubmit="return confirm('Hapus quiz beserta semua soal dan hasilnya?')"><input type="hidden" name="aksi" value="hapus_quiz"><input type="hidden" name="quiz_id" value="<?= (int)$qz['id'] ?>"><button class="btn-primary" style="padding:9px 15px;background:#B42318" type="submit">Hapus</button></form></div>
+            </div><?php endforeach; ?>
+            </div>
+          <?php endif; ?>
+        </div>
       <?php elseif (!$quizKelola): ?>
         <div class="alert error">Quiz tidak ditemukan atau bukan milik akun guru ini.</div><a class="btn-primary" href="guru.php?page=quiz">Kembali ke daftar quiz</a>
       <?php else: ?>
-        <div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:22px"><div><h3 style="font-size:20px;color:var(--sage-800)"><?= e($quizKelola['judul']) ?></h3><p><?= e($quizKelola['nama_kelas']) ?> · <?= (int)$quizKelola['durasi_menit'] ?> menit</p></div><a class="btn-primary" href="guru.php?page=quiz"><?= svg_icon('arrow-left', 15, 2) ?> Daftar Quiz</a></div>
+        <?php
+          $quizPublished = !empty($quizKelola['published_at']);
+          $jumlahSoal = count($soalKelola);
+          $bisaPublikasi = $jumlahSoal > 0;
+        ?>
+        <div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:22px">
+          <div>
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+              <h3 style="font-size:20px;color:var(--sage-800)"><?= e($quizKelola['judul']) ?></h3>
+              <span class="badge-status <?= $quizPublished ? 'badge-hijau' : 'badge-kuning' ?>"><?= $quizPublished ? 'Sudah dipublikasikan' : 'Draft — belum tampil ke murid' ?></span>
+            </div>
+            <p><?= e($quizKelola['nama_kelas']) ?> · <?= (int)$quizKelola['durasi_menit'] ?> menit · <?= $jumlahSoal ?> soal</p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <a class="btn-primary" href="quiziz.php?id=<?= (int)$quizKelola['id'] ?>">Pratinjau</a>
+            <a class="btn-primary" href="guru.php?page=quiz"><?= svg_icon('arrow-left', 15, 2) ?> Daftar Quiz</a>
+          </div>
+        </div>
+        <?php if (!$quizPublished): ?>
+          <div class="alert info" style="margin-bottom:22px">Quiz ini masih <strong>draft</strong>. Tambahkan minimal satu soal, lalu klik <strong>Selesai &amp; Publikasikan Quiz</strong> di bagian bawah agar murid bisa mengerjakannya.</div>
+        <?php else: ?>
+          <div class="alert" style="margin-bottom:22px">Quiz sudah <strong>dipublikasikan</strong>. Murid di kelas <?= e($quizKelola['nama_kelas']) ?> sudah bisa melihat dan mengerjakan quiz ini.</div>
+        <?php endif; ?>
         <form method="post" enctype="multipart/form-data" action="guru.php?page=quiz&kelola_quiz=<?= (int)$quizKelola['id'] ?>" style="background:#F4F7F5;border:1px solid var(--sage-100);border-radius:16px;padding:22px;margin-bottom:24px">
           <input type="hidden" name="aksi" value="tambah_soal_quiz"><input type="hidden" name="quiz_id" value="<?= (int)$quizKelola['id'] ?>">
           <h3 style="font-size:16px;color:var(--sage-800);margin-bottom:16px">Tambah Soal</h3>
@@ -2840,14 +3276,31 @@ body::after { content: ''; position: fixed; bottom: -10%; right: -5%; width: 60v
           <button class="btn-primary" type="submit">+ Simpan Soal</button>
         </form>
         <script>document.getElementById('gambarSoal')?.addEventListener('change',function(){const f=this.files&&this.files[0],img=document.getElementById('previewGambarSoal');if(!f){img.style.display='none';img.removeAttribute('src');return;}if(!f.type.startsWith('image/')){alert('Pilih file gambar.');this.value='';img.style.display='none';return;}img.src=URL.createObjectURL(f);img.style.display='block';});</script>
-        <h3 style="font-size:16px;color:var(--sage-800);margin-bottom:14px">Daftar Soal (<?= count($soalKelola) ?>)</h3>
-        <?php if (!$soalKelola): ?><div class="empty-state"><p>Belum ada soal. Tambahkan soal di atas.</p></div><?php else: ?>
+        <h3 id="daftar-soal" style="font-size:16px;color:var(--sage-800);margin-bottom:14px">Daftar Soal (<?= $jumlahSoal ?>)</h3>
+        <?php if (!$soalKelola): ?><div class="empty-state"><p>Belum ada soal. Tambahkan soal di atas, lalu publikasikan quiz.</p></div><?php else: ?>
           <div style="display:grid;gap:14px">
           <?php foreach($soalKelola as $i=>$so): ?><div style="border:1px solid var(--sage-100);border-radius:14px;padding:18px;background:#fff"><div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><strong><?= ($i+1) ?>. <?= e($so['pertanyaan']) ?></strong><form method="post" onsubmit="return confirm('Hapus soal ini?')"><input type="hidden" name="aksi" value="hapus_soal_quiz"><input type="hidden" name="quiz_id" value="<?= (int)$quizKelola['id'] ?>"><input type="hidden" name="soal_id" value="<?= (int)$so['id'] ?>"><button type="submit" class="btn-primary" style="padding:7px 12px;background:#B42318">Hapus</button></form></div>
             <?php if(!empty($so['gambar'])): ?><img src="<?= e($so['gambar']) ?>" alt="Foto soal" style="display:block;max-width:100%;max-height:260px;margin:12px 0;border-radius:10px;border:1px solid var(--sage-100)"><?php endif; ?>
             <p style="font-size:13px;color:var(--sage-600);margin-top:10px">A. <?= e($so['opsi_a']) ?> · B. <?= e($so['opsi_b']) ?> · C. <?= e($so['opsi_c']) ?> · D. <?= e($so['opsi_d']) ?></p><p style="margin-top:8px;font-size:12px;font-weight:800;color:var(--sage-600)">Kunci: <?= e($so['kunci']) ?></p></div><?php endforeach; ?>
           </div>
         <?php endif; ?>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:26px;padding-top:22px;border-top:1px solid var(--sage-100)">
+          <a class="btn-primary" style="background:var(--sage-800)" href="guru.php?page=quiz"><?= svg_icon('arrow-left', 15, 2) ?> Kembali ke Daftar Quiz</a>
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+            <?php if (!$quizPublished): ?>
+              <?php if (!$bisaPublikasi): ?><small style="color:var(--sage-600);font-weight:600">Tambahkan minimal 1 soal untuk mempublikasikan.</small><?php endif; ?>
+              <form method="post" onsubmit="return confirm('Publikasikan quiz ini sekarang? Murid di kelas akan bisa mengerjakannya.')">
+                <input type="hidden" name="aksi" value="publikasikan_quiz"><input type="hidden" name="quiz_id" value="<?= (int)$quizKelola['id'] ?>">
+                <button class="btn-primary" type="submit" <?= $bisaPublikasi ? '' : 'disabled' ?> style="<?= $bisaPublikasi ? '' : 'opacity:.55;cursor:not-allowed;' ?>">Selesai &amp; Publikasikan Quiz</button>
+              </form>
+            <?php else: ?>
+              <form method="post" onsubmit="return confirm('Jadikan quiz ini draft? Murid tidak bisa mengerjakannya sampai dipublikasikan lagi.')">
+                <input type="hidden" name="aksi" value="draftkan_quiz"><input type="hidden" name="quiz_id" value="<?= (int)$quizKelola['id'] ?>">
+                <button class="btn-primary" type="submit" style="background:#8A6D1F">Jadikan Draft</button>
+              </form>
+            <?php endif; ?>
+          </div>
+        </div>
       <?php endif; ?>
     </div>
   <?php endif; ?>
@@ -2912,3 +3365,4 @@ window.addEventListener('click', function(e) {
 <script src="assets/js/sl-dialog.js"></script>
 </body>
 </html>
+```[cite: 1]

@@ -380,13 +380,17 @@ $inKelas = $kelasDisetujui ? implode(',', $kelasDisetujui) : '0';
 $statTugas = 0; $statQuiz = 0;
 if ($inKelas !== '0') {
     $statTugas = (int)(mysqli_fetch_assoc(mysqli_query($koneksi, "SELECT COUNT(*) jml FROM tugas WHERE kelas_id IN ($inKelas)"))['jml'] ?? 0);
-    $statQuiz = (int)(mysqli_fetch_assoc(mysqli_query($koneksi, "SELECT COUNT(*) jml FROM quiz WHERE kelas_id IN ($inKelas)"))['jml'] ?? 0);
+    $statQuiz = (int)(mysqli_fetch_assoc(mysqli_query($koneksi, "SELECT COUNT(*) jml FROM quiz WHERE kelas_id IN ($inKelas) AND published_at IS NOT NULL"))['jml'] ?? 0);
 }
 
 $notifikasi = [];
 // 1. Ambil Notifikasi Tugas & Kuis dari kelas
 if ($inKelas !== '0') {
+<<<<<<< HEAD
     $r = mysqli_query($koneksi, "SELECT t.id, t.judul_tugas AS judul, 'tugas' AS tipe, t.created_at AS tanggal, COALESCE(t.deskripsi, '') AS isi FROM tugas t WHERE t.kelas_id IN ($inKelas) UNION ALL SELECT q.id, q.judul AS judul, 'quiz' AS tipe, q.created_at AS tanggal, COALESCE(q.deskripsi, '') AS isi FROM quiz q WHERE q.kelas_id IN ($inKelas)");
+=======
+    $r = mysqli_query($koneksi, "SELECT judul_tugas as judul, 'tugas' as tipe, created_at as tanggal, '' as isi FROM tugas WHERE kelas_id IN ($inKelas) UNION SELECT judul, 'quiz' as tipe, created_at as tanggal, '' as isi FROM quiz WHERE kelas_id IN ($inKelas) AND published_at IS NOT NULL");
+>>>>>>> 685473ce73750e8cbfcbbec5be4e82d819682c21
     if ($r) {
         while ($x = mysqli_fetch_assoc($r)) {
             $x['kunci'] = notifikasi_kunci($x['tipe'], $x['id']);
@@ -1732,7 +1736,7 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:12px;bor
         FROM quiz q 
         JOIN kelas k ON k.id=q.kelas_id 
         LEFT JOIN quiz_hasil qh ON qh.quiz_id=q.id AND qh.user_id=? 
-        WHERE q.kelas_id IN ($inKelas) 
+        WHERE q.kelas_id IN ($inKelas) AND q.published_at IS NOT NULL 
         ORDER BY q.id DESC
     ", 'i', [$uid]) : []; 
     ?>

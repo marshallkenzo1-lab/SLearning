@@ -114,6 +114,7 @@ $__schema = [
         judul VARCHAR(180) NOT NULL,
         deskripsi TEXT NULL,
         durasi_menit INT NOT NULL DEFAULT 30,
+        published_at DATETIME NULL DEFAULT NULL,
         created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
         KEY guru_id (guru_id),
         KEY kelas_id (kelas_id)
@@ -184,6 +185,14 @@ foreach ($__schema as $__sql) {
    2. TAMBAH KOLOM YANG BELUM ADA (untuk tabel lama)
    Format: tabel => [nama_kolom => definisi]
    ========================= */
+// Deteksi apakah kolom published_at baru akan dibuat. Quiz lama yang sudah
+// punya soal otomatis dianggap sudah dipublikasikan agar tidak hilang dari murid.
+$__quizPubBaru = false;
+$__cekQuizPub = @mysqli_query($koneksi, "SHOW COLUMNS FROM quiz LIKE 'published_at'");
+if ($__cekQuizPub && mysqli_num_rows($__cekQuizPub) === 0) {
+    $__quizPubBaru = true;
+}
+
 $__kolom = [
     'login' => [
         'nis'                => "VARCHAR(30) NULL UNIQUE",
@@ -207,6 +216,8 @@ $__kolom = [
     ],
     'quiz' => [
         'durasi_menit' => "INT NOT NULL DEFAULT 30",
+        'deskripsi'    => "TEXT NULL",
+        'published_at' => "DATETIME NULL DEFAULT NULL",
     ],
     'quiz_soal' => [
         'gambar' => "VARCHAR(255) NULL",
@@ -222,6 +233,11 @@ foreach ($__kolom as $__tabel => $__definisi) {
             @mysqli_query($koneksi, "ALTER TABLE `$__tabel` ADD COLUMN `$__nama` $__def");
         }
     }
+}
+
+// Backfill sekali saja: quiz lama yang sudah memiliki soal dianggap published.
+if ($__quizPubBaru) {
+    @mysqli_query($koneksi, "UPDATE quiz q SET q.published_at = q.created_at WHERE q.published_at IS NULL AND EXISTS (SELECT 1 FROM quiz_soal qs WHERE qs.quiz_id = q.id)");
 }
 
 /* =========================
@@ -244,4 +260,5 @@ foreach ($__kolom as $__tabel => $__definisi) {
  }
 
 unset($__schema, $__sql, $__kolom, $__tabel, $__definisi, $__nama, $__def,
-      $__cek, $__jt, $__rowJenis, $__lt, $__rowLevel, $__et, $__rowEmail, $__rowEmail_tmp, $__taDefault, $taDefault);
+      $__cek, $__jt, $__rowJenis, $__lt, $__rowLevel, $__et, $__rowEmail, $__rowEmail_tmp, $__taDefault, $taDefault,
+      $__quizPubBaru, $__cekQuizPub);

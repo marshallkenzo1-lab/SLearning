@@ -66,7 +66,7 @@ $tugas=[]; $s=mysqli_prepare($koneksi,"SELECT t.id,t.judul_tugas AS judul,t.dead
 mysqli_stmt_bind_param($s,'ii',$uid,$kelas_id); mysqli_stmt_execute($s);
 $rr=mysqli_stmt_get_result($s); while($r=mysqli_fetch_assoc($rr))$tugas[$r['id']]=$r; mysqli_stmt_close($s);
 
-$quiz=[]; $q=mysqli_query($koneksi,"SELECT q.id,q.judul,q.deskripsi,q.durasi_menit,(SELECT COUNT(*) FROM quiz_soal qs WHERE qs.quiz_id=q.id) AS jml,qh.skor,qh.dikerjakan_at FROM quiz q LEFT JOIN quiz_hasil qh ON qh.quiz_id=q.id AND qh.user_id=$uid WHERE q.kelas_id=$kelas_id ORDER BY q.id DESC");
+$quiz=[]; $q=mysqli_query($koneksi,"SELECT q.id,q.judul,q.deskripsi,q.durasi_menit,(SELECT COUNT(*) FROM quiz_soal qs WHERE qs.quiz_id=q.id) AS jml,qh.skor,qh.dikerjakan_at FROM quiz q LEFT JOIN quiz_hasil qh ON qh.quiz_id=q.id AND qh.user_id=$uid WHERE q.kelas_id=$kelas_id AND q.published_at IS NOT NULL ORDER BY q.id DESC");
 while($q&&$r=mysqli_fetch_assoc($q))$quiz[]=$r;
 
 $absen=[]; $q=mysqli_query($koneksi,"SELECT a.id,a.judul_absensi,a.tanggal,a.jam_mulai,a.jam_selesai,ah.status,ah.waktu FROM absensi a LEFT JOIN absensi_hadir ah ON ah.absensi_id=a.id AND ah.user_id=$uid WHERE a.kelas_id=$kelas_id ORDER BY a.tanggal DESC,a.id DESC");
@@ -127,7 +127,7 @@ if($tugas_dibuka&&!isset($tugas[$tugas_dibuka]))$tugas_dibuka=0;
       <?php else: ?><div class="quiz-grid"><?php foreach($quiz as $z): $done=!empty($z['dikerjakan_at']); ?>
         <article class="quiz-card"><div class="quiz-top"><span class="quiz-label"><?= (int)$z['jml'] ?> SOAL</span><span class="quiz-time"><?= svg_icon('clock',13) ?> <?= (int)$z['durasi_menit'] ?> mnt</span></div>
         <h3><?= e($z['judul']) ?></h3><p><?= $z['deskripsi']?e(mb_strimwidth($z['deskripsi'],0,80,'...')):'Kerjakan dengan teliti sebelum waktu habis.' ?></p>
-        <div class="quiz-bottom"><span><?= $done?'Skor <strong>'.(int)$z['skor'].'</strong>':'Belum dikerjakan' ?></span><a class="link-more" href="quiziz.php?id=<?= (int)$z['id'] ?>"><?= $done?'Lihat hasil':'Kerjakan' ?> <?= svg_icon('arrow-right',14) ?></a></div></article>
+        <div class="quiz-bottom"><span><?= $done?'Skor <strong>'.(int)$z['skor'].'</strong>':'Belum dikerjakan' ?></span><a class="link-more" href="<?= $done ? 'murid.php?page=quiz' : 'quiziz_murid.php?id='.(int)$z['id'] ?>"><?= $done?'Lihat hasil':'Kerjakan' ?> <?= svg_icon('arrow-right',14) ?></a></div></article>
       <?php endforeach; ?></div><?php endif; ?>
     </section>
   </div>
@@ -145,7 +145,7 @@ if($tugas_dibuka&&!isset($tugas[$tugas_dibuka]))$tugas_dibuka=0;
       <a href="murid.php#kelas" class="btn btn-yellow btn-sm btn-block" style="margin-top:12px"><?= svg_icon('arrow-left',14) ?> Semua Kelasku</a></div>
   </aside></div>
 </div></main>
-<footer class="mini"><div class="container"><div class="footer-inner"><span>© <?= date('Y') ?> <strong>SLearning</strong> — <?= e($kelas['nama_kelas']) ?></span><span><a href="murid.php">Dashboard</a> • <a href="quiziz.php">Quiziz</a></span></div></div></footer>
+<footer class="mini"><div class="container"><div class="footer-inner"><span>© <?= date('Y') ?> <strong>SLearning</strong> — <?= e($kelas['nama_kelas']) ?></span><span><a href="murid.php">Dashboard</a> • <a href="murid.php?page=quiz">Quiziz</a></span></div></div></footer>
 <script>(function(){var b=document.getElementById('burger'),r=document.getElementById('navRight');if(b&&r){b.addEventListener('click',function(){r.classList.toggle('open');});}})();</script>
 <script src="assets/js/sl-dialog.js"></script>
 </body>
