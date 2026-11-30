@@ -1,5 +1,5 @@
 <?php
-// SLearning — Tentang Kami (Kelompok 7, SMK Negeri 7 Batam)
+// SLearning — Tentang Kami (Kelompok 1, SMK Negeri 7 Batam)
 // Halaman publik: profil kelompok + cerita singkat proyek.
 // Foto anggota otomatis terpakai bila file tersedia di assets/img/anggota/.
 date_default_timezone_set('Asia/Jakarta');
@@ -30,7 +30,7 @@ function inisial_dua(string $nama): string {
     $parts = preg_split('/\s+/', trim($nama));
     $ini = strtoupper(substr($parts[0] ?? '', 0, 1));
     if (count($parts) > 1) $ini .= strtoupper(substr($parts[1], 0, 1));
-    return $ini !== '' ? $ini : 'K7';
+    return $ini !== '' ? $ini : 'K1';
 }
 ?>
 <!DOCTYPE html>
@@ -38,8 +38,8 @@ function inisial_dua(string $nama): string {
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Tentang Kami — Kelompok 7 | SLearning</title>
-<meta name="description" content="Kelompok 7 SMK Negeri 7 Batam: lima siswa di balik SLearning, platform quiz dan pengumpulan tugas dalam satu halaman.">
+<title>Tentang Kami — Kelompok 1 | SLearning</title>
+<meta name="description" content="Kelompok 1 SMK Negeri 7 Batam: lima siswa di balik SLearning, platform quiz dan pengumpulan tugas dalam satu halaman.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -275,13 +275,13 @@ footer{background:linear-gradient(0deg,var(--nav-yellow) 0%,#FFF8D6 100%);border
   <section class="hero">
     <div class="container hero-inner">
       <div class="rise">
-        <span class="badge"><span class="badge-dot"></span> Tentang kami • Kelompok 7</span>
+        <span class="badge"><span class="badge-dot"></span> Tentang kami • Kelompok 1</span>
         <h1>Lima siswa, satu<br>ruang belajar yang <span class="hl">lebih rapi.</span></h1>
-        <p class="lead">SLearning adalah proyek kelompok 7 untuk SMK Negeri 7 Batam. Kami menggabungkan quiz dan pengumpulan tugas ke dalam satu halaman, supaya tidak ada lagi tautan yang hilang di grup chat.</p>
+        <p class="lead">SLearning adalah proyek kelompok 1 untuk SMK Negeri 7 Batam. Kami menggabungkan quiz dan pengumpulan tugas ke dalam satu halaman, supaya tidak ada lagi tautan yang hilang di grup chat.</p>
       </div>
       <div class="hero-mark rise d1" aria-hidden="true">
         <div class="mark-top"><span>Kelompok</span><span><?= date('Y') ?></span></div>
-        <div class="mark-num">07</div>
+        <div class="mark-num">01</div>
         <div class="mark-foot">
           <p>SMK Negeri 7 Batam<br>Batam • Kepulauan Riau</p>
           <span class="mark-count">5 Anggota</span>
@@ -291,7 +291,7 @@ footer{background:linear-gradient(0deg,var(--nav-yellow) 0%,#FFF8D6 100%);border
     <div class="container">
       <dl class="factbar rise d2">
         <div class="fact"><dt>Proyek</dt><dd>SLearning</dd></div>
-        <div class="fact"><dt>Kelompok</dt><dd>07</dd></div>
+        <div class="fact"><dt>Kelompok</dt><dd>01</dd></div>
         <div class="fact"><dt>Anggota</dt><dd>5 orang</dd></div>
         <div class="fact"><dt>Sekolah</dt><dd>SMK Negeri 7 Batam</dd></div>
         <div class="fact"><dt>Tahun</dt><dd><?= date('Y') ?></dd></div>
@@ -314,7 +314,7 @@ footer{background:linear-gradient(0deg,var(--nav-yellow) 0%,#FFF8D6 100%);border
           <p class="lead">Tautan quiz berpindah dari grup chat ke catatan, lalu hilang saat paling dibutuhkan. Tugas menumpuk di tempat berbeda dengan tenggat yang mudah terlewat.</p>
           <p>SLearning menempatkan keduanya di satu alur: guru menyiapkan kelas, quiz, dan tugas; murid mengerjakan, mengumpulkan, lalu melihat hasilnya di halaman yang sama. Tidak perlu berpindah aplikasi atau menanyakan ulang tautan di grup.</p>
           <p>Halaman ini kami buat sebagai penutup tugas kelompok: siapa yang mengerjakan, dan apa yang sebenarnya ingin kami selesaikan.</p>
-          <span class="sign"><i></i> Kelompok 7 • SMK Negeri 7 Batam</span>
+          <span class="sign"><i></i> Kelompok 1 • SMK Negeri 7 Batam</span>
         </div>
         <ul class="feature-list">
           <li>
@@ -375,7 +375,7 @@ footer{background:linear-gradient(0deg,var(--nav-yellow) 0%,#FFF8D6 100%);border
         <div>
           <span class="eyebrow">Terima kasih</span>
           <h2>Belajar lebih rapi dimulai dari satu halaman.</h2>
-          <p>Dikembangkan oleh kelompok 7 SMK Negeri 7 Batam, dengan bimbingan guru pembimbing Debby Fransurya.</p>
+          <p>Dikembangkan oleh kelompok 1 SMK Negeri 7 Batam, dengan bimbingan guru pembimbing Debby Fransurya.</p>
         </div>
         <div class="actions">
           <a class="btn btn-cream" href="login.php">Coba SLearning</a>
@@ -393,7 +393,7 @@ footer{background:linear-gradient(0deg,var(--nav-yellow) 0%,#FFF8D6 100%);border
         <span class="foot-mark">
           <img src="assets/img/logo-slearning.png" alt="Logo SLearning" width="40" height="40">
         </span>
-        <div><strong>SLearning</strong><small>SMK Negeri 7 Batam, Kelompok 7</small></div>
+        <div><strong>SLearning</strong><small>SMK Negeri 7 Batam, Kelompok 1</small></div>
       </div>
       <nav class="foot-links" aria-label="Navigasi footer">
         <a href="index.php">Beranda</a>
