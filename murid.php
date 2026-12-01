@@ -491,17 +491,28 @@ button:disabled { cursor: not-allowed; }
 .header-top { display: flex; justify-content: space-between; align-items: center; max-width: 1200px; margin: 0 auto; padding: 0 32px 16px; }
 .logo-container { display: flex; align-items: center; gap: 16px; }
 
-/* Avatar Murid */
-.murid-avatar-link { display: flex; align-items: center; justify-content: center; text-decoration: none; transition: transform 0.2s ease; }
-.murid-avatar-link:hover { transform: scale(1.05); }
-.murid-avatar { width: 42px; height: 42px; border-radius: 12px; object-fit: cover; border: 2px solid var(--sage-300); background-color: var(--sage-50); }
-.murid-avatar-placeholder { width: 42px; height: 42px; border-radius: 12px; background-color: var(--sage-100); color: var(--sage-800); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 16px; border: 2px solid var(--sage-300); }
+/* Chip profil di kanan header (sama dengan guru.php & waka.php) */
+.header-icons > .profile-chip { display: flex; align-items: center; gap: 10px; padding: 5px 12px 5px 5px; border-radius: 999px; background: #FFFFFF; border: 1px solid var(--sage-50); box-shadow: var(--shadow-sm); }
+.header-icons > .profile-chip:hover { background: #FFFFFF; border-color: var(--sage-100); transform: translateY(-2px); }
+.profile-chip-avatar { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; border: 2px solid var(--sage-100); background: var(--sage-50); flex-shrink: 0; }
+span.profile-chip-avatar { display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800; color: var(--sage-800); letter-spacing: 0.02em; }
+.profile-chip-text { display: flex; flex-direction: column; line-height: 1.25; min-width: 0; text-align: left; }
+.profile-chip-text strong { font-size: 13px; font-weight: 800; color: var(--sage-800); max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.profile-chip-text small { font-size: 10.5px; font-weight: 700; color: var(--sage-500); text-transform: uppercase; letter-spacing: 0.06em; }
+.profile-chip-chevron { width: 14px !important; height: 14px !important; color: var(--sage-300); flex-shrink: 0; }
+
+/* Foto profil di halaman pengaturan */
+.profile-photo-row { display: flex; align-items: center; gap: 20px; margin-bottom: 28px; padding: 20px; background: var(--sage-body); border: 1px dashed var(--sage-100); border-radius: var(--radius-md); }
+.profile-avatar-lg { width: 88px; height: 88px; border-radius: 24px; object-fit: cover; border: 3px solid #FFFFFF; box-shadow: var(--shadow-md); background: var(--sage-50); flex-shrink: 0; }
+span.profile-avatar-lg { display: flex; align-items: center; justify-content: center; font-size: 28px; font-weight: 800; color: var(--sage-800); background: var(--sage-100); }
+.profile-photo-field { flex: 1; min-width: 0; }
+.profile-photo-field input[type="file"] { max-width: 100%; background: #FFFFFF; }
 
 .logo { display: flex; align-items: center; gap: 10px; text-decoration: none; font-size: 22px; font-weight: 800; color: var(--sage-800); letter-spacing: -0.5px; }
 .logo .logo-mark { display:flex; align-items:center; flex-shrink:0; }
 .logo .logo-mark img { width:34px; height:34px; object-fit:contain; }
 
-.header-icons { display: flex; align-items: center; gap: 24px; }
+.header-icons { display: flex; align-items: center; gap: 14px; }
 .header-icons a { color: var(--sage-600); transition: all 0.3s ease; position: relative; display: flex; align-items: center; text-decoration: none; background: #FFFFFF; padding: 10px; border-radius: 50%; border: 1px solid var(--sage-50); box-shadow: var(--shadow-sm); }
 .header-icons a:hover { color: var(--sage-900); background: var(--sage-50); transform: translateY(-2px); border-color: var(--sage-100); }
 .header-icons svg { width: 20px; height: 20px; }
@@ -832,7 +843,7 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:12px;bor
 .tugas-upload-note { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 10px 0 0; font-size: 11.5px; color: var(--sage-600); font-weight: 600; }
 .tugas-locked { display: inline-flex; align-items: center; gap: 6px; margin: 12px 0 0; font-size: 12px; font-weight: 700; color: var(--red-tx); background: var(--red-bg); border: 1px solid var(--red-bd); border-radius: 10px; padding: 10px 13px; }
 
-@media(max-width:768px){.header-top{padding:14px 20px;flex-wrap:wrap;gap:16px}.nav-tabs{padding:0 16px}.container{padding:0 13px}.card{padding:18px}.murid-hero{padding:32px 26px;flex-direction:column;align-items:flex-start}.murid-hero-date{position:relative;top:0;right:0;display:inline-flex;margin-bottom:18px}.murid-hero-content{margin:0 auto}.murid-hero h1{font-size:28px}.beranda-grid{grid-template-columns:1fr}.panel-section{padding:22px}.kelas-hero{padding:28px 24px}.kelas-hero h1{font-size:26px}.kelas-hero-top{flex-wrap:wrap}.kelas-hero-mark{display:none}.kkm-card{grid-template-columns:1fr;padding:24px;gap:18px}.tugas-section{padding:22px}.tugas-section-head{flex-direction:column}.tugas-badges{justify-content:flex-start}.kehadiran-panel{padding:22px}.kehadiran-head{flex-direction:column}.kehadiran-grid{grid-template-columns:1fr 1fr}.tugas-accordion summary{padding:16px}.tugas-accordion-body{padding:14px 16px 18px}.tugas-accordion-right{width:100%;justify-content:space-between}.tugas-upload-form input[type="file"]{min-width:100%}.notice-summary{grid-template-columns:1fr;gap:12px}.notice-toolbar{grid-template-columns:1fr;gap:12px}.tugas-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.notice-card{flex-direction:column;gap:14px;padding:18px}.notice-head{flex-direction:column;gap:12px}.notice-foot .notice-link{width:auto}.notice-body{padding:10px 14px}.join-modal-actions{grid-template-columns:1fr}.kelas-list{grid-template-columns:1fr}}
+@media(max-width:768px){.header-top{padding:14px 20px;flex-wrap:wrap;gap:16px}.nav-tabs{padding:0 16px}.container{padding:0 13px}.card{padding:18px}.murid-hero{padding:32px 26px;flex-direction:column;align-items:flex-start}.murid-hero-date{position:relative;top:0;right:0;display:inline-flex;margin-bottom:18px}.murid-hero-content{margin:0 auto}.murid-hero h1{font-size:28px}.beranda-grid{grid-template-columns:1fr}.panel-section{padding:22px}.kelas-hero{padding:28px 24px}.kelas-hero h1{font-size:26px}.kelas-hero-top{flex-wrap:wrap}.kelas-hero-mark{display:none}.kkm-card{grid-template-columns:1fr;padding:24px;gap:18px}.tugas-section{padding:22px}.tugas-section-head{flex-direction:column}.tugas-badges{justify-content:flex-start}.kehadiran-panel{padding:22px}.kehadiran-head{flex-direction:column}.kehadiran-grid{grid-template-columns:1fr 1fr}.tugas-accordion summary{padding:16px}.tugas-accordion-body{padding:14px 16px 18px}.tugas-accordion-right{width:100%;justify-content:space-between}.tugas-upload-form input[type="file"]{min-width:100%}.notice-summary{grid-template-columns:1fr;gap:12px}.notice-toolbar{grid-template-columns:1fr;gap:12px}.tugas-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.notice-card{flex-direction:column;gap:14px;padding:18px}.notice-head{flex-direction:column;gap:12px}.notice-foot .notice-link{width:auto}.notice-body{padding:10px 14px}.join-modal-actions{grid-template-columns:1fr}.kelas-list{grid-template-columns:1fr}.profile-chip-text,.profile-chip-chevron{display:none}.header-icons>.profile-chip{padding:4px}}
 @media(max-width:480px){.tugas-stats{grid-template-columns:1fr}}
 </style>
 <link rel="stylesheet" href="assets/css/slearning-responsive.css">
@@ -841,13 +852,6 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:12px;bor
 <header class="header">
   <div class="header-top">
     <div class="logo-container">
-      <a href="murid.php?page=profil" class="murid-avatar-link" title="Pengaturan Profil">
-        <?php if (!empty($foto_profil) && file_exists(__DIR__ . '/' . $foto_profil)): ?>
-            <img src="<?= e($foto_profil) ?>" alt="Profil <?= e($nama_murid) ?>" width="42" height="42" class="murid-avatar">
-        <?php else: ?>
-            <div class="murid-avatar-placeholder"><?= e(inisial_nama($nama_murid)) ?></div>
-        <?php endif; ?>
-      </a>
       <a href="murid.php?page=beranda" class="logo">
         <span class="logo-mark">
           <img src="assets/img/logo-slearning.png" alt="Logo SLearning" width="34" height="34">
@@ -876,6 +880,19 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:12px;bor
           <a href="logout.php" onclick="return confirm('Apakah Anda yakin ingin keluar dari Slearning?')" style="color: var(--red-tx);">Keluar Akun</a>
         </div>
       </div>
+
+      <a href="murid.php?page=profil" class="profile-chip" title="Buka Pengaturan Profil">
+        <?php if (!empty($foto_profil) && file_exists(__DIR__ . '/' . $foto_profil)): ?>
+          <img src="<?= e($foto_profil) ?>" alt="Foto profil <?= e($nama_murid) ?>" class="profile-chip-avatar">
+        <?php else: ?>
+          <span class="profile-chip-avatar"><?= e(inisial_nama($nama_murid)) ?></span>
+        <?php endif; ?>
+        <span class="profile-chip-text">
+          <strong><?= e($nama_murid) ?></strong>
+          <small>Murid</small>
+        </span>
+        <svg class="profile-chip-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+      </a>
     </div>
   </div>
 
@@ -1918,18 +1935,16 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:12px;bor
   <div class="card">
     <h2>Pengaturan Profil Murid</h2>
     <form method="post" enctype="multipart/form-data">
-      <div class="profile-photo-row" style="display:flex; align-items:center; gap:20px; margin-bottom: 20px;">
+      <div class="profile-photo-row">
           <?php if (!empty($foto_profil) && file_exists(__DIR__ . '/' . $foto_profil)): ?>
-              <img src="<?= e($foto_profil) ?>" alt="Foto Profil" width="80" height="80" style="width: 80px; height: 80px; border-radius: 20px; object-fit: cover; border: 2px solid var(--sage-300);">
+              <img src="<?= e($foto_profil) ?>" alt="Foto profil <?= e($nama_murid) ?>" class="profile-avatar-lg">
           <?php else: ?>
-              <div style="width: 80px; height: 80px; border-radius: 20px; background: var(--sage-100); display:flex; align-items:center; justify-content:center; font-size:32px; font-weight:800; color:var(--sage-800); border: 2px solid var(--sage-300);">
-                  <?= e(inisial_nama($nama_murid)) ?>
-              </div>
+              <span class="profile-avatar-lg"><?= e(inisial_nama($nama_murid)) ?></span>
           <?php endif; ?>
           <div class="profile-photo-field">
-              <label style="margin-bottom:4px; display:block;">Ubah Foto Profil</label>
-              <input type="file" name="foto" accept=".jpg,.jpeg,.png,.webp" style="margin:0; padding:8px; width:auto; border:none; background:transparent;">
-              <p class="muted" style="margin:4px 0 0 0; font-size:11px;">Format: JPG, PNG, WEBP (Maks: 2MB)</p>
+              <label for="fotoMurid">Foto Profil</label>
+              <input type="file" name="foto" id="fotoMurid" accept=".jpg,.jpeg,.png,.webp" style="margin:0; padding:10px; width:100%; background:#fff; border:1px solid var(--sage-100); border-radius:var(--radius-sm);">
+              <p class="muted" style="margin:6px 0 0 0; font-size:11px;">Format JPG, PNG, WEBP · maksimal 2 MB. Kosongkan jika tidak ingin mengganti foto.</p>
           </div>
       </div>
       

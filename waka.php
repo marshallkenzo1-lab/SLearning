@@ -96,6 +96,22 @@ if (is_file(__DIR__ . '/config/helpers.php')) {
     require_once __DIR__ . '/config/helpers.php';
 }
 
+function uploadFotoProfilWaka($field = 'foto', $prefix = 'profil') {
+    if (!isset($_FILES[$field]) || $_FILES[$field]['error'] === UPLOAD_ERR_NO_FILE) return [true, ''];
+    $f = $_FILES[$field];
+    if ($f['error'] !== UPLOAD_ERR_OK) return [false, 'Upload foto gagal. Coba pilih foto lagi.'];
+    if ($f['size'] > 2 * 1024 * 1024) return [false, 'Ukuran foto maksimal 2 MB.'];
+    $info = @getimagesize($f['tmp_name']);
+    if (!$info || empty($info['mime'])) return [false, 'File harus berupa gambar JPG, PNG, atau WEBP.'];
+    $exts = ['image/jpeg'=>'jpg', 'image/png'=>'png', 'image/webp'=>'webp'];
+    if (!isset($exts[$info['mime']])) return [false, 'Format foto harus JPG, PNG, atau WEBP.'];
+    $dir = __DIR__ . '/uploads/profil/';
+    if (!is_dir($dir) && !mkdir($dir, 0775, true) && !is_dir($dir)) return [false, 'Folder upload foto tidak bisa dibuat.'];
+    $nama = $prefix . '_' . date('YmdHis') . '_' . bin2hex(random_bytes(4)) . '.' . $exts[$info['mime']];
+    if (!move_uploaded_file($f['tmp_name'], $dir . $nama)) return [false, 'Foto gagal disimpan. Periksa izin folder uploads.'];
+    return [true, 'uploads/profil/' . $nama];
+}
+
 /* =========================
    AUTENTIKASI
    ========================= */
@@ -109,11 +125,12 @@ $waka_id = (int)$_SESSION['user_id'];
 $nama_waka = $_SESSION['nama'] ?? 'Wakasek';
 
 // Ambil Data Profil Waka saat ini
-$q_waka = mysqli_query($koneksi, "SELECT id, nama, username, email FROM login WHERE id = $waka_id LIMIT 1");
-$data_waka = $q_waka ? mysqli_fetch_assoc($q_waka) : ['nama' => 'Wakasek', 'email' => ''];
+$q_waka = mysqli_query($koneksi, "SELECT id, nama, username, email, foto FROM login WHERE id = $waka_id LIMIT 1");
+$data_waka = $q_waka ? mysqli_fetch_assoc($q_waka) : ['nama' => 'Wakasek', 'email' => '', 'foto' => ''];
 if (!empty($data_waka['nama'])) {
     $nama_waka = $data_waka['nama'];
 }
+$foto_waka = $data_waka['foto'] ?? '';
 
 /* =========================
    PROSES FORM (POST)
@@ -173,38 +190,67 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $pass_lama = $_POST['password_lama'] ?? '';
         $pass_baru = $_POST['password_baru'] ?? '';
 
-        if ($nama_baru !== '') {
-            $q_cek = mysqli_query($koneksi, "SELECT password FROM login WHERE id = $waka_id LIMIT 1");
-            $res_cek = $q_cek ? mysqli_fetch_assoc($q_cek) : null;
-            $update_pass_sql = "";
-            $params = [$nama_baru, $email_baru];
-            $types = "ss";
+        if ($nama_baru === '') {
+            flash_waka('Nama tidak boleh kosong.', 'error');
+            header("Location: waka.php?page=profil"); exit;
+        }
 
-            if (!empty($pass_baru)) {
-                if ($res_cek && password_verify($pass_lama, $res_cek['password'])) {
-                    $hashed_pass = password_hash($pass_baru, PASSWORD_DEFAULT);
-                    $update_pass_sql = ", password = ?";
-                    $params[] = $hashed_pass;
-                    $types .= "s";
-                } else {
-                    flash_waka('Password lama salah! Gagal memperbarui sandi.', 'error');
-                    header("Location: waka.php?page=profil"); exit;
-                }
+        $q_cek = mysqli_query($koneksi, "SELECT password, foto FROM login WHERE id = $waka_id LIMIT 1");
+        $res_cek = $q_cek ? mysqli_fetch_assoc($q_cek) : null;
+
+        $set_sql = ["nama = ?", "email = ?"];
+        $params = [$nama_baru, $email_baru];
+        $types = "ss";
+
+        if ($pass_baru !== '') {
+            if (!$res_cek || !password_verify($pass_lama, $res_cek['password'])) {
+                flash_waka('Password lama salah! Gagal memperbarui sandi.', 'error');
+                header("Location: waka.php?page=profil"); exit;
             }
-            $params[] = $waka_id;
-            $types .= "i";
+            if (strlen($pass_baru) < 8) {
+                flash_waka('Password baru minimal 8 karakter.', 'error');
+                header("Location: waka.php?page=profil"); exit;
+            }
+            $set_sql[] = "password = ?";
+            $params[] = password_hash($pass_baru, PASSWORD_DEFAULT);
+            $types .= "s";
+        }
 
-            $upd = mysqli_prepare($koneksi, "UPDATE login SET nama = ?, email = ? ".$update_pass_sql." WHERE id = ?");
+        $foto_baru = '';
+        list($upload_ok, $upload_hasil) = uploadFotoProfilWaka('foto', 'profil_waka_' . $waka_id);
+        if (!$upload_ok) {
+            flash_waka($upload_hasil, 'error');
+            header("Location: waka.php?page=profil"); exit;
+        }
+        if ($upload_hasil !== '') {
+            $foto_baru = $upload_hasil;
+            $set_sql[] = "foto = ?";
+            $params[] = $foto_baru;
+            $types .= "s";
+        }
+
+        $params[] = $waka_id;
+        $types .= "i";
+
+        $upd = mysqli_prepare($koneksi, "UPDATE login SET " . implode(', ', $set_sql) . " WHERE id = ?");
+        if ($upd) {
             mysqli_stmt_bind_param($upd, $types, ...$params);
-            if (mysqli_stmt_execute($upd)) {
+            $ok = mysqli_stmt_execute($upd);
+            mysqli_stmt_close($upd);
+            if ($ok) {
                 $_SESSION['nama'] = $nama_baru;
+                if ($foto_baru !== '') {
+                    $_SESSION['foto'] = $foto_baru;
+                    if (!empty($res_cek['foto']) && is_file(__DIR__ . '/' . $res_cek['foto'])) {
+                        @unlink(__DIR__ . '/' . $res_cek['foto']);
+                    }
+                }
                 flash_waka('Profil berhasil diperbarui.', 'success');
             } else {
                 flash_waka('Gagal memperbarui profil.', 'error');
             }
-            mysqli_stmt_close($upd);
         } else {
-            flash_waka('Nama tidak boleh kosong.', 'error');
+            flash_waka('Gagal menyiapkan pembaruan profil.', 'error');
         }
         header("Location: waka.php?page=profil"); exit;
     }
@@ -321,11 +367,28 @@ a { color: inherit; text-decoration: none; }
 .logo .logo-mark img { width: 34px; height: 34px; object-fit: contain; }
 .role-chip { font-size: 12px; background: var(--sage-100); padding: 4px 10px; border-radius: 20px; color: var(--sage-800); font-weight: 700; margin-left: 2px; }
 
-.header-icons { display: flex; align-items: center; gap: 20px; }
+.header-icons { display: flex; align-items: center; gap: 14px; }
 .header-icons > a, .dropdown > a { color: var(--sage-600); transition: all 0.3s ease; position: relative; display: flex; align-items: center; text-decoration: none; background: #FFFFFF; padding: 10px; border-radius: 50%; border: 1px solid var(--sage-50); box-shadow: var(--shadow-sm); }
 .header-icons > a:hover, .dropdown > a:hover { color: var(--sage-900); background: var(--sage-50); transform: translateY(-2px); border-color: var(--sage-100); }
 .header-icons svg { width: 20px; height: 20px; }
 .notif-dot { position: absolute; top: -2px; right: -2px; width: 10px; height: 10px; background: var(--red-tx); border-radius: 50%; border: 2px solid #FFFFFF; }
+
+/* Chip profil di kanan header */
+.header-icons > .profile-chip { display: flex; align-items: center; gap: 10px; padding: 5px 12px 5px 5px; border-radius: 999px; background: #FFFFFF; border: 1px solid var(--sage-50); box-shadow: var(--shadow-sm); }
+.header-icons > .profile-chip:hover { background: #FFFFFF; border-color: var(--sage-100); transform: translateY(-2px); }
+.profile-chip-avatar { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; border: 2px solid var(--sage-100); background: var(--sage-50); flex-shrink: 0; }
+span.profile-chip-avatar { display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800; color: var(--sage-800); letter-spacing: 0.02em; }
+.profile-chip-text { display: flex; flex-direction: column; line-height: 1.25; min-width: 0; text-align: left; }
+.profile-chip-text strong { font-size: 13px; font-weight: 800; color: var(--sage-800); max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.profile-chip-text small { font-size: 10.5px; font-weight: 700; color: var(--sage-500); text-transform: uppercase; letter-spacing: 0.06em; }
+.profile-chip-chevron { width: 14px !important; height: 14px !important; color: var(--sage-300); flex-shrink: 0; }
+
+/* Foto profil di halaman pengaturan */
+.profile-photo-row { display: flex; align-items: center; gap: 20px; margin-bottom: 28px; padding: 20px; background: var(--sage-body); border: 1px dashed var(--sage-100); border-radius: var(--radius-md); }
+.profile-avatar-lg { width: 88px; height: 88px; border-radius: 24px; object-fit: cover; border: 3px solid #FFFFFF; box-shadow: var(--shadow-md); background: var(--sage-50); flex-shrink: 0; }
+span.profile-avatar-lg { display: flex; align-items: center; justify-content: center; font-size: 28px; font-weight: 800; color: var(--sage-800); background: var(--sage-100); }
+.profile-photo-field { flex: 1; min-width: 0; }
+.profile-photo-field input[type="file"] { max-width: 100%; background: #FFFFFF; }
 
 .dropdown { position: relative; }
 .dropdown-content { display: none; position: absolute; right: 0; top: 55px; background-color: #FFFFFF; min-width: 200px; box-shadow: var(--shadow-md); border-radius: var(--radius-sm); border: 1px solid var(--sage-100); z-index: 100; overflow: hidden; }
@@ -540,6 +603,8 @@ tr:hover td { background: #F4F7F5; }
     .announcement-header { flex-direction: column; gap: 10px; }
     .announcement-header form, .announcement-header .btn-danger { width: 100%; }
     .card { padding: 22px; }
+    .profile-chip-text, .profile-chip-chevron { display: none; }
+    .header-icons > .profile-chip { padding: 4px; }
 }
 </style>
 <link rel="stylesheet" href="assets/css/slearning-responsive.css">
@@ -549,9 +614,6 @@ tr:hover td { background: #F4F7F5; }
 <header class="header">
   <div class="header-top">
     <div class="logo-container">
-      <a href="waka.php?page=profil" class="waka-avatar-link" title="Pengaturan Profil">
-        <div class="waka-avatar-placeholder"><?= e(inisial_nama($nama_waka)) ?></div>
-      </a>
       <a href="waka.php?page=beranda" class="logo">
         <span class="logo-mark">
           <img src="assets/img/logo-slearning.png" alt="Logo SLearning" width="34" height="34">
@@ -582,6 +644,19 @@ tr:hover td { background: #F4F7F5; }
           <a href="logout.php" onclick="return confirm('Apakah Anda yakin ingin keluar dari Slearning?')" style="color: var(--red-tx);">Keluar Akun</a>
         </div>
       </div>
+
+      <a href="waka.php?page=profil" class="profile-chip" title="Buka Pengaturan Profil">
+        <?php if (!empty($foto_waka) && is_file(__DIR__ . '/' . $foto_waka)): ?>
+          <img src="<?= e($foto_waka) ?>" alt="Foto profil <?= e($nama_waka) ?>" class="profile-chip-avatar">
+        <?php else: ?>
+          <span class="profile-chip-avatar"><?= e(inisial_nama($nama_waka)) ?></span>
+        <?php endif; ?>
+        <span class="profile-chip-text">
+          <strong><?= e($nama_waka) ?></strong>
+          <small>Waka</small>
+        </span>
+        <svg class="profile-chip-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+      </a>
     </div>
   </div>
 
@@ -1269,8 +1344,21 @@ tr:hover td { background: #F4F7F5; }
     </div>
 
     <div class="card" style="max-width:760px;">
-      <form action="waka.php?page=profil" method="POST">
+      <form action="waka.php?page=profil" method="POST" enctype="multipart/form-data">
         <input type="hidden" name="update_profil" value="1">
+
+        <div class="profile-photo-row">
+          <?php if (!empty($foto_waka) && is_file(__DIR__ . '/' . $foto_waka)): ?>
+            <img src="<?= e($foto_waka) ?>" alt="Foto profil <?= e($nama_waka) ?>" class="profile-avatar-lg">
+          <?php else: ?>
+            <span class="profile-avatar-lg"><?= e(inisial_nama($nama_waka)) ?></span>
+          <?php endif; ?>
+          <div class="profile-photo-field">
+            <label for="fotoWaka">Foto Profil</label>
+            <input type="file" name="foto" id="fotoWaka" accept="image/jpeg,image/png,image/webp" style="padding:10px;background:#fff;border:1px solid var(--sage-100);border-radius:var(--radius-sm);width:100%;">
+            <p style="font-size:11px;color:var(--sage-600);margin:6px 0 0;">Format JPG, PNG, WEBP · maksimal 2 MB. Kosongkan jika tidak ingin mengganti foto.</p>
+          </div>
+        </div>
 
         <h4 style="font-size:15px; margin-bottom:18px; color:var(--sage-900); font-weight:800; display:flex; align-items:center; gap:9px;">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--sage-600)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>

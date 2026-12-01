@@ -79,7 +79,8 @@ if (!function_exists('svg_icon')) {
             case 'grid': return '<svg '.$a.'><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>';
             case 'book': return '<svg '.$a.'><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>';
             case 'clipboard': return '<svg '.$a.'><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M9 12h6M9 16h4"/></svg>';
-            case 'file': return '<svg '.$a.'><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg>';
+            case 'file':
+            case 'file-text': return '<svg '.$a.'><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg>';
             case 'check': return '<svg '.$a.'><path d="M20 6 9 17l-5-5"/></svg>';
             case 'check-circle': return '<svg '.$a.'><circle cx="12" cy="12" r="9"/><path d="m8.5 12.5 2.5 2.5 5-5.5"/></svg>';
             case 'clock': return '<svg '.$a.'><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
