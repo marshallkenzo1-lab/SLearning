@@ -283,9 +283,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['aksi'])) {
     // AKSI REPORT MURID (DARI PROFIL ATAU MENU GENERAL)
     if ($aksi === 'report_murid' || $aksi === 'lapor_waka_general') {
         $murid_id = (int)($_POST['murid_id'] ?? 0);
+        $nama_murid = trim($_POST['nama_murid'] ?? '');
         $alasan = trim($_POST['alasan'] ?? '');
         $is_general = ($aksi === 'lapor_waka_general');
         $kelas_id = (int)($_POST['kelas_id'] ?? 0); 
+
+        // Menu Lapor Waka memakai isian nama (bukan pilihan), jadi ID murid dicari dari nama yang diketik.
+        if ($murid_id <= 0 && $nama_murid !== '') {
+            $cari_murid = mysqli_prepare($koneksi, "SELECT id FROM login WHERE jenis = 'murid' AND LOWER(nama) = LOWER(?) LIMIT 1");
+            if ($cari_murid) {
+                mysqli_stmt_bind_param($cari_murid, 's', $nama_murid);
+                mysqli_stmt_execute($cari_murid);
+                $murid_cocok = mysqli_fetch_assoc(mysqli_stmt_get_result($cari_murid));
+                mysqli_stmt_close($cari_murid);
+                if ($murid_cocok) $murid_id = (int)$murid_cocok['id'];
+            }
+        }
 
         if ($murid_id > 0 && $alasan !== '') {
             $stmt = mysqli_prepare($koneksi, "INSERT INTO report_murid (guru_id, murid_id, alasan) VALUES (?, ?, ?)");
@@ -296,8 +309,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['aksi'])) {
                 flash_set('Gagal mengirimkan laporan.', 'error');
             }
             mysqli_stmt_close($stmt);
+        } elseif ($murid_id <= 0) {
+            flash_set('Nama murid tidak ditemukan. Ketik nama sesuai saran yang muncul, lalu kirim lagi.', 'error');
         } else {
-            flash_set('Silakan pilih murid dan isi alasan pelaporan.', 'error');
+            flash_set('Silakan isi alasan pelaporan.', 'error');
         }
         
         if ($is_general) header("Location: guru.php?page=lapor_waka&tab=murid"); 
@@ -1248,6 +1263,80 @@ span.profile-avatar-lg { display: flex; align-items: center; justify-content: ce
     .invite-count { width: 100%; }
     .qr-modal-body { flex-direction: column; align-items: center; }
     .qr-modal-qr { width: min(220px, 100%); }
+}
+
+/* ================= LAPOR WAKA GURU ================= */
+.lapor-hero { position: relative; overflow: hidden; background: linear-gradient(135deg, #1D261D 0%, #1D261D 48%, #2F402F 100%); border-radius: var(--radius-lg); padding: 34px 38px; color: #fff; margin-bottom: 22px; box-shadow: var(--shadow-lg); }
+.lapor-hero::before { content: ''; position: absolute; right: -6%; top: -55%; width: 340px; height: 340px; background: radial-gradient(circle, rgba(255, 248, 214, 0.18) 0%, transparent 68%); border-radius: 50%; }
+.lapor-hero::after { content: ''; position: absolute; left: -8%; bottom: -60%; width: 300px; height: 300px; background: radial-gradient(circle, rgba(109, 140, 109, 0.4) 0%, transparent 70%); border-radius: 50%; }
+.lapor-hero-mark { position: absolute; right: 26px; bottom: -26px; z-index: 1; color: rgba(255, 248, 214, 0.1); pointer-events: none; }
+.lapor-hero-top { position: relative; z-index: 2; display: flex; justify-content: space-between; align-items: center; gap: 14px; margin-bottom: 18px; }
+.lapor-eyebrow { display: inline-flex; align-items: center; gap: 7px; font-size: 11px; font-weight: 800; letter-spacing: 1.2px; text-transform: uppercase; color: var(--nav-yellow); }
+.lapor-eyebrow.dark { color: #577357; margin-bottom: 6px; }
+.lapor-status-chip { background: var(--nav-yellow); color: #577357; border: 1px solid var(--nav-yellow-dark); padding: 6px 13px; border-radius: 50px; font-size: 11px; font-weight: 800; letter-spacing: 0.4px; text-transform: uppercase; white-space: nowrap; }
+.lapor-hero-content { position: relative; z-index: 2; max-width: 700px; }
+.lapor-hero h1 { margin: 0 0 10px; font-size: 30px; line-height: 1.2; letter-spacing: -0.5px; color: #fff; font-weight: 800; }
+.lapor-hero p { margin: 0 0 16px; font-size: 13.5px; line-height: 1.65; color: #D1E0D1; font-weight: 500; }
+.lapor-hero-meta { display: flex; flex-wrap: wrap; gap: 10px; }
+.lapor-meta-item { display: inline-flex; align-items: center; gap: 7px; padding: 7px 12px; border-radius: 50px; background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.1); font-size: 12px; font-weight: 600; color: #D1E0D1; }
+.lapor-meta-item svg { color: var(--nav-yellow); flex-shrink: 0; }
+.lapor-meta-item strong { color: #fff; font-weight: 700; }
+
+.lapor-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 16px; margin-bottom: 22px; }
+.lapor-stat { background: #fff; border: 1px solid var(--sage-50); border-radius: var(--radius-md); padding: 18px 20px; display: flex; align-items: center; gap: 14px; min-width: 0; box-shadow: var(--shadow-sm); }
+.lapor-stat-icon { width: 46px; height: 46px; min-width: 46px; border-radius: 13px; display: flex; align-items: center; justify-content: center; background: var(--nav-yellow); color: #577357; border: 1px solid var(--nav-yellow-dark); }
+.lapor-stat-icon.dark { background: var(--sage-900); color: var(--nav-yellow); border-color: var(--sage-900); }
+.lapor-stat-icon.green { background: var(--sage-50); color: var(--sage-600); border-color: var(--sage-100); }
+.lapor-stat h3 { margin: 0 0 3px; font-size: 26px; line-height: 1; color: var(--sage-900); font-weight: 800; overflow-wrap: anywhere; }
+.lapor-stat p { margin: 0; font-size: 12px; font-weight: 700; color: var(--sage-600); overflow-wrap: anywhere; }
+
+.lapor-tabs { margin-bottom: 22px; }
+.lapor-tabs .btn-sub-nav { padding-right: 16px; }
+.lapor-tab-count { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 50px; background: var(--sage-50); border: 1px solid var(--sage-100); color: var(--sage-800); font-size: 11px; font-weight: 800; }
+.lapor-tabs .btn-sub-nav.active .lapor-tab-count { background: rgba(255, 255, 255, 0.16); border-color: rgba(255, 255, 255, 0.24); color: #fff; }
+
+.lapor-panel { background: #fff; border: 1px solid var(--sage-50); border-radius: var(--radius-lg); padding: 28px 30px; margin-bottom: 24px; box-shadow: var(--shadow-sm); }
+.lapor-panel-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 20px; flex-wrap: wrap; }
+.lapor-panel-head h2 { margin: 0 0 5px; font-size: 20px; color: var(--sage-900); font-weight: 800; letter-spacing: -0.3px; }
+.lapor-panel-head p { margin: 0; font-size: 13px; color: var(--sage-600); font-weight: 500; }
+.lapor-count { flex-shrink: 0; font-size: 11.5px; font-weight: 800; color: #577357; background: var(--nav-yellow); border: 1px solid var(--nav-yellow-dark); padding: 7px 13px; border-radius: 50px; }
+
+.lapor-form { display: grid; gap: 18px; }
+.lapor-field .form-label { display: block; margin-bottom: 8px; font-size: 13px; font-weight: 700; color: var(--sage-800); }
+.lapor-input-wrap { position: relative; }
+.lapor-input-wrap > svg { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: var(--sage-300); pointer-events: none; }
+.lapor-input-wrap .input-elegant { padding-left: 46px; min-height: 48px; }
+.lapor-form textarea.input-elegant { min-height: 130px; resize: vertical; line-height: 1.65; }
+.lapor-hint { margin: 8px 0 0; font-size: 12px; color: var(--sage-600); font-weight: 600; }
+.lapor-match { margin: 6px 0 0; font-size: 12px; font-weight: 700; min-height: 18px; }
+.lapor-match.is-ok { color: var(--green-tx); }
+.lapor-match.is-warn { color: var(--red-tx); }
+.lapor-note { display: flex; align-items: flex-start; gap: 9px; padding: 11px 14px; border-radius: 12px; background: var(--nav-yellow); border: 1px solid var(--nav-yellow-dark); color: #577357; font-size: 12.5px; font-weight: 600; line-height: 1.55; }
+.lapor-note svg { flex-shrink: 0; margin-top: 1px; }
+.lapor-submit { width: 100%; justify-content: center; min-height: 48px; }
+
+.lapor-history { display: grid; gap: 14px; }
+.lapor-history-item { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; padding: 18px 20px; background: #fff; border: 1px solid var(--sage-50); border-left: 4px solid var(--sage-300); border-radius: var(--radius-md); box-shadow: var(--shadow-sm); transition: border-color 0.2s, box-shadow 0.2s; }
+.lapor-history-item:hover { border-color: var(--sage-100); box-shadow: var(--shadow-md); }
+.lapor-history-main { flex: 1; min-width: 240px; }
+.lapor-history-title { display: flex; align-items: center; gap: 10px; margin: 0 0 5px; font-size: 15.5px; font-weight: 800; color: var(--sage-900); overflow-wrap: anywhere; }
+.lapor-history-icon { width: 34px; height: 34px; min-width: 34px; border-radius: 10px; display: flex; align-items: center; justify-content: center; background: var(--nav-yellow); color: #577357; border: 1px solid var(--nav-yellow-dark); }
+.lapor-history-date { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: var(--sage-500); margin-bottom: 12px; }
+.lapor-history-text { margin: 0; padding: 12px 14px; background: var(--sage-body); border-left: 3px solid var(--sage-300); border-radius: 10px; font-size: 13.5px; line-height: 1.65; color: var(--sage-800); overflow-wrap: anywhere; }
+.lapor-history-item .btn-hapus { background: #fff; white-space: nowrap; }
+.lapor-empty { text-align: center; padding: 38px 20px; background: var(--sage-body); border: 1px dashed var(--sage-100); border-radius: var(--radius-md); color: var(--sage-600); font-weight: 600; }
+.lapor-empty svg { color: var(--sage-300); margin: 0 auto 12px; }
+.lapor-empty p { margin: 0; font-size: 13.5px; }
+
+@media (max-width: 768px) {
+    .lapor-hero { padding: 28px 24px; }
+    .lapor-hero h1 { font-size: 26px; }
+    .lapor-hero-top { flex-wrap: wrap; }
+    .lapor-hero-mark { display: none; }
+    .lapor-stats { grid-template-columns: 1fr; }
+    .lapor-panel { padding: 22px; }
+    .lapor-history-item { flex-direction: column; }
+    .lapor-history-item form, .lapor-history-item .btn-hapus { width: 100%; }
 }
 
 /* Sub Navigation untuk Detail Kelas */
@@ -2846,146 +2935,260 @@ span.profile-avatar-lg { display: flex; align-items: center; justify-content: ce
   <!-- ================= HALAMAN MENU BARU: LAPOR WAKA ================= -->
   <?php elseif ($page === 'lapor_waka'): ?>
     <?php
-    $tab_lapor = $_GET['tab'] ?? 'murid';
-    ?>
-    <div class="card-manage" style="padding-bottom: 24px;">
-        <h2 style="display:flex; align-items:center; gap:10px;">
-            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
-            Pusat Pelaporan ke Waka
-        </h2>
+    $tab_lapor = ($_GET['tab'] ?? '') === 'pribadi' ? 'pribadi' : 'murid';
 
-        <div class="sub-nav-wrapper">
-            <a href="guru.php?page=lapor_waka&tab=murid" class="btn-sub-nav <?= $tab_lapor === 'murid' ? 'active' : '' ?>">
-                <?= svg_icon('graduation', 16, 2) ?> Laporan Murid
-            </a>
-            <a href="guru.php?page=lapor_waka&tab=pribadi" class="btn-sub-nav <?= $tab_lapor === 'pribadi' ? 'active' : '' ?>">
-                <?= svg_icon('message', 16, 2) ?> Laporan Pribadi Guru
-            </a>
+    $q_all_murid = mysqli_query($koneksi, "SELECT id, nama, nis, jurusan FROM login WHERE jenis = 'murid' ORDER BY nama ASC");
+    $list_all_murid = [];
+    if ($q_all_murid) { while ($m = mysqli_fetch_assoc($q_all_murid)) { $list_all_murid[] = $m; } }
+    $murid_json = array_map(function ($m) {
+        return ['nama' => (string)$m['nama'], 'nis' => (string)($m['nis'] ?? ''), 'jurusan' => (string)($m['jurusan'] ?? '')];
+    }, $list_all_murid);
+
+    $q_jml_murid = mysqli_query($koneksi, "SELECT COUNT(*) AS c FROM report_murid WHERE guru_id = $user_id");
+    $jml_lapor_murid = $q_jml_murid ? (int)mysqli_fetch_assoc($q_jml_murid)['c'] : 0;
+    $q_jml_pribadi = mysqli_query($koneksi, "SELECT COUNT(*) AS c FROM report_guru WHERE guru_id = $user_id");
+    $jml_lapor_pribadi = $q_jml_pribadi ? (int)mysqli_fetch_assoc($q_jml_pribadi)['c'] : 0;
+    $total_laporan = $jml_lapor_murid + $jml_lapor_pribadi;
+    ?>
+
+    <div class="lapor-hero">
+        <div class="lapor-hero-mark"><?= svg_icon('flag', 160, 1.2) ?></div>
+        <div class="lapor-hero-top">
+            <span class="lapor-eyebrow"><?= svg_icon('shield', 14, 2) ?> Pusat Pelaporan</span>
+            <span class="lapor-status-chip">Waka Kesiswaan</span>
         </div>
+        <div class="lapor-hero-content">
+            <h1>Lapor Waka</h1>
+            <p>Sampaikan laporan masalah murid atau keluhan pribadi Anda langsung ke Waka. Tulis dengan jelas agar laporan bisa segera ditindaklanjuti.</p>
+            <div class="lapor-hero-meta">
+                <span class="lapor-meta-item"><?= svg_icon('shield', 14, 2) ?> Laporan bersifat rahasia</span>
+                <span class="lapor-meta-item"><?= svg_icon('send', 14, 2) ?> Langsung diterima Waka</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="lapor-stats">
+        <div class="lapor-stat">
+            <div class="lapor-stat-icon dark"><?= svg_icon('clipboard', 22, 2) ?></div>
+            <div><h3><?= $jml_lapor_murid ?></h3><p>Laporan Murid</p></div>
+        </div>
+        <div class="lapor-stat">
+            <div class="lapor-stat-icon"><?= svg_icon('message', 22, 2) ?></div>
+            <div><h3><?= $jml_lapor_pribadi ?></h3><p>Keluhan Pribadi</p></div>
+        </div>
+        <div class="lapor-stat">
+            <div class="lapor-stat-icon green"><?= svg_icon('inbox', 22, 2) ?></div>
+            <div><h3><?= $total_laporan ?></h3><p>Total Laporan Terkirim</p></div>
+        </div>
+    </div>
+
+    <div class="sub-nav-wrapper lapor-tabs">
+        <a href="guru.php?page=lapor_waka&tab=murid" class="btn-sub-nav <?= $tab_lapor === 'murid' ? 'active' : '' ?>">
+            <?= svg_icon('graduation', 16, 2) ?> Laporan Murid
+            <span class="lapor-tab-count"><?= $jml_lapor_murid ?></span>
+        </a>
+        <a href="guru.php?page=lapor_waka&tab=pribadi" class="btn-sub-nav <?= $tab_lapor === 'pribadi' ? 'active' : '' ?>">
+            <?= svg_icon('message', 16, 2) ?> Laporan Pribadi Guru
+            <span class="lapor-tab-count"><?= $jml_lapor_pribadi ?></span>
+        </a>
     </div>
 
     <!-- TAB 1: LAPORAN MURID -->
     <?php if ($tab_lapor === 'murid'): ?>
         <?php
-        $q_all_murid = mysqli_query($koneksi, "SELECT id, nama, nis, jurusan FROM login WHERE jenis = 'murid' ORDER BY nama ASC");
-        $list_all_murid = [];
-        if($q_all_murid) { while($m = mysqli_fetch_assoc($q_all_murid)) { $list_all_murid[] = $m; } }
-        
         $q_riwayat_report = mysqli_query($koneksi, "SELECT r.id, r.tanggal, r.alasan, m.nama AS nama_murid FROM report_murid r JOIN login m ON r.murid_id = m.id WHERE r.guru_id = $user_id ORDER BY r.tanggal DESC");
         ?>
-        
-        <div class="card-manage">
-            <h3 style="color: var(--sage-800); margin-bottom: 16px; font-size: 18px; font-weight: 800;">Form Laporan Masalah Murid</h3>
-            <form action="guru.php" method="POST">
+
+        <div class="lapor-panel">
+            <div class="lapor-panel-head">
+                <div>
+                    <span class="lapor-eyebrow dark"><?= svg_icon('flag', 14, 2) ?> Laporan Murid</span>
+                    <h2>Form Laporan Masalah Murid</h2>
+                    <p>Ketik nama murid, lalu jelaskan masalah yang perlu ditangani Waka.</p>
+                </div>
+                <span class="lapor-count"><?= $jml_lapor_murid ?> Terkirim</span>
+            </div>
+            <form action="guru.php" method="POST" class="lapor-form">
                 <input type="hidden" name="aksi" value="lapor_waka_general">
-                
-                <div style="margin-bottom: 16px;">
-                    <label class="form-label">Cari & Pilih Murid</label>
-                    <input type="text" id="cariMurid" class="input-elegant" placeholder="Cari Nama, NIS, atau Jurusan..." onkeyup="filterMurid()" style="margin-bottom: 8px;">
-                    
-                    <select name="murid_id" id="selectMurid" class="input-elegant" style="cursor:pointer; background-color: var(--sage-body);" size="5" required>
-                        <?php foreach($list_all_murid as $murid): ?>
-                            <?php 
-                                $teks_nis = !empty($murid['nis']) ? $murid['nis'] : 'Tanpa NIS';
-                                $teks_jur = !empty($murid['jurusan']) ? $murid['jurusan'] : 'Tanpa Jurusan';
+
+                <div class="lapor-field">
+                    <label class="form-label" for="namaMurid">Nama Murid</label>
+                    <div class="lapor-input-wrap">
+                        <?= svg_icon('search', 18, 2) ?>
+                        <input type="text" id="namaMurid" name="nama_murid" class="input-elegant" list="daftarMurid" placeholder="Ketik nama murid, misal: Dion Rafael" autocomplete="off" required>
+                    </div>
+                    <datalist id="daftarMurid">
+                        <?php foreach ($list_all_murid as $murid): ?>
+                            <?php
+                            $label_murid = [];
+                            if (!empty($murid['nis'])) $label_murid[] = 'NIS ' . $murid['nis'];
+                            if (!empty($murid['jurusan'])) $label_murid[] = $murid['jurusan'];
                             ?>
-                            <option value="<?= (int)$murid['id'] ?>" style="padding: 8px 10px; border-bottom: 1px solid var(--sage-50);">
-                                <?= e($murid['nama']) ?>, NIS: <?= e($teks_nis) ?> (<?= e($teks_jur) ?>)
-                            </option>
+                            <option value="<?= e($murid['nama']) ?>"><?= e(implode(' · ', $label_murid)) ?></option>
                         <?php endforeach; ?>
-                    </select>
+                    </datalist>
+                    <p class="lapor-hint">Ketik nama murid; saran nama akan muncul otomatis. Pastikan nama sama dengan data murid.</p>
+                    <p class="lapor-match" id="muridMatch" aria-live="polite"></p>
                 </div>
 
-                <div style="margin-bottom: 24px;">
-                    <label class="form-label">Penjelasan Detail Masalah</label>
-                    <textarea name="alasan" class="input-elegant" style="min-height: 120px; resize: vertical;" required placeholder="Jelaskan masalah siswa di sini..."></textarea>
+                <div class="lapor-field">
+                    <label class="form-label" for="alasanMurid">Penjelasan Detail Masalah</label>
+                    <textarea id="alasanMurid" name="alasan" class="input-elegant" required placeholder="Tulis kronologi atau detail masalah murid di sini..."></textarea>
                 </div>
 
-                <button type="submit" class="btn-primary" style="width: 100%; justify-content: center;" onclick="return confirm('Kirim laporan murid ini ke Waka?');">
-                    Kirim Laporan Murid
+                <div class="lapor-note">
+                    <?= svg_icon('shield', 16, 2) ?>
+                    <span>Laporan hanya bisa dibaca oleh Waka dan tidak ditampilkan di halaman murid.</span>
+                </div>
+
+                <button type="submit" class="btn-primary lapor-submit" onclick="return confirm('Kirim laporan murid ini ke Waka?');">
+                    <?= svg_icon('send', 17, 2) ?> Kirim Laporan Murid
                 </button>
             </form>
         </div>
 
         <script>
-        function filterMurid() {
-            var input = document.getElementById("cariMurid").value.toUpperCase();
-            var options = document.getElementById("selectMurid").getElementsByTagName("option");
-            for (var i = 0; i < options.length; i++) {
-                var textValue = options[i].textContent || options[i].innerText;
-                if (textValue.toUpperCase().indexOf(input) > -1) {
-                    options[i].style.display = "";
+        (function () {
+            var input = document.getElementById('namaMurid');
+            var petunjuk = document.getElementById('muridMatch');
+            var daftar = <?= json_encode($murid_json, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) ?>;
+            if (!input || !petunjuk || !daftar.length) return;
+            var peta = {};
+            daftar.forEach(function (m) { peta[m.nama.toLowerCase()] = m; });
+
+            function cekNama(tampilkanPeringatan) {
+                var nilai = input.value.trim();
+                if (nilai === '') {
+                    petunjuk.textContent = '';
+                    petunjuk.className = 'lapor-match';
+                    return;
+                }
+                var cocok = peta[nilai.toLowerCase()];
+                if (cocok) {
+                    petunjuk.textContent = 'Ditemukan: ' + cocok.nama + (cocok.nis ? ' · NIS ' + cocok.nis : '') + (cocok.jurusan ? ' · ' + cocok.jurusan : '');
+                    petunjuk.className = 'lapor-match is-ok';
+                } else if (tampilkanPeringatan) {
+                    petunjuk.textContent = 'Nama belum cocok. Pilih salah satu saran nama yang muncul.';
+                    petunjuk.className = 'lapor-match is-warn';
                 } else {
-                    options[i].style.display = "none";
+                    petunjuk.textContent = '';
+                    petunjuk.className = 'lapor-match';
                 }
             }
-        }
+
+            input.addEventListener('input', function () { cekNama(false); });
+            input.addEventListener('change', function () { cekNama(true); });
+            input.addEventListener('blur', function () { cekNama(true); });
+        })();
         </script>
 
-        <h3 class="section-title">Riwayat Laporan Murid</h3>
-        <?php if(!$q_riwayat_report || mysqli_num_rows($q_riwayat_report) === 0): ?>
-            <div class="empty-state"><p>Anda belum pernah melaporkan murid.</p></div>
-        <?php else: ?>
-            <div style="display:grid; gap:16px;">
-                <?php while($rep = mysqli_fetch_assoc($q_riwayat_report)): ?>
-                    <div style="background: #FFFFFF; border: 1px solid var(--sage-100); border-radius: var(--radius-md); padding: 20px; box-shadow: var(--shadow-sm); display:flex; justify-content:space-between; align-items:flex-start; gap:16px; flex-wrap:wrap;">
-                        <div>
-                            <h4 style="display:flex; align-items:center; gap:7px; font-size: 16px; color: var(--sage-900); font-weight: 800; margin-bottom: 4px;"><?= svg_icon('user', 16, 2) ?> <?= e($rep['nama_murid']) ?></h4>
-                            <span style="display:flex; align-items:center; gap:6px; font-size: 12px; color: var(--sage-500); font-weight:700; margin-bottom:12px;"><?= svg_icon('calendar', 14, 2) ?> <?= date('d M Y, H:i', strtotime($rep['tanggal'])) ?></span>
-                            <p style="font-size: 14px; color: var(--sage-800); line-height: 1.6; margin:0; padding: 12px; background: var(--sage-body); border-radius: 8px; border-left: 3px solid var(--sage-300);"><?= nl2br(e($rep['alasan'])) ?></p>
-                        </div>
-                        <form action="guru.php" method="POST" onsubmit="return confirm('Tarik/hapus laporan ini?');">
-                            <input type="hidden" name="aksi" value="hapus_report">
-                            <input type="hidden" name="report_id" value="<?= (int)$rep['id'] ?>">
-                            <button type="submit" class="btn-hapus" style="white-space:nowrap;">Tarik Laporan</button>
-                        </form>
-                    </div>
-                <?php endwhile; ?>
+        <div class="lapor-panel">
+            <div class="lapor-panel-head">
+                <div>
+                    <span class="lapor-eyebrow dark"><?= svg_icon('clock', 14, 2) ?> Riwayat</span>
+                    <h2>Riwayat Laporan Murid</h2>
+                    <p>Laporan masalah murid yang pernah Anda kirimkan ke Waka.</p>
+                </div>
+                <span class="lapor-count"><?= $jml_lapor_murid ?> Laporan</span>
             </div>
-        <?php endif; ?>
+            <?php if (!$q_riwayat_report || mysqli_num_rows($q_riwayat_report) === 0): ?>
+                <div class="lapor-empty">
+                    <?= svg_icon('inbox', 42, 1.5) ?>
+                    <p>Belum ada laporan murid yang dikirim.</p>
+                </div>
+            <?php else: ?>
+                <div class="lapor-history">
+                    <?php while ($rep = mysqli_fetch_assoc($q_riwayat_report)): ?>
+                        <article class="lapor-history-item">
+                            <div class="lapor-history-main">
+                                <h3 class="lapor-history-title">
+                                    <span class="lapor-history-icon"><?= svg_icon('user', 17, 2) ?></span>
+                                    <?= e($rep['nama_murid']) ?>
+                                </h3>
+                                <span class="lapor-history-date"><?= svg_icon('calendar', 13, 2) ?> <?= tanggal_id($rep['tanggal'], true) ?></span>
+                                <p class="lapor-history-text"><?= nl2br(e($rep['alasan'])) ?></p>
+                            </div>
+                            <form action="guru.php" method="POST" onsubmit="return confirm('Tarik/hapus laporan ini?');">
+                                <input type="hidden" name="aksi" value="hapus_report">
+                                <input type="hidden" name="report_id" value="<?= (int)$rep['id'] ?>">
+                                <button type="submit" class="btn-hapus"><?= svg_icon('trash', 14, 2) ?> Tarik Laporan</button>
+                            </form>
+                        </article>
+                    <?php endwhile; ?>
+                </div>
+            <?php endif; ?>
+        </div>
 
     <!-- TAB 2: LAPORAN PRIBADI GURU -->
-    <?php elseif ($tab_lapor === 'pribadi'): ?>
+    <?php else: ?>
         <?php
         $q_riwayat_pribadi = mysqli_query($koneksi, "SELECT * FROM report_guru WHERE guru_id = $user_id ORDER BY tanggal DESC");
         ?>
-        
-        <div class="card-manage">
-            <h3 style="color: var(--sage-800); margin-bottom: 16px; font-size: 18px; font-weight: 800;">Form Keluhan / Saran Guru</h3>
-            <form action="guru.php" method="POST">
+
+        <div class="lapor-panel">
+            <div class="lapor-panel-head">
+                <div>
+                    <span class="lapor-eyebrow dark"><?= svg_icon('message', 14, 2) ?> Keluhan Pribadi</span>
+                    <h2>Form Keluhan / Saran Guru</h2>
+                    <p>Tuliskan kendala, saran, atau keluhan pribadi Anda untuk Waka.</p>
+                </div>
+                <span class="lapor-count"><?= $jml_lapor_pribadi ?> Terkirim</span>
+            </div>
+            <form action="guru.php" method="POST" class="lapor-form">
                 <input type="hidden" name="aksi" value="lapor_waka_pribadi">
-                
-                <div style="margin-bottom: 24px;">
-                    <label class="form-label">Penjelasan Keluhan Anda</label>
-                    <textarea name="alasan" class="input-elegant" style="min-height: 120px; resize: vertical;" required placeholder="Tulis masukan, kendala fasilitas, masalah jam mengajar, atau keluhan pribadi Anda ke Waka di sini..."></textarea>
+
+                <div class="lapor-field">
+                    <label class="form-label" for="alasanPribadi">Penjelasan Keluhan Anda</label>
+                    <textarea id="alasanPribadi" name="alasan" class="input-elegant" required placeholder="Tulis masukan, kendala fasilitas, masalah jam mengajar, atau keluhan pribadi Anda ke Waka di sini..."></textarea>
                 </div>
 
-                <button type="submit" class="btn-primary" style="width: 100%; justify-content: center;" onclick="return confirm('Kirim keluhan ini ke Waka?');">
-                    Kirim Keluhan ke Waka
+                <div class="lapor-note">
+                    <?= svg_icon('shield', 16, 2) ?>
+                    <span>Keluhan pribadi hanya bisa dibaca oleh Waka dan tidak ditampilkan ke murid.</span>
+                </div>
+
+                <button type="submit" class="btn-primary lapor-submit" onclick="return confirm('Kirim keluhan ini ke Waka?');">
+                    <?= svg_icon('send', 17, 2) ?> Kirim Keluhan ke Waka
                 </button>
             </form>
         </div>
 
-        <h3 class="section-title">Riwayat Keluhan Pribadi</h3>
-        <?php if(!$q_riwayat_pribadi || mysqli_num_rows($q_riwayat_pribadi) === 0): ?>
-            <div class="empty-state"><p>Belum ada keluhan pribadi yang Anda kirimkan.</p></div>
-        <?php else: ?>
-            <div style="display:grid; gap:16px;">
-                <?php while($rep = mysqli_fetch_assoc($q_riwayat_pribadi)): ?>
-                    <div style="background: #FFFFFF; border: 1px solid var(--sage-100); border-radius: var(--radius-md); padding: 20px; box-shadow: var(--shadow-sm); display:flex; justify-content:space-between; align-items:flex-start; gap:16px; flex-wrap:wrap;">
-                        <div style="flex: 1;">
-                            <span style="display:flex; align-items:center; gap:6px; font-size: 12px; color: var(--sage-500); font-weight:800; margin-bottom:12px;"><?= svg_icon('calendar', 14, 2) ?> Dikirim: <?= date('d M Y, H:i', strtotime($rep['tanggal'])) ?></span>
-                            <p style="font-size: 14px; color: var(--sage-800); line-height: 1.6; margin:0; padding: 12px; background: var(--sage-body); border-radius: 8px; border-left: 3px solid var(--sage-300);"><?= nl2br(e($rep['alasan'])) ?></p>
-                        </div>
-                        <form action="guru.php" method="POST" onsubmit="return confirm('Tarik protes ini?');">
-                            <input type="hidden" name="aksi" value="hapus_report_pribadi">
-                            <input type="hidden" name="report_id" value="<?= (int)$rep['id'] ?>">
-                            <button type="submit" class="btn-hapus" style="white-space:nowrap; background:#fff;">Tarik Keluhan</button>
-                        </form>
-                    </div>
-                <?php endwhile; ?>
+        <div class="lapor-panel">
+            <div class="lapor-panel-head">
+                <div>
+                    <span class="lapor-eyebrow dark"><?= svg_icon('clock', 14, 2) ?> Riwayat</span>
+                    <h2>Riwayat Keluhan Pribadi</h2>
+                    <p>Keluhan pribadi yang pernah Anda kirimkan ke Waka.</p>
+                </div>
+                <span class="lapor-count"><?= $jml_lapor_pribadi ?> Keluhan</span>
             </div>
-        <?php endif; ?>
+            <?php if (!$q_riwayat_pribadi || mysqli_num_rows($q_riwayat_pribadi) === 0): ?>
+                <div class="lapor-empty">
+                    <?= svg_icon('inbox', 42, 1.5) ?>
+                    <p>Belum ada keluhan pribadi yang dikirim.</p>
+                </div>
+            <?php else: ?>
+                <div class="lapor-history">
+                    <?php while ($rep = mysqli_fetch_assoc($q_riwayat_pribadi)): ?>
+                        <article class="lapor-history-item">
+                            <div class="lapor-history-main">
+                                <h3 class="lapor-history-title">
+                                    <span class="lapor-history-icon"><?= svg_icon('message', 17, 2) ?></span>
+                                    Keluhan Pribadi
+                                </h3>
+                                <span class="lapor-history-date"><?= svg_icon('calendar', 13, 2) ?> <?= tanggal_id($rep['tanggal'], true) ?></span>
+                                <p class="lapor-history-text"><?= nl2br(e($rep['alasan'])) ?></p>
+                            </div>
+                            <form action="guru.php" method="POST" onsubmit="return confirm('Tarik protes ini?');">
+                                <input type="hidden" name="aksi" value="hapus_report_pribadi">
+                                <input type="hidden" name="report_id" value="<?= (int)$rep['id'] ?>">
+                                <button type="submit" class="btn-hapus"><?= svg_icon('trash', 14, 2) ?> Tarik Keluhan</button>
+                            </form>
+                        </article>
+                    <?php endwhile; ?>
+                </div>
+            <?php endif; ?>
+        </div>
 
     <?php endif; ?>
 
