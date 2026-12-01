@@ -50,6 +50,9 @@ $__schema = [
         guru_id INT DEFAULT NULL,
         tahun_ajaran VARCHAR(9) NOT NULL DEFAULT '$taDefault',
         arsip TINYINT(1) NOT NULL DEFAULT 0,
+        link_zoom VARCHAR(500) NULL DEFAULT NULL,
+        link_meet VARCHAR(500) NULL DEFAULT NULL,
+        link_classroom VARCHAR(500) NULL DEFAULT NULL,
         created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
         KEY guru_id (guru_id)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4",
@@ -200,8 +203,11 @@ $__kolom = [
         'status_persetujuan' => "ENUM('pending','approved','rejected') NOT NULL DEFAULT 'approved'",
     ],
     'kelas' => [
-        'tahun_ajaran' => "VARCHAR(9) NOT NULL DEFAULT '$taDefault'",
-        'arsip'        => "TINYINT(1) NOT NULL DEFAULT 0",
+        'tahun_ajaran'   => "VARCHAR(9) NOT NULL DEFAULT '$taDefault'",
+        'arsip'          => "TINYINT(1) NOT NULL DEFAULT 0",
+        'link_zoom'      => "VARCHAR(500) NULL DEFAULT NULL",
+        'link_meet'      => "VARCHAR(500) NULL DEFAULT NULL",
+        'link_classroom' => "VARCHAR(500) NULL DEFAULT NULL",
     ],
     'anggota_kelas' => [
         'status' => "ENUM('pending','disetujui','ditolak') NOT NULL DEFAULT 'disetujui'",

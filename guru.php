@@ -3,6 +3,7 @@
 session_start();
 require_once __DIR__ . '/config/koneksi.php';
 require_once __DIR__ . '/config/helpers.php';
+require_once __DIR__ . '/config/quiz_import.php';
 
 // Validasi sesi ke database: akun harus masih ada & tidak basi.
 session_guard($koneksi);
@@ -47,6 +48,13 @@ function uploadFotoProfil($field = 'foto', $prefix = 'profil') {
 function flash_set($msg, $type='success'){ $_SESSION['flash_msg']=$msg; $_SESSION['flash_type']=$type; }
 $flash_msg = $_SESSION['flash_msg'] ?? ''; $flash_type = $_SESSION['flash_type'] ?? 'success';
 unset($_SESSION['flash_msg'], $_SESSION['flash_type']);
+
+function validasiLinkMeeting($nilai) {
+    $nilai = trim((string)$nilai);
+    if ($nilai === '') return '';
+    if (strlen($nilai) > 500 || !preg_match('#^https?://#i', $nilai) || filter_var($nilai, FILTER_VALIDATE_URL) === false) return false;
+    return $nilai;
+}
 
 // ---------- FUNGSI OTOMATIS ALPHA SESI KADALUARSA ----------
 function sinkronkanOtomatisAlpha($koneksi, $kelas_id = null) {
@@ -351,6 +359,32 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['aksi'])) {
         header("Location: guru.php?page=".$target_page); exit;
     }
 
+    if ($aksi === 'simpan_link_meeting') {
+        $id = (int)($_POST['detail_kelas_id'] ?? 0);
+        $cek = mysqli_prepare($koneksi, "SELECT id FROM kelas WHERE id=? AND guru_id=? LIMIT 1");
+        mysqli_stmt_bind_param($cek, 'ii', $id, $user_id); mysqli_stmt_execute($cek);
+        $pemilik = mysqli_fetch_assoc(mysqli_stmt_get_result($cek)); mysqli_stmt_close($cek);
+        if (!$pemilik) {
+            flash_set('Kelas tidak ditemukan.', 'error');
+            header('Location: guru.php?page=kelas'); exit;
+        }
+        $label = ['link_zoom' => 'Zoom', 'link_meet' => 'Google Meet', 'link_classroom' => 'Google Classroom'];
+        $nilai = [];
+        foreach ($label as $field => $nama) {
+            $hasil = validasiLinkMeeting($_POST[$field] ?? '');
+            if ($hasil === false) {
+                flash_set('Tautan ' . $nama . ' tidak valid. Gunakan alamat lengkap berupa http:// atau https://.', 'error');
+                header('Location: guru.php?page=detail_kelas&id=' . $id . '&tab=murid'); exit;
+            }
+            $nilai[$field] = $hasil;
+        }
+        $st = mysqli_prepare($koneksi, "UPDATE kelas SET link_zoom=?, link_meet=?, link_classroom=? WHERE id=? AND guru_id=?");
+        mysqli_stmt_bind_param($st, 'sssii', $nilai['link_zoom'], $nilai['link_meet'], $nilai['link_classroom'], $id, $user_id);
+        $ok = mysqli_stmt_execute($st); mysqli_stmt_close($st);
+        flash_set($ok ? 'Link kelas berhasil disimpan. Murid bisa membukanya dari ruang kelas.' : 'Gagal menyimpan link kelas.', $ok ? 'success' : 'error');
+        header('Location: guru.php?page=detail_kelas&id=' . $id . '&tab=murid'); exit;
+    }
+
     if ($aksi === 'buat_quiz') {
         $judul = trim($_POST['judul_quiz'] ?? '');
         $deskripsi = trim($_POST['deskripsi_quiz'] ?? '');
@@ -426,6 +460,63 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['aksi'])) {
             mysqli_stmt_close($st);
         } else { if ($gambar !== '') @unlink(__DIR__ . '/' . $gambar); flash_set('Gagal menyiapkan penyimpanan soal.', 'error'); }
         header('Location: guru.php?page=quiz&kelola_quiz='.$quiz_id.'#daftar-soal'); exit;
+    }
+
+    if ($aksi === 'impor_soal_quiz') {
+        $quiz_id = (int)($_POST['quiz_id'] ?? 0);
+        $tujuan = 'guru.php?page=quiz&kelola_quiz=' . $quiz_id . '#daftar-soal';
+        $cekQuiz = mysqli_prepare($koneksi, "SELECT id FROM quiz WHERE id=? AND guru_id=? LIMIT 1");
+        mysqli_stmt_bind_param($cekQuiz, 'ii', $quiz_id, $user_id); mysqli_stmt_execute($cekQuiz);
+        $quizValid = mysqli_fetch_assoc(mysqli_stmt_get_result($cekQuiz)); mysqli_stmt_close($cekQuiz);
+        if (!$quizValid) {
+            flash_set('Quiz tidak ditemukan atau bukan milik akunmu.', 'error');
+            header('Location: guru.php?page=quiz'); exit;
+        }
+        if (!isset($_FILES['file_soal']) || $_FILES['file_soal']['error'] !== UPLOAD_ERR_OK) {
+            flash_set('Pilih file soal terlebih dahulu.', 'error');
+            header('Location: ' . $tujuan); exit;
+        }
+        $file = $_FILES['file_soal'];
+        if ($file['size'] > 5 * 1024 * 1024) {
+            flash_set('Ukuran file soal maksimal 5 MB.', 'error');
+            header('Location: ' . $tujuan); exit;
+        }
+        [$okBaca, $hasilBaca] = quiz_import_baca_file($file['tmp_name'], $file['name']);
+        if (!$okBaca) {
+            flash_set($hasilBaca, 'error');
+            header('Location: ' . $tujuan); exit;
+        }
+        $daftarSoal = array_slice($hasilBaca['soal'], 0, 200);
+        if (!$daftarSoal) {
+            $detailError = !empty($hasilBaca['errors']) ? ' ' . $hasilBaca['errors'][0] : '';
+            flash_set('Tidak ada soal yang bisa diimpor.' . $detailError, 'error');
+            header('Location: ' . $tujuan); exit;
+        }
+        $transaksi = mysqli_begin_transaction($koneksi);
+        $st = $transaksi ? mysqli_prepare($koneksi, "INSERT INTO quiz_soal (quiz_id, pertanyaan, opsi_a, opsi_b, opsi_c, opsi_d, kunci) VALUES (?,?,?,?,?,?,?)") : false;
+        if (!$st) {
+            if ($transaksi) mysqli_rollback($koneksi);
+            flash_set('Impor gagal. Periksa struktur tabel quiz_soal.', 'error');
+            header('Location: ' . $tujuan); exit;
+        }
+        $berhasil = 0;
+        foreach ($daftarSoal as $s) {
+            mysqli_stmt_bind_param($st, 'issssss', $quiz_id, $s['pertanyaan'], $s['opsi_a'], $s['opsi_b'], $s['opsi_c'], $s['opsi_d'], $s['kunci']);
+            if (@mysqli_stmt_execute($st)) $berhasil++;
+        }
+        mysqli_stmt_close($st);
+        if ($berhasil === count($daftarSoal)) {
+            mysqli_commit($koneksi);
+        } else {
+            mysqli_rollback($koneksi);
+            flash_set('Impor gagal. Periksa struktur tabel quiz_soal.', 'error');
+            header('Location: ' . $tujuan); exit;
+        }
+        $pesan = $berhasil . ' soal berhasil diimpor.';
+        $dilewati = count($hasilBaca['soal']) - $berhasil + count($hasilBaca['errors']);
+        if ($dilewati > 0) $pesan .= ' ' . $dilewati . ' baris dilewati.';
+        flash_set($pesan);
+        header('Location: ' . $tujuan); exit;
     }
 
     if ($aksi === 'hapus_soal_quiz') {
@@ -1276,7 +1367,6 @@ span.profile-avatar-lg { display: flex; align-items: center; justify-content: ce
     <div class="beranda-hero">
       <div>
         <h1>Halo, <span><?= e($nama_guru) ?></span><?= svg_icon('smile', 26, 2) ?></h1>
-        <p>Selamat datang di panel pengajar Slearning. Pantau pemberitahuan tugas yang siap dinilai dan kehadiran murid hari ini.</p>
       </div>
       <a href="guru.php?page=kelas" class="btn-primary">Kelola Kelas</a>
     </div>
@@ -1391,7 +1481,6 @@ span.profile-avatar-lg { display: flex; align-items: center; justify-content: ce
   ?>
     <div class="notif-card">
       <h2>Notifikasi & Pengumuman</h2>
-      <p>Tugas Yang Perlu Dinilai Dan Pengumuman Dari Sekolah. Cari Atau Pilih Jenis Untuk Mempersempit Daftar.</p>
     </div>
 
     <div class="notice-summary" role="group" aria-label="Ringkasan Notifikasi">
@@ -1542,7 +1631,6 @@ span.profile-avatar-lg { display: flex; align-items: center; justify-content: ce
       <div class="class-create-head">
         <div>
           <h2>Manajemen Kelas</h2>
-          <p>Buat Kelas Lalu Bagikan Tautan Atau QR Undangan Kepada Murid.</p>
         </div>
         <button type="submit" form="form-tambah-kelas" class="btn-primary">
           <?= svg_icon('plus', 18, 2.5) ?>
@@ -1561,7 +1649,6 @@ span.profile-avatar-lg { display: flex; align-items: center; justify-content: ce
       <div class="invite-icon"><?= svg_icon('key', 24, 2) ?></div>
       <div class="invite-copy">
         <h2>Undangan Masuk Kelas</h2>
-        <p>Setiap kelas punya kode, tautan, dan QR. Murid mengirim permintaan lewat tautan atau QR, lalu guru menyetujuinya dari ruang kelas.</p>
       </div>
       <span class="invite-count"><strong><?= $jml_pending_kelas ?></strong> Izin Menunggu</span>
     </div>
@@ -1720,7 +1807,6 @@ span.profile-avatar-lg { display: flex; align-items: center; justify-content: ce
           </div>
           <div class="qr-modal-info">
             <h4 id="qrModalKelas"></h4>
-            <p>Pindai QR Ini Dengan Kamera Murid, Atau Bagikan Tautan Yang Sama.</p>
             <span class="qr-modal-code" id="qrModalCode"></span>
             <a class="qr-modal-link" id="qrModalLink" href="#" target="_blank" rel="noopener noreferrer"></a>
             <button type="button" class="btn-copy-mini" data-copy-link="" id="qrModalCopy">
@@ -1910,6 +1996,43 @@ span.profile-avatar-lg { display: flex; align-items: center; justify-content: ce
           <span style="display:block; font-size:11px; color:#D1E0D1; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:2px;">Kode Gabung</span>
           <strong style="font-size:18px; color:var(--nav-yellow); font-family:monospace;"><?= e($kelas_ini['kode_gabung']) ?></strong>
         </div>
+      </div>
+
+      <div class="card-manage" style="margin-bottom:22px;">
+        <h2 style="font-size:16px;color:var(--sage-800);margin-bottom:14px;">Link Kelas</h2>
+        <form method="POST" action="guru.php?page=detail_kelas&id=<?= $detail_kelas_id ?>">
+          <input type="hidden" name="aksi" value="simpan_link_meeting">
+          <input type="hidden" name="detail_kelas_id" value="<?= $detail_kelas_id ?>">
+          <div class="form-grid">
+            <div>
+              <label class="form-label" for="linkZoom">Zoom</label>
+              <input id="linkZoom" class="input-elegant" type="url" name="link_zoom" placeholder="https://zoom.us/j/..." value="<?= e($kelas_ini['link_zoom'] ?? '') ?>">
+            </div>
+            <div>
+              <label class="form-label" for="linkMeet">Google Meet</label>
+              <input id="linkMeet" class="input-elegant" type="url" name="link_meet" placeholder="https://meet.google.com/..." value="<?= e($kelas_ini['link_meet'] ?? '') ?>">
+            </div>
+            <div>
+              <label class="form-label" for="linkClassroom">Google Classroom</label>
+              <input id="linkClassroom" class="input-elegant" type="url" name="link_classroom" placeholder="https://classroom.google.com/c/..." value="<?= e($kelas_ini['link_classroom'] ?? '') ?>">
+            </div>
+          </div>
+          <button class="btn-primary" type="submit" style="margin-top:16px;">Simpan Link</button>
+        </form>
+        <?php
+          $linkTersedia = [];
+          foreach ([['link_zoom', 'Zoom'], ['link_meet', 'Google Meet'], ['link_classroom', 'Google Classroom']] as $pasangan) {
+              $url = (string)($kelas_ini[$pasangan[0]] ?? '');
+              if (preg_match('#^https?://#i', $url) && filter_var($url, FILTER_VALIDATE_URL) !== false) $linkTersedia[] = [$url, $pasangan[1]];
+          }
+        ?>
+        <?php if ($linkTersedia): ?>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;">
+            <?php foreach ($linkTersedia as $link): ?>
+              <a class="btn-sub-nav" href="<?= e($link[0]) ?>" target="_blank" rel="noopener noreferrer"><?= e($link[1]) ?> <?= svg_icon('arrow-right', 14, 2) ?></a>
+            <?php endforeach; ?>
+          </div>
+        <?php endif; ?>
       </div>
 
       <div class="sub-nav-wrapper">
@@ -2378,12 +2501,10 @@ span.profile-avatar-lg { display: flex; align-items: center; justify-content: ce
             </div>
           </div>
         </div>
-        <?php if ($kelas_back_id <= 0): ?><p style="font-size:12px; color:var(--sage-600); margin-top:14px;">Statistik tampil secara global (semua kelas). Buka dari Detail Kelas untuk melihat statistik per kelas.</p><?php endif; ?>
       </div>
 
       <div class="card-manage" style="margin-top: 24px;">
         <h3 class="section-title">Lapor Waka (Terkait Murid Ini)</h3>
-        <p style="font-size: 13px; color: var(--sage-600); margin-bottom: 20px;">Gunakan formulir ini untuk melaporkan pelanggaran, perilaku, atau memberikan catatan khusus terkait murid ini.</p>
         
         <form action="guru.php" method="POST">
           <input type="hidden" name="aksi" value="report_murid">
@@ -2428,7 +2549,6 @@ span.profile-avatar-lg { display: flex; align-items: center; justify-content: ce
             <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
             Pusat Pelaporan ke Waka
         </h2>
-        <p style="font-size: 13.5px; color: var(--sage-600); margin-bottom: 24px;">Pilih kategori: melaporkan masalah murid atau mengirimkan saran/keluhan pribadi Anda sebagai guru.</p>
 
         <div class="sub-nav-wrapper">
             <a href="guru.php?page=lapor_waka&tab=murid" class="btn-sub-nav <?= $tab_lapor === 'murid' ? 'active' : '' ?>">
@@ -2689,7 +2809,6 @@ span.profile-avatar-lg { display: flex; align-items: center; justify-content: ce
         <div class="beranda-hero">
           <div>
             <h1>Kelola <span>Absensi Siswa</span> <?= svg_icon('calendar', 26, 2) ?></h1>
-            <p>Buka sesi kehadiran berbasis rentang jam. Sistem mengunci absensi otomatis dan menandai siswa yang tidak hadir sebagai ALPA setelah batas waktu berakhir.</p>
           </div>
           <a href="#form-absen-section" onclick="document.querySelector('[name=judul_absensi]')?.focus();" class="btn-primary" style="background: #fff; color: var(--sage-900);">
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
@@ -2730,8 +2849,6 @@ span.profile-avatar-lg { display: flex; align-items: center; justify-content: ce
 
         <div class="card-manage" id="form-absen-section">
           <h2>Buka Sesi Absensi Berbasis Waktu</h2>
-          <p>Tentukan jam mulai dan batas jam selesai. Siswa yang tidak mengisi kehadiran hingga jam selesai terlewat akan otomatis ditandai ALPA oleh sistem.</p>
-          
           <form action="guru.php?page=absensi" method="POST" style="margin-top: 24px;">
             <input type="hidden" name="aksi" value="buat_absen">
             <div class="form-grid">
@@ -2835,7 +2952,6 @@ span.profile-avatar-lg { display: flex; align-items: center; justify-content: ce
     <div class="beranda-hero">
       <div>
         <h1>Rekap <span>Kehadiran Siswa</span> <?= svg_icon('file-text', 26, 2) ?></h1>
-        <p>Pantau laporan partisipasi presensi kelas secara rinci (mingguan/bulanan) dan ekspor laporan rekapitulasi langsung dalam format Excel (.xlsx) atau CSV.</p>
       </div>
       <a href="#form-filter-rekap" onclick="document.querySelector('[name=kelas_id]')?.focus();" class="btn-primary" style="background: #fff; color: var(--sage-900);">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
@@ -2876,7 +2992,6 @@ span.profile-avatar-lg { display: flex; align-items: center; justify-content: ce
 
     <div class="card-manage" id="form-filter-rekap">
       <h2>Filter Data &amp; Periode Rekap Absensi</h2>
-      <p>Pilih kelas, rentang waktu (mingguan atau bulanan), serta tanggal acuan untuk menampilkan rekapitulasi.</p>
       
       <form method="GET" action="guru.php" style="margin-top:24px;">
         <input type="hidden" name="page" value="rekap_absensi">
@@ -2902,7 +3017,6 @@ span.profile-avatar-lg { display: flex; align-items: center; justify-content: ce
           <div>
             <label class="form-label">Tanggal Acuan Rekap</label>
             <input type="date" name="tanggal_ref" class="input-elegant" value="<?= e($tanggal_ref_rekap) ?>" required>
-            <p style="font-size:12px;color:var(--sage-600);margin-top:6px">Sistem akan menghitung rentang minggu/bulan yang menaungi tanggal ini.</p>
           </div>
           <div style="display:flex; align-items:flex-end;">
             <button type="submit" class="btn-primary" style="width:100%; justify-center:center;">
@@ -3021,7 +3135,6 @@ span.profile-avatar-lg { display: flex; align-items: center; justify-content: ce
     <div class="beranda-hero">
       <div>
         <h1>Manajemen <span>Tugas Siswa</span> <?= svg_icon('file-text', 26, 2) ?></h1>
-        <p>Buat instruksi tugas baru, tentukan batas waktu pengumpulan (deadline), serta pantau status pengumpulan dan berikan nilai kepada siswa.</p>
       </div>
       <a href="#form-tugas-section" onclick="document.querySelector('[name=judul_tugas]')?.focus();" class="btn-primary" style="background: #fff; color: var(--sage-900);">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
@@ -3062,7 +3175,6 @@ span.profile-avatar-lg { display: flex; align-items: center; justify-content: ce
 
     <div class="card-manage" id="form-tugas-section">
       <h2>Buat & Publikasikan Tugas Baru</h2>
-      <p>Unggah materi atau berikan instruksi tugas baru kepada siswa (tanggal deadline hanya bisa dipilih ke depan).</p>
       
       <form action="guru.php?page=tugas" method="POST" enctype="multipart/form-data" style="margin-top: 24px;">
         <input type="hidden" name="aksi" value="tambah_tugas">
@@ -3132,7 +3244,6 @@ span.profile-avatar-lg { display: flex; align-items: center; justify-content: ce
   <?php elseif ($page === 'profil'): ?>
     <div class="card-manage">
       <h2>Pengaturan Profil & Keamanan Akun</h2>
-      <p>Perbarui informasi identitas akun pengajar serta ubah kata sandi.</p>
       
       <form action="guru.php?page=profil" method="POST" enctype="multipart/form-data" style="margin-top: 24px;">
         <input type="hidden" name="aksi" value="update_profil">
@@ -3176,12 +3287,10 @@ span.profile-avatar-lg { display: flex; align-items: center; justify-content: ce
     <div class="card-manage">
       <div class="card-header" style="margin-bottom:20px;">
         <h2>Modul Quiziz Pengajar</h2>
-        <p style="font-size:13.5px;color:var(--sage-600);margin-bottom:0">Buat kuis pilihan ganda, tambahkan foto pada soal, dan pantau hasil murid.</p>
       </div>
       <?php if (!$quizKelola): ?>
         <div class="card-section">
           <h3 style="font-size:16px;color:var(--sage-800);margin-bottom:6px">Buat Quiz Baru</h3>
-          <p style="font-size:13px;color:var(--sage-600);margin-bottom:14px">Quiz dibuat sebagai draft. Setelah soal ditambahkan, klik <strong>Selesai &amp; Publikasikan</strong> agar murid bisa mengerjakan.</p>
           <form method="post" action="guru.php?page=quiz">
             <input type="hidden" name="aksi" value="buat_quiz"><input type="hidden" name="redirect_page" value="quiz">
             <div class="form-grid">
@@ -3246,6 +3355,14 @@ span.profile-avatar-lg { display: flex; align-items: center; justify-content: ce
           <button class="btn-primary" type="submit">+ Simpan Soal</button>
         </form>
         <script>document.getElementById('gambarSoal')?.addEventListener('change',function(){const f=this.files&&this.files[0],img=document.getElementById('previewGambarSoal');if(!f){img.style.display='none';img.removeAttribute('src');return;}if(!f.type.startsWith('image/')){alert('Pilih file gambar.');this.value='';img.style.display='none';return;}img.src=URL.createObjectURL(f);img.style.display='block';});</script>
+        <form method="post" enctype="multipart/form-data" action="guru.php?page=quiz&kelola_quiz=<?= (int)$quizKelola['id'] ?>" style="background:#fff;border:1px solid var(--sage-100);border-radius:16px;padding:22px;margin-bottom:24px">
+          <input type="hidden" name="aksi" value="impor_soal_quiz"><input type="hidden" name="quiz_id" value="<?= (int)$quizKelola['id'] ?>">
+          <h3 style="font-size:16px;color:var(--sage-800);margin-bottom:10px">Impor Soal dari File</h3>
+          <label class="form-label" for="fileSoal">File soal (DOCX, TXT, MD, CSV, JSON)</label>
+          <input class="input-elegant" type="file" id="fileSoal" name="file_soal" accept=".docx,.txt,.md,.csv,.json" required>
+          <p style="font-size:12px;color:var(--sage-600);margin-top:10px;line-height:1.6">Contoh isi file:<br>1. Apa ibukota Indonesia?<br>A. Jakarta<br>B. Bandung<br>C. Surabaya<br>D. Medan<br>Jawaban: A</p>
+          <button class="btn-primary" type="submit" style="margin-top:16px"><?= svg_icon('upload', 16, 2) ?> Impor Soal</button>
+        </form>
         <h3 id="daftar-soal" style="font-size:16px;color:var(--sage-800);margin-bottom:14px">Daftar Soal (<?= $jumlahSoal ?>)</h3>
         <?php if (!$soalKelola): ?><div class="empty-state"><p>Belum ada soal. Tambahkan soal di atas, lalu publikasikan quiz.</p></div><?php else: ?>
           <div style="display:grid;gap:14px">
@@ -3289,7 +3406,7 @@ span.profile-avatar-lg { display: flex; align-items: center; justify-content: ce
         <ul>
           <li><strong>Beranda:</strong> Halaman utama berisi ringkasan akses pintar, pemantauan murid, dan tugas yang harus segera dinilai.</li>
           <li><strong>Kelas:</strong> Tempat untuk membuat ruang kelas, membagikan kode gabung, serta menerima atau menolak murid yang masuk.</li>
-          <li><strong>Absensi:</strong> Fitur untuk membuka sesi absensi berbasis waktu (jam mulai & selesai). Guru hanya memantau status secara read-only.</li>
+          <li><strong>Absensi:</strong> Buka sesi dengan jam mulai dan selesai, lalu pantau status murid.</li>
           <li><strong>Rekap:</strong> Fitur otomatis untuk mencetak riwayat absensi dalam bentuk data file Excel (XLSX) / CSV.</li>
           <li><strong>Tugas:</strong> Panel untuk membagikan tugas ke murid beserta tenggat waktu (deadline), dan memberikan nilai/feedback.</li>
           <li><strong>Quiz:</strong> Membuat soal pilihan ganda interaktif, memasukkan gambar, dan memantau hasil nilai akhir siswa.</li>
@@ -3334,8 +3451,4 @@ window.addEventListener('click', function(e) {
 </script>
 <script src="assets/js/sl-dialog.js"></script>
 </body>
-<<<<<<< HEAD
 </html>
-=======
-</html>
->>>>>>> 6c4c0ec4f6046cb71d93efae6055f7c76959ef74

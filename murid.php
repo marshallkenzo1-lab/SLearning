@@ -434,6 +434,22 @@ if ($halamanNotifikasi && $jumlahBelumDibaca > 0) {
     $jumlahBelumDibaca = 0;
 }
 
+$kunciTugasBelum = [];
+foreach ($notifikasi as $n) {
+    if ($n['tipe'] === 'tugas' && empty($n['dibaca'])) $kunciTugasBelum[] = $n['kunci'];
+}
+$adaTugasBaru = count($kunciTugasBelum) > 0;
+if (($_GET['page'] ?? '') === 'tugas' && $adaTugasBaru) {
+    notifikasi_tandai_dibaca($koneksi, $uid, $kunciTugasBelum);
+    foreach ($notifikasi as &$n) {
+        if ($n['tipe'] === 'tugas') $n['dibaca'] = true;
+    }
+    unset($n);
+    $jumlahBelumDibaca -= count($kunciTugasBelum);
+    if ($jumlahBelumDibaca < 0) $jumlahBelumDibaca = 0;
+    $adaTugasBaru = false;
+}
+
 $page = $_GET['page'] ?? 'beranda';
 $quizId = (int)($_GET['quiz_id'] ?? 0);
 $flash = $_SESSION['flash_murid'] ?? null;
@@ -524,6 +540,7 @@ span.profile-avatar-lg { display: flex; align-items: center; justify-content: ce
 .nav-tab:hover { color: var(--sage-800); background: rgba(255, 255, 255, 0.6); }
 .nav-tab.active { color: var(--sage-900); background: #FFFFFF; }
 .nav-tab.active::after { content: ''; position: absolute; bottom: 0; left: 15%; width: 70%; height: 3px; background: var(--sage-500); border-radius: 4px 4px 0 0; }
+.nav-tab .notif-dot { top: 9px; right: 6px; width: 9px; height: 9px; border-width: 2px; }
 .nav-tab.tab-warning { color: var(--red-tx); }
 .nav-tab.tab-warning.active { color: var(--red-tx); }
 .nav-tab.tab-warning.active::after { background: var(--red-tx); }
@@ -920,7 +937,7 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:12px;bor
     <a href="murid.php?page=beranda" class="nav-tab <?= $page==='beranda'?'active':'' ?>">Beranda</a>
     <a href="murid.php?page=kelas" class="nav-tab <?= in_array($page, ['kelas','detail_kelas']) ?'active':'' ?>">Kelas</a>
     <a href="murid.php?page=absensi" class="nav-tab <?= $page==='absensi'?'active':'' ?>">Absensi</a>
-    <a href="murid.php?page=tugas" class="nav-tab <?= $page==='tugas'?'active':'' ?>">Tugas</a>
+    <a href="murid.php?page=tugas" class="nav-tab <?= $page==='tugas'?'active':'' ?>" <?= $adaTugasBaru ? 'title="Ada tugas baru" aria-label="Tugas, ada tugas baru"' : '' ?>>Tugas<?php if ($adaTugasBaru): ?><span class="notif-dot" aria-hidden="true"></span><?php endif; ?></a>
     <a href="murid.php?page=quiz" class="nav-tab <?= in_array($page, ['quiz','kerjakan_quiz']) ?'active':'' ?>">Quiz</a>
     <a href="murid.php?page=laporan" class="nav-tab tab-warning <?= $page==='laporan'?'active':'' ?>">Lapor</a>
   </nav>
@@ -938,7 +955,6 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:12px;bor
     </span>
     <div class="kelas-action-copy">
       <h2 id="kelasActionTitle">Gabung Ke Kelas</h2>
-      <p>Masukkan kode undangan dari guru untuk mengirim permintaan.</p>
     </div>
     <button type="button" class="btn join-trigger" id="bukaGabung" aria-haspopup="dialog" aria-controls="joinModal" aria-expanded="false">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
@@ -946,14 +962,13 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:12px;bor
     </button>
   </section>
 
-  <div id="joinModal" class="modal-overlay join-overlay" role="dialog" aria-modal="true" aria-labelledby="joinModalTitle" aria-describedby="joinModalDesc" aria-hidden="true" hidden>
+  <div id="joinModal" class="modal-overlay join-overlay" role="dialog" aria-modal="true" aria-labelledby="joinModalTitle" aria-hidden="true" hidden>
     <div class="modal-content join-modal">
       <div class="modal-header">
         <h3 id="joinModalTitle">Gabung Ke Kelas</h3>
         <button type="button" class="close-btn" id="tutupGabung" aria-label="Tutup Form Gabung Kelas"><?= svg_icon('x', 18, 2) ?></button>
       </div>
       <div class="modal-body">
-        <p class="join-modal-desc" id="joinModalDesc">Masukkan kode yang dibagikan guru. Permintaanmu perlu disetujui sebelum kelas aktif.</p>
         <?php if ($joinError !== ''): ?>
           <p class="join-error" role="alert"><?= e($joinError) ?></p>
         <?php endif; ?>
@@ -1221,6 +1236,24 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:12px;bor
         </div>
     </div>
 
+    <?php
+    $linkMeetingMurid = [];
+    foreach ([['link_zoom', 'Zoom'], ['link_meet', 'Google Meet'], ['link_classroom', 'Google Classroom']] as $pasangan) {
+        $url = (string)($detail[$pasangan[0]] ?? '');
+        if (preg_match('#^https?://#i', $url) && filter_var($url, FILTER_VALIDATE_URL) !== false) $linkMeetingMurid[] = [$url, $pasangan[1]];
+    }
+    ?>
+    <?php if ($linkMeetingMurid): ?>
+      <div style="background:#fff;border:1px solid var(--sage-100);border-radius:var(--radius-md);padding:18px 20px;margin-bottom:22px;">
+        <strong style="color:var(--sage-800);font-size:14px;">Link Kelas</strong>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;">
+          <?php foreach ($linkMeetingMurid as $lm): ?>
+            <a class="btn-primary" href="<?= e($lm[0]) ?>" target="_blank" rel="noopener noreferrer" style="padding:10px 16px;"><?= e($lm[1]) ?> <?= svg_icon('arrow-right', 14, 2) ?></a>
+          <?php endforeach; ?>
+        </div>
+      </div>
+    <?php endif; ?>
+
     <div class="kelas-stats">
         <div class="kelas-stat">
             <div class="kelas-stat-icon dark">
@@ -1253,8 +1286,6 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:12px;bor
                 Ketuntasan Nilai
             </span>
             <h2>KKM <span><?= $kkm ?></span></h2>
-            <p>Ambang batas ketuntasan nilai tugas saat ini. Nilai di bawah KKM dihitung belum tuntas.</p>
-            <span class="kkm-note"><?= svg_icon('settings', 13, 2) ?> KKM dapat diatur oleh guru.</span>
         </div>
         <div class="kkm-right">
             <div class="kkm-numbers">
@@ -1277,7 +1308,6 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:12px;bor
                     Kehadiran Saya
                 </span>
                 <h2>Rekap Absensi di Kelas Ini</h2>
-                <p>Ringkasan kehadiranmu pada sesi absensi kelas <?= e($detail['nama_kelas']) ?>.</p>
             </div>
             <span class="kehadiran-badge"><?= $persenHadirKelas ?>% Hadir</span>
         </div>
@@ -1294,7 +1324,6 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:12px;bor
         <div class="tugas-section-head">
             <div>
                 <h2>Daftar Tugas</h2>
-                <p>Pantau deadline, status pengumpulan, dan nilai tugasmu di kelas ini.</p>
             </div>
             <span class="tugas-count"><?= $totalTugas ?> Tugas</span>
         </div>
@@ -1413,7 +1442,6 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:12px;bor
               Absensi Kehadiran
           </span>
           <h1>Rekap Absensi Saya</h1>
-          <p>Pantau kehadiranmu di setiap sesi yang dibuka guru. Sesi yang terlewat otomatis ditandai <strong style="color: var(--nav-yellow);">ALPA</strong>.</p>
           <div class="kelas-hero-meta">
               <span class="kelas-meta-item">Total <strong><?= $totalSesi ?></strong> Sesi</span>
               <span class="kelas-meta-item">Hadir <strong><?= $jumlahHadir ?></strong> Sesi</span>
@@ -1462,8 +1490,6 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:12px;bor
               Rekap Kehadiran
           </span>
           <h2>Hadir <span><?= $persenHadir ?>%</span></h2>
-          <p>Persentase dihitung dari sesi absensi yang sudah memiliki status kehadiran.</p>
-          <span class="kkm-note"><?= svg_icon('bell', 13, 2) ?> Sesi yang melewati batas waktu otomatis ditandai ALPA.</span>
       </div>
       <div class="kkm-right">
           <div class="kkm-numbers">
@@ -1482,7 +1508,6 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:12px;bor
       <div class="tugas-section-head">
           <div>
               <h2>Riwayat Sesi Absensi</h2>
-              <p>Isi kehadiran sesuai rentang waktu yang dibuka guru. Sesi yang terlewat otomatis ditandai ALPA.</p>
           </div>
           <span class="tugas-count"><?= $totalSesi ?> Sesi</span>
       </div>
@@ -1547,8 +1572,6 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:12px;bor
                           <button class="btn" name="isi_absen">Kirim Absen</button>
                       </form>
                   </div>
-              <?php elseif ($st === 'alpa'): ?>
-                  <p class="absen-note">Sesi ini sudah ditutup dan kamu tercatat ALPA karena melewati batas waktu.</p>
               <?php endif; ?>
           </div>
       <?php endforeach; endif; ?>
@@ -1600,7 +1623,6 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:12px;bor
               Daftar Tugas
           </span>
           <h1>Tugas Saya</h1>
-          <p>Pantau Deadline, Status Pengumpulan, Dan Nilai Tugasmu. Klik Kartu Tugas Untuk Membuka Detail, Melihat Nilai, Dan Mengumpulkan Berkas.</p>
           <div class="kelas-hero-meta">
               <span class="kelas-meta-item">Total <strong><?= $totalTugas ?></strong> Tugas</span>
               <span class="kelas-meta-item">Sudah <strong><?= $sudahKumpulTugas ?></strong> Dikumpulkan</span>
@@ -1647,8 +1669,6 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:12px;bor
               Ketuntasan Nilai
           </span>
           <h2>KKM <span><?= $kkm ?></span></h2>
-          <p>Ambang Batas Ketuntasan Nilai Tugas Saat Ini. Nilai Di Bawah KKM Dihitung Belum Tuntas.</p>
-          <span class="kkm-note"><?= svg_icon('settings', 13, 2) ?> KKM Dapat Diatur Oleh Guru.</span>
       </div>
       <div class="kkm-right">
           <div class="kkm-numbers">
@@ -1667,7 +1687,6 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:12px;bor
       <div class="tugas-section-head">
           <div>
               <h2>Daftar Tugas</h2>
-              <p>Klik Kartu Tugas Untuk Membuka Detail, Melihat Nilai, Dan Mengumpulkan Berkas.</p>
           </div>
           <span class="tugas-count"><?= $totalTugas ?> Tugas</span>
       </div>
@@ -1762,7 +1781,6 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:12px;bor
 <?php elseif ($page === 'quiz'): ?>
   <div class="card">
     <h2>Quiz Tersedia</h2>
-    <p class="muted" style="margin-bottom:20px;">Kerjakan quiziz pilihan ganda interaktif dari gurumu dan dapatkan nilai instan.</p>
     
     <?php 
     $quiz = $inKelas !== '0' ? stmt_rows($koneksi, "
@@ -1807,7 +1825,6 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:12px;bor
 ?>
   <div class="card">
       <h2>Pemberitahuan & Pengumuman Sekolah</h2>
-      <p class="muted">Tugas, Kuis, Dan Pengumuman Dari Sekolah. Pilih Jenis Untuk Mempersempit Daftar.</p>
   </div>
 
   <div class="notice-summary" role="group" aria-label="Ringkasan pemberitahuan">
@@ -1991,7 +2008,6 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:12px;bor
 <?php elseif ($page === 'laporan'): ?>
   <div class="card">
     <h2 style="display:flex; align-items:center; gap:10px;"><?= svg_icon('flag', 22, 2) ?> Lapor Pelanggaran</h2>
-    <p class="muted" style="margin-bottom:20px;">Laporkan tindak kecurangan, bullying, atau masalah lain langsung ke pihak sekolah secara rahasia.</p>
     
     <form method="post">
       <label>Pengguna yang dilaporkan</label>
@@ -2035,7 +2051,6 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:12px;bor
       </div>
       <div class="murid-hero-content">
           <h1>Selamat Datang, <span><?= e($nama_murid) ?></span></h1>
-          <p>Semangat belajar hari ini! Pantau tugas, absensi, quiz, dan pengumuman sekolah dalam satu dashboard yang praktis.</p>
           <a href="murid.php?page=tugas" class="murid-hero-btn">
               <?= svg_icon('clipboard', 18, 2) ?>
               Lihat Tugas Saya
@@ -2070,7 +2085,6 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:12px;bor
                   <div class="qa-icon"><?= svg_icon('clipboard', 24, 2) ?></div>
                   <div class="qa-text">
                       <h4>Kerjakan Tugas</h4>
-                      <p>Cek deadline, kumpulkan berkas, dan lihat nilai dari guru.</p>
                   </div>
               </a>
               <a href="murid.php?page=absensi" class="quick-action-item">
@@ -2079,14 +2093,12 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:12px;bor
                   </div>
                   <div class="qa-text">
                       <h4>Isi Absensi</h4>
-                      <p>Catat kehadiran sesuai sesi waktu yang dibuka guru.</p>
                   </div>
               </a>
               <a href="murid.php?page=quiz" class="quick-action-item">
                   <div class="qa-icon"><?= svg_icon('game', 24, 2) ?></div>
                   <div class="qa-text">
                       <h4>Kerjakan Quiz</h4>
-                      <p>Uji pemahamanmu lewat kuis interaktif dan raih skor terbaik.</p>
                   </div>
               </a>
           </div>

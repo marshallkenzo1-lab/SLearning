@@ -319,15 +319,12 @@ a { color:inherit; text-decoration:none; }
 .main { max-width:1200px; margin:0 auto; padding:clamp(28px,5vw,60px) 24px; display:grid; grid-template-columns:minmax(0,1fr) minmax(360px,540px); align-items:center; gap:clamp(32px,5vw,64px); }
 
 /* HERO */
-.hero { max-width:560px; }
-.badge { display:inline-flex; align-items:center; gap:8px; background:var(--sage-50); border:1px solid var(--sage-100); color:var(--sage-600); font-size:12px; font-weight:800; text-transform:uppercase; letter-spacing:1px; padding:8px 14px; border-radius:50px; margin-bottom:20px; }
-.badge-dot { width:8px; height:8px; border-radius:50%; background:var(--sage-500); box-shadow:0 0 0 5px rgba(109,140,109,.2); }
-.hero h1 { font-size:clamp(30px,4vw,50px); line-height:1.12; font-weight:800; letter-spacing:-.02em; margin-bottom:18px; color:var(--sage-800); text-transform:uppercase; }
-.hero h1 .hl { background:linear-gradient(transparent 62%,var(--nav-yellow-dark) 62%); }
-.hero p.lead { color:var(--sage-600); font-size:16px; font-weight:500; line-height:1.75; max-width:500px; margin-bottom:24px; }
-.hero-note { display:flex; flex-wrap:wrap; gap:12px 22px; margin-top:6px; }
-.hero-note span { display:inline-flex; align-items:center; gap:8px; color:var(--sage-600); font-size:13px; font-weight:700; }
-.hero-note .tick { width:22px; height:22px; min-width:22px; border-radius:50%; background:var(--sage-50); border:1px solid var(--sage-100); color:var(--sage-600); display:inline-flex; align-items:center; justify-content:center; }
+.hero { max-width:520px; }
+.badge { display:inline-flex; align-items:center; gap:8px; background:var(--sage-50); border:1px solid var(--sage-100); color:var(--sage-600); font-size:12px; font-weight:800; letter-spacing:.4px; padding:8px 14px; border-radius:50px; margin-bottom:18px; }
+.badge-dot { width:8px; height:8px; border-radius:50%; background:var(--sage-500); }
+.hero h1 { font-size:clamp(32px,4vw,48px); line-height:1.15; font-weight:800; letter-spacing:-.02em; margin-bottom:14px; color:var(--sage-800); }
+.hero h1 .hl { color:var(--sage-500); }
+.hero p.lead { color:var(--sage-600); font-size:15px; font-weight:500; line-height:1.6; max-width:420px; }
 
 /* AUTH CARD */
 .auth-card { width:100%; max-width:540px; justify-self:end; padding:clamp(22px,3vw,34px); background:#ffffff; border:1px solid var(--sage-50); border-radius:var(--radius-lg); box-shadow:var(--shadow-lg); }
@@ -377,14 +374,10 @@ a { color:inherit; text-decoration:none; }
 .auth-footer { text-align:center; margin:20px 0; color:var(--muted); font-size:13px; font-weight:500; }
 .auth-footer button { border:0; background:transparent; color:var(--sage-600); font-weight:800; cursor:pointer; font-size:13px; margin-left:4px; }
 .auth-footer button:hover { color:var(--sage-800); }
-.security { border-top:1px solid var(--sage-50); padding-top:15px; display:flex; align-items:center; justify-content:center; gap:8px; color:var(--muted); font-size:12px; font-weight:600; }
-.security svg { color:var(--sage-300); flex-shrink:0; }
 
 @media(max-width:950px) {
-    .main { grid-template-columns:1fr; gap:34px; padding-top:36px; }
-    .hero { max-width:620px; text-align:center; margin:0 auto; }
-    .hero p.lead { margin:0 auto 24px; }
-    .hero-note { justify-content:center; }
+    .main { grid-template-columns:1fr; gap:28px; padding-top:32px; }
+    .hero { max-width:620px; margin:0 auto; }
     .auth-card { justify-self:center; }
 }
 @media(max-width:520px) {
@@ -432,36 +425,12 @@ a { color:inherit; text-decoration:none; }
 
         <div class="badge">
             <span class="badge-dot"></span>
-            SKAJU LEARNING &bull; SMK NEGERI 7 BATAM
+            SMKN 7 BATAM
         </div>
 
-        <h1>
-            SMK Negeri 7 Batam
-            <br>
-            Inovatif dan Berbudaya
-            <br>
-            <span class="hl">SMK Bisa, SMK Hebat</span>
-        </h1>
+        <h1>SLearning <span class="hl">untuk belajar sehari-hari.</span></h1>
 
-        <p class="lead">
-            SLearning menyatukan pembelajaran, pengumpulan tugas, dan pengelolaan kelas
-            dalam satu tempat. Tanpa grup chat tercecer, tanpa deadline terlewat.
-        </p>
-
-        <div class="hero-note">
-            <span>
-                <span class="tick"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
-                Belajar lebih teratur
-            </span>
-            <span>
-                <span class="tick"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
-                Pengumpulan tugas &amp; quiz
-            </span>
-            <span>
-                <span class="tick"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
-                Gratis untuk warga sekolah
-            </span>
-        </div>
+        <p class="lead">Tugas, quiz, dan kehadiran kelas dalam satu tempat.</p>
 
     </section>
 
@@ -471,9 +440,7 @@ a { color:inherit; text-decoration:none; }
 
         <div class="auth-header">
             <h2 id="formTitle">Masuk ke SLearning</h2>
-            <p id="formSubtitle">
-                Masuk untuk melanjutkan aktivitas belajarmu.
-            </p>
+            <p id="formSubtitle">Gunakan akun sekolahmu.</p>
         </div>
 
         <?php if ($error): ?>
@@ -535,7 +502,7 @@ a { color:inherit; text-decoration:none; }
                             type="text"
                             name="nama"
                             id="nama"
-                            placeholder="Masukkan nama lengkap"
+                            placeholder="Nama lengkap"
                             value="<?= htmlspecialchars($nama) ?>">
                     </div>
 
@@ -544,10 +511,10 @@ a { color:inherit; text-decoration:none; }
                 <!-- NIS -->
 
                 <div class="form-group" id="nisRegisterGroup" style="display:none;">
-                    <label for="nis">NIS (Nomor Induk Siswa)</label>
+                    <label for="nis">NIS</label>
                     <div class="input-box">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 15h4"/><circle cx="9" cy="10" r="1.6"/><path d="M14 9.5h3.5M14 12.5H16"/></svg>
-                        <input type="text" name="nis" id="nis" placeholder="Masukkan NIS (hanya angka)" value="<?= htmlspecialchars($nis) ?>" autocomplete="off" inputmode="numeric" pattern="[0-9]{3,30}" maxlength="30" title="NIS hanya boleh berisi angka" oninput="this.value=this.value.replace(/[^0-9]/g,'')">
+                        <input type="text" name="nis" id="nis" placeholder="NIS (angka)" value="<?= htmlspecialchars($nis) ?>" autocomplete="off" inputmode="numeric" pattern="[0-9]{3,30}" maxlength="30" title="NIS hanya boleh berisi angka" oninput="this.value=this.value.replace(/[^0-9]/g,'')">
                     </div>
                 </div>
 
@@ -565,13 +532,13 @@ a { color:inherit; text-decoration:none; }
                     <label for="register_username">Username</label>
                     <div class="input-box">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8"/></svg>
-                        <input type="text" name="register_username" id="register_username" placeholder="Masukkan username" autocomplete="username" value="<?= htmlspecialchars($username) ?>">
+                        <input type="text" name="register_username" id="register_username" placeholder="Username" autocomplete="username" value="<?= htmlspecialchars($username) ?>">
                     </div>
                 </div>
 
                 <div class="form-group" id="emailGroup">
 
-                    <label for="email">Gmail / Email</label>
+                    <label for="email">Email</label>
 
                     <div class="input-box">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>
@@ -593,10 +560,10 @@ a { color:inherit; text-decoration:none; }
             <input type="hidden" name="login_type" id="login_type" value="<?= htmlspecialchars($initRole) ?>">
 
             <div class="form-group" id="loginNamaGroup">
-                <label for="login_nama">Nama Lengkap atau NIS</label>
+                <label for="login_nama">Nama / NIS</label>
                 <div class="input-box">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4-6 8-6s6.5 2 8 6"/></svg>
-                    <input type="text" name="login_nama" id="login_nama" placeholder="Masukkan nama lengkap atau NIS" value="<?= htmlspecialchars($loginNama) ?>" autocomplete="username" maxlength="100" oninput="this.value=this.value.replace(/[^A-Za-z0-9 \.\'\,\-]/g,'')">
+                    <input type="text" name="login_nama" id="login_nama" placeholder="Nama lengkap atau NIS" value="<?= htmlspecialchars($loginNama) ?>" autocomplete="username" maxlength="100" oninput="this.value=this.value.replace(/[^A-Za-z0-9 \.\'\,\-]/g,'')">
                 </div>
             </div>
 
@@ -604,7 +571,7 @@ a { color:inherit; text-decoration:none; }
                 <label for="login_username" id="usernameLabel">Username</label>
                 <div class="input-box">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8"/></svg>
-                    <input type="text" name="username" id="login_username" placeholder="Masukkan username" autocomplete="username" value="<?= htmlspecialchars($username) ?>">
+                    <input type="text" name="username" id="login_username" placeholder="Username" autocomplete="username" value="<?= htmlspecialchars($username) ?>">
                 </div>
             </div>
 
@@ -621,7 +588,7 @@ a { color:inherit; text-decoration:none; }
                         type="password"
                         name="password"
                         id="password"
-                        placeholder="Masukkan password"
+                        placeholder="Password"
                         required>
 
                     <button
@@ -641,7 +608,7 @@ a { color:inherit; text-decoration:none; }
 
             <div class="form-group" id="confirmGroup">
 
-                <label for="confirm_password">Konfirmasi Password</label>
+                <label for="confirm_password">Ulangi password</label>
 
                 <div class="input-box">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
@@ -668,16 +635,10 @@ a { color:inherit; text-decoration:none; }
             <!-- LOGIN OPTIONS -->
 
             <div class="form-options" id="loginOptions">
-
                 <label class="remember">
                     <input type="checkbox" name="remember" value="1" <?= isset($_COOKIE["slearning_remember"]) ? "checked" : "" ?>>
                     Ingat saya
                 </label>
-
-                <a href="#" class="forgot">
-                    Lupa password?
-                </a>
-
             </div>
 
             <!-- SUBMIT -->
@@ -700,14 +661,7 @@ a { color:inherit; text-decoration:none; }
                 <span id="footerText">Belum punya akun?</span>
                 <button type="button" id="footerButton" onclick="setMode(currentMode === 'register' ? 'login' : 'register')">Daftar gratis</button>
             </div>
-            <div id="footerAdmin" style="display:none;">
-                Akun Petugas/Admin dibuat oleh pengelola sistem, jadi tidak ada pendaftaran untuk peran ini.
-            </div>
-        </div>
-
-        <div class="security">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-3.5 8-10V5l-8-3-8 3v7c0 6.5 8 10 8 10z"/><path d="m9 11.5 2 2 4-4.5"/></svg>
-            Akses khusus warga SMK Negeri 7 Batam
+            <div id="footerAdmin" style="display:none;">Akun dibuat oleh sekolah.</div>
         </div>
 
     </section>
@@ -737,7 +691,7 @@ function setMode(mode) {
     const isRegister = mode === "register";
     document.getElementById("mode").value = mode;
     document.getElementById("formTitle").textContent = isRegister ? "Buat Akun SLearning" : "Masuk ke SLearning";
-    document.getElementById("formSubtitle").textContent = isRegister ? "Pilih jenis akun, lalu lengkapi data berikut." : "Masuk untuk melanjutkan aktivitas belajarmu.";
+    document.getElementById("formSubtitle").textContent = isRegister ? "Isi data sesuai peranmu." : "Gunakan akun sekolahmu.";
     document.getElementById("registerFields").style.display = isRegister ? "block" : "none";
     document.getElementById("confirmGroup").style.display = isRegister ? "block" : "none";
     document.getElementById("loginOptions").style.display = isRegister ? "none" : "flex";

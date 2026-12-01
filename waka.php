@@ -690,7 +690,6 @@ tr:hover td { background: #F4F7F5; }
       </div>
       <div class="waka-hero-content">
         <h1>Selamat Datang, <span><?= e($nama_waka) ?></span></h1>
-        <p>Anda berada di pusat kendali SLearning. Kelola data siswa dan guru, tindak lanjuti laporan masalah, serta sebarkan pengumuman penting secara instan ke seluruh warga sekolah.</p>
         <a href="waka.php?page=pengumuman" class="waka-hero-btn">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
           Buat Pengumuman Baru
@@ -860,7 +859,6 @@ tr:hover td { background: #F4F7F5; }
 
     <div class="page-head">
         <h2>Pengumuman Sistem</h2>
-        <p>Siarkan informasi penting ke beranda guru dan murid. Pengumuman tampil sesuai target penerima.</p>
     </div>
 
     <div class="announce-summary" role="group" aria-label="Ringkasan Pengumuman">
@@ -882,7 +880,6 @@ tr:hover td { background: #F4F7F5; }
       <form method="POST">
         <div class="announce-form-head">
           <h3 class="announce-card-title">Buat Pengumuman</h3>
-          <p class="announce-card-sub">Isi singkat dan jelas agar penerima langsung paham maksudnya.</p>
         </div>
         <div class="form-grid">
             <div>
