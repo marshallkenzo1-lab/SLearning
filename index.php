@@ -378,7 +378,7 @@ footer a:hover{color:var(--sage-900);text-decoration:underline}
           <li><a href="#fitur">Fitur Quiziz &amp; Tugas</a></li>
           <li><a href="#jurusan">Program Keahlian</a></li>
           <li><a href="#alur">Cara Kerja</a></li>
-          <li><a href="tentang.php">Tentang Kelompok 7</a></li>
+          <li><a href="tentang.php">Tentang Kelompok 1</a></li>
           <li><a href="login.php">Masuk / Daftar</a></li>
         </ul>
       </div>

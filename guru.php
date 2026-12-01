@@ -3334,4 +3334,8 @@ window.addEventListener('click', function(e) {
 </script>
 <script src="assets/js/sl-dialog.js"></script>
 </body>
+<<<<<<< HEAD
 </html>
+=======
+</html>
+>>>>>>> 6c4c0ec4f6046cb71d93efae6055f7c76959ef74

@@ -1,4 +1,4 @@
-Foto anggota Kelompok 7
+Foto anggota Kelompok 1
 ========================
 
 Taruh foto di folder ini. Halaman tentang.php otomatis memakainya;

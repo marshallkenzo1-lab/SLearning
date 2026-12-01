@@ -76,6 +76,84 @@ iframe {
   -webkit-overflow-scrolling: touch;
 }
 
+/* Panel filter bersama. Sage muda memisahkan kontrol dari daftar, putih menjaga input terbaca. */
+.notice-toolbar,
+.announce-toolbar {
+  align-items: end;
+  background: var(--sage-body);
+  border: 1px solid var(--sage-100);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+}
+
+.notice-toolbar {
+  gap: var(--space-3);
+  padding: var(--space-3);
+}
+
+.announce-toolbar {
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+  padding: var(--space-3);
+}
+
+.notice-field label,
+.announce-field label {
+  color: var(--sage-600);
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.notice-field input,
+.notice-field select,
+.announce-field input,
+.announce-field select {
+  background: #fff;
+  border: 1px solid var(--sage-100);
+  border-radius: var(--radius-sm);
+  box-shadow: 0 1px 2px rgba(29, 38, 29, 0.04);
+  color: var(--sage-900);
+  font-size: 14px;
+  font-weight: 600;
+  margin: 0;
+  min-height: 44px;
+  padding: 10px 14px;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+  width: 100%;
+}
+
+.notice-field select,
+.announce-field select {
+  cursor: pointer;
+}
+
+.notice-field input:hover,
+.notice-field select:hover,
+.announce-field input:hover,
+.announce-field select:hover {
+  border-color: var(--sage-300);
+}
+
+.notice-field input:focus,
+.notice-field select:focus,
+.announce-field input:focus,
+.announce-field select:focus {
+  border-color: var(--sage-500);
+  box-shadow: 0 0 0 3px rgba(109, 140, 109, 0.14);
+}
+
+.notice-search svg,
+.announce-toolbar .search-field svg {
+  color: var(--sage-600);
+}
+
+.notice-search input,
+.announce-toolbar .search-field input {
+  padding-left: 42px;
+}
+
 @media (max-width: 1020px) {
   .main-grid,
   .beranda-grid,
@@ -226,6 +304,14 @@ iframe {
     gap: var(--space-3);
   }
 
+  .notice-field input,
+  .notice-field select,
+  .announce-field input,
+  .announce-field select {
+    font-size: 16px;
+    width: 100%;
+  }
+
   .card,
   .card-manage,
   .panel-section,
@@ -287,6 +373,14 @@ iframe {
   .btn-block,
   .announce-form-actions .btn {
     width: 100%;
+  }
+
+  .join-trigger,
+  .join-batal,
+  .join-submit {
+    font-size: 13px;
+    padding-left: 16px;
+    padding-right: 16px;
   }
 
   .card a,

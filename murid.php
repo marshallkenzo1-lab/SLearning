@@ -613,13 +613,33 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:12px;bor
 @media (prefers-reduced-motion: reduce) { .notice-card, .kelas-card, .btn, .modal-content { transition: none !important; transform: none !important; animation: none !important; } }
 
 /* ================= KELAS MURID ================= */
-/* Satu tombol kompak dipakai untuk membuka form. Gaya .btn dipertahankan supaya kontras dan tipografi sama dengan halaman lain. */
+/* Tombol aksi kelas memakai bahasa tombol yang sama dengan "Lihat Ruang Kelas": sage tua, teks putih, radius 12px, tipografi 13px/700. */
 .kelas-action-card { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3); margin-bottom: var(--space-4); }
 .kelas-action-icon { width: 44px; height: 44px; min-width: 44px; border-radius: 14px; display: flex; align-items: center; justify-content: center; background: var(--sage-50); color: var(--sage-600); border: 1px solid var(--sage-100); }
 .kelas-action-copy { flex: 1; min-width: 0; }
 .kelas-action-copy h2 { margin: 0 0 4px; font-size: 17px; font-weight: 800; color: var(--sage-900); line-height: 1.35; }
 .kelas-action-copy p { margin: 0; font-size: 12.5px; font-weight: 600; color: var(--sage-600); line-height: 1.5; }
-.join-trigger { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; white-space: nowrap; }
+.join-trigger,
+.join-batal,
+.join-submit {
+  align-items: center;
+  background: var(--sage-600);
+  border: 0;
+  border-radius: var(--radius-sm);
+  color: #fff;
+  display: inline-flex;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  gap: 8px;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 16px;
+  white-space: nowrap;
+}
+.join-trigger:hover,
+.join-batal:hover,
+.join-submit:hover { background: var(--sage-800); }
 .join-trigger svg { width: 18px; height: 18px; flex-shrink: 0; }
 
 .join-overlay:not([hidden]) { display: flex; padding: var(--space-3); }
