@@ -470,72 +470,94 @@ select { cursor: pointer; }
 .waka-hero-btn svg { color: var(--sage-600); }
 .waka-hero-date { position: absolute; top: 30px; right: 38px; background: rgba(255, 255, 255, 0.1); backdrop-filter: blur(10px); padding: 8px 16px; border-radius: 50px; font-size: 12px; font-weight: 600; border: 1px solid rgba(255, 255, 255, 0.12); display: flex; align-items: center; gap: 7px; color: #fff; z-index: 2; }
 .waka-hero-date svg { color: var(--nav-yellow); }
+.hero-eyebrow { display: inline-flex; align-items: center; gap: 7px; font-size: 11px; font-weight: 800; letter-spacing: 1.2px; text-transform: uppercase; color: var(--nav-yellow); margin-bottom: 12px; }
+.waka-hero-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.waka-hero-btn.ghost { background: rgba(255, 255, 255, 0.08); color: #fff; border: 1px solid rgba(255, 255, 255, 0.22); box-shadow: none; }
+.waka-hero-btn.ghost:hover { background: rgba(255, 255, 255, 0.16); color: #fff; box-shadow: none; }
+.waka-hero-btn.ghost svg { color: var(--nav-yellow); }
+.waka-hero-mark { position: absolute; right: 22px; bottom: -26px; color: rgba(255, 248, 214, 0.08); z-index: 1; pointer-events: none; }
 
 /* ================= STATISTIK ================= */
 .grid-stat { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; margin-bottom: 32px; }
 .stat-box { background: #fff; border: 1px solid var(--sage-50); border-radius: var(--radius-lg); padding: 26px 24px; display: flex; flex-direction: column; transition: .25s; box-shadow: var(--shadow-sm); position: relative; overflow: hidden; }
 .stat-box:hover { transform: translateY(-4px); box-shadow: var(--shadow-md); }
 .stat-icon { width: 48px; height: 48px; background: var(--sage-50); color: var(--sage-600); border-radius: 14px; display: flex; align-items: center; justify-content: center; margin-bottom: 18px; }
+.stat-box.danger { border-color: var(--red-bd); }
 .stat-box.danger .stat-icon { background: var(--red-bg); color: var(--red-tx); }
+.stat-box.danger h3, .stat-box.danger p { color: var(--red-tx); }
+.stat-icon.yellow { background: var(--nav-yellow); color: var(--sage-900); border: 1px solid var(--nav-yellow-dark); }
+.stat-icon.dark { background: var(--sage-900); color: var(--nav-yellow); }
 .stat-box h3 { margin: 0 0 4px; font-size: 34px; color: var(--sage-900); font-weight: 800; line-height: 1; }
 .stat-box p { margin: 0; font-size: 13px; color: var(--sage-600); font-weight: 600; }
 
-/* ================= BERANDA GRID ================= */
-.beranda-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 32px; }
-.panel-section { background: #fff; border-radius: var(--radius-lg); border: 1px solid var(--sage-50); padding: 30px; box-shadow: var(--shadow-sm); }
-.panel-title { font-size: 17px; font-weight: 800; color: var(--sage-900); margin-bottom: 22px; display: flex; align-items: center; justify-content: space-between; letter-spacing: -0.2px; }
-.panel-title a { font-size: 12.5px; color: var(--sage-600); font-weight: 700; padding: 6px 12px; background: var(--sage-50); border-radius: 50px; transition: .2s; }
-.panel-title a:hover { background: var(--sage-100); color: var(--sage-800); }
+/* ================= BERANDA WAKA ================= */
+.beranda-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: start; margin-bottom: 32px; }
 
-.quick-action-list { display: flex; flex-direction: column; gap: 14px; }
-.quick-action-item { display: flex; align-items: center; gap: 16px; padding: 18px 20px; border-radius: var(--radius-md); border: 1px solid var(--sage-50); background: var(--sage-body); transition: .25s; }
-.quick-action-item:hover { background: #fff; border-color: var(--sage-300); transform: translateX(6px); box-shadow: var(--shadow-sm); }
-.quick-action-item .qa-icon { width: 48px; height: 48px; min-width: 48px; border-radius: 14px; background: #fff; color: var(--sage-600); display: flex; align-items: center; justify-content: center; box-shadow: var(--shadow-sm); }
-.quick-action-item .qa-text h4 { margin: 0 0 5px; font-size: 14.5px; color: var(--sage-900); font-weight: 700; }
-.quick-action-item .qa-text p { margin: 0; font-size: 12.5px; color: var(--sage-600); font-weight: 500; line-height: 1.45; }
+.quick-action-list { display: flex; flex-direction: column; gap: 12px; }
+.quick-action-item { display: flex; align-items: center; gap: 14px; padding: 16px 18px; border-radius: var(--radius-md); border: 1px solid var(--sage-50); background: #fff; text-decoration: none; transition: .25s; }
+.quick-action-item:hover { background: var(--sage-body); border-color: var(--sage-300); transform: translateY(-2px); box-shadow: var(--shadow-sm); }
+.quick-action-item .qa-icon { width: 46px; height: 46px; min-width: 46px; border-radius: 13px; background: var(--sage-50); color: var(--sage-600); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.quick-action-item .qa-icon.report { background: var(--red-bg); color: var(--red-tx); border: 1px solid var(--red-bd); }
+.quick-action-item .qa-icon.people { background: var(--nav-yellow); color: var(--sage-900); border: 1px solid var(--nav-yellow-dark); }
+.quick-action-item .qa-icon.security { background: var(--sage-900); color: var(--nav-yellow); border: 1px solid var(--sage-900); }
+.qa-text { flex: 1; min-width: 0; }
+.qa-text h4 { margin: 0 0 4px; font-size: 14px; color: var(--sage-900); font-weight: 800; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.qa-text p { margin: 0; font-size: 12.5px; color: var(--sage-600); font-weight: 500; line-height: 1.5; }
+.qa-count { display: inline-flex; align-items: center; padding: 3px 8px; border-radius: 50px; background: var(--red-bg); color: var(--red-tx); border: 1px solid var(--red-bd); font-size: 10px; font-weight: 800; letter-spacing: .3px; }
+.qa-arrow { color: var(--sage-300); flex-shrink: 0; transition: .2s; }
+.quick-action-item:hover .qa-arrow { color: var(--sage-600); transform: translateX(3px); }
 
-.mini-feed-item { padding: 15px 0; border-bottom: 1px solid var(--sage-50); display: flex; gap: 14px; align-items: flex-start; }
-.mini-feed-item:last-child { border-bottom: none; padding-bottom: 0; }
-.mini-feed-icon { width: 40px; height: 40px; min-width: 40px; border-radius: 12px; background: var(--sage-50); color: var(--sage-600); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-.mini-feed-icon.report { background: var(--red-bg); color: var(--red-tx); }
-.mini-feed-content { flex: 1; }
-.mini-feed-content h5 { margin: 0 0 5px; font-size: 14px; color: var(--sage-900); font-weight: 700; line-height: 1.4; }
-.mini-feed-content p { margin: 0; font-size: 12px; color: var(--sage-600); font-weight: 500; }
-.mini-feed-content p strong { color: var(--sage-800); font-weight: 700; }
-.feed-label { font-size: 11px; color: var(--sage-300); font-weight: 800; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 12px; }
-.feed-empty { padding: 14px; background: var(--sage-body); border-radius: var(--radius-sm); text-align: center; font-size: 13px; color: var(--sage-300); font-weight: 600; }
+.feed-card .announcement-title { font-size: 15px; }
+.feed-card .announcement-body { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 12.5px; padding: 11px 14px; line-height: 1.6; }
+.announcement-date.report { background: var(--red-bg); border-color: var(--red-bd); }
+.announcement-date.report strong { color: var(--red-tx); }
+.announcement-date.report span { color: var(--sage-600); }
+.badge-target.bg-laporan { background: var(--red-bg); color: var(--red-tx); border: 1px solid var(--red-bd); }
+.feed-open { display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0; padding: 6px 11px; border-radius: 50px; background: var(--sage-50); color: var(--sage-600); font-size: 11px; font-weight: 800; text-decoration: none; white-space: nowrap; transition: .2s; }
+.feed-open:hover { background: var(--sage-100); color: var(--sage-900); }
+.beranda-feed-empty { margin-bottom: 0; }
 
 /* ================= PENGUMUMAN ================= */
-.announce-summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3); margin-bottom: var(--space-4); }
-.announce-summary-item { display: flex; flex-direction: column; justify-content: center; min-width: 0; background: #fff; border: 1px solid var(--sage-50); border-radius: var(--radius-md); padding: 18px 20px; box-shadow: var(--shadow-sm); }
-.announce-summary-item span { display: block; font-size: 12px; font-weight: 700; color: var(--sage-600); margin-bottom: 6px; overflow-wrap: anywhere; }
-.announce-summary-item strong { display: block; font-size: 20px; font-weight: 800; color: var(--sage-900); line-height: 1.2; overflow-wrap: anywhere; }
-.announce-form-head { margin-bottom: var(--space-3); }
-.announce-card-title { margin: 0 0 6px; font-size: 17px; font-weight: 800; color: var(--sage-900); }
-.announce-card-sub { margin: 0; font-size: 13px; font-weight: 600; color: var(--sage-600); line-height: 1.5; }
-.announce-grid { display: grid; grid-template-columns: 1fr 1.15fr; gap: 24px; align-items: start; margin-bottom: 32px; }
-.announce-form-panel { position: sticky; top: 24px; }
+.announce-hero .waka-hero-content { max-width: 640px; }
+.announce-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: start; margin-bottom: 32px; }
+.announce-form-panel { position: sticky; top: 24px; min-width: 0; scroll-margin-top: 90px; }
+.announce-history-panel { min-width: 0; scroll-margin-top: 90px; }
+.announce-form.card { padding: 26px; margin-bottom: 0; border-top: 4px solid var(--sage-500); }
+.announce-form-head { margin-bottom: 20px; }
+.form-eyebrow { display: inline-flex; align-items: center; gap: 6px; font-size: 10.5px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; color: var(--sage-500); margin-bottom: 6px; }
+.announce-card-title { margin: 0 0 6px; font-size: 19px; font-weight: 800; color: var(--sage-900); letter-spacing: -0.3px; }
+.announce-card-sub { margin: 0; font-size: 13px; font-weight: 500; color: var(--sage-600); line-height: 1.55; }
 .field-foot { display: flex; justify-content: space-between; gap: 8px; margin: -10px 0 16px; font-size: 12px; color: var(--sage-600); font-weight: 600; }
 .announce-form-actions { border-top: 1px solid var(--sage-50); padding-top: 16px; display: flex; justify-content: flex-end; }
 .announce-form-actions .btn { width: 100%; min-height: 44px; }
 
+.announce-list-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 14px; flex-wrap: wrap; margin: 2px 0 16px; }
+.announce-list-head h2 { margin: 0 0 4px; font-size: 20px; font-weight: 800; color: var(--sage-900); letter-spacing: -0.3px; }
+.announce-list-head p { margin: 0; font-size: 12.5px; font-weight: 600; color: var(--sage-600); }
+.announce-list-head p strong { color: var(--sage-900); font-weight: 800; }
+
 .announce-toolbar { display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: 10px; margin-bottom: 18px; padding: 14px; background: var(--sage-body); border: 1px solid var(--sage-50); border-radius: var(--radius-md); }
+.announce-field { min-width: 0; }
+.announce-field label { margin: 0 0 6px; font-size: 10.5px; font-weight: 800; letter-spacing: 0.6px; text-transform: uppercase; color: var(--sage-600); }
 .announce-toolbar input, .announce-toolbar select { margin-bottom: 0; padding: 11px 14px; font-size: 13px; background: #fff; }
 .announce-toolbar .search-field { min-width: 0; margin-bottom: 0; }
 .announce-toolbar .search-field input { padding-left: 38px; }
 .announce-toolbar .search-field svg { left: 13px; width: 15px; height: 15px; }
+.announce-history-panel .announce-toolbar { grid-template-columns: 1fr 1fr; }
+.announce-history-panel .announce-toolbar .announce-field:first-child { grid-column: 1 / -1; }
 
 .announce-list { display: flex; flex-direction: column; gap: 14px; }
-.announcement-card { background: var(--sage-body); border: 1px solid var(--sage-50); border-radius: var(--radius-md); padding: 18px 20px; display: flex; gap: 16px; transition: .25s; }
+.announcement-card { background: #fff; border: 1px solid var(--sage-50); border-radius: var(--radius-md); padding: 18px 20px; display: flex; gap: 16px; transition: .25s; box-shadow: var(--shadow-sm); }
 .announcement-card[hidden] { display: none; }
-.announcement-card:hover { background: #fff; border-color: var(--sage-300); box-shadow: var(--shadow-sm); transform: translateY(-2px); }
+.announcement-card:hover { border-color: var(--sage-300); box-shadow: var(--shadow-md); transform: translateY(-2px); }
 
-.announcement-date { width: 56px; min-width: 56px; height: 56px; background: #fff; border: 1px solid var(--sage-100); border-radius: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; box-shadow: var(--shadow-sm); }
-.announcement-date strong { font-size: 19px; line-height: 1; font-weight: 800; color: var(--sage-800); }
-.announcement-date span { margin-top: 3px; font-size: 10.5px; font-weight: 700; color: var(--sage-600); text-transform: uppercase; }
+.announcement-date { width: 56px; min-width: 56px; height: 56px; background: var(--sage-900); border: 1px solid var(--sage-900); border-radius: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; box-shadow: var(--shadow-sm); }
+.announcement-date strong { font-size: 19px; line-height: 1; font-weight: 800; color: var(--nav-yellow); }
+.announcement-date span { margin-top: 3px; font-size: 10.5px; font-weight: 700; color: #D1E0D1; text-transform: uppercase; }
 
 .announcement-main { flex: 1; min-width: 0; }
 .announcement-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 10px; }
+.announcement-header .btn-danger { white-space: nowrap; }
 .announcement-title { font-size: 16px; font-weight: 800; color: var(--sage-900); margin: 0 0 6px; line-height: 1.35; overflow-wrap: anywhere; }
 .announcement-meta { font-size: 12px; color: var(--sage-600); font-weight: 600; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .announce-date-inline { display: inline-flex; align-items: center; gap: 5px; }
@@ -544,11 +566,33 @@ select { cursor: pointer; }
 .bg-guru { background: var(--nav-yellow); color: var(--amber-dark); border: 1px solid var(--nav-yellow-dark); }
 .bg-murid { background: #fff; color: var(--sage-800); border: 1px solid var(--sage-100); }
 
-.announcement-body { font-size: 13.5px; color: var(--sage-800); line-height: 1.65; background: #fff; padding: 14px 16px; border-radius: var(--radius-sm); border: 1px solid var(--sage-50); font-weight: 500; overflow-wrap: anywhere; }
-.announce-empty { text-align: center; padding: 42px 20px; background: var(--sage-body); border: 1px dashed var(--sage-100); border-radius: var(--radius-md); }
+.announcement-body { font-size: 13.5px; color: var(--sage-800); line-height: 1.65; background: var(--sage-body); padding: 14px 16px; border-radius: var(--radius-sm); border: 1px solid var(--sage-50); font-weight: 500; overflow-wrap: anywhere; }
+.announce-empty { text-align: center; padding: 42px 20px; background: #fff; border: 1px dashed var(--sage-100); border-radius: var(--radius-md); }
 .announce-empty[hidden] { display: none; }
 .announce-empty svg { color: var(--sage-300); margin-bottom: 12px; }
 .announce-empty p { color: var(--sage-600); font-weight: 600; font-size: 13.5px; margin: 0 0 14px; }
+
+/* ================= DATA PENGGUNA ================= */
+.analytics-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; margin-bottom: 26px; }
+.analytics-head .search-select { margin-bottom: 0; width: auto; padding: 10px 16px; }
+.data-panel { padding: 0; overflow: hidden; margin-bottom: 26px; scroll-margin-top: 24px; }
+.data-panel-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; padding: 22px 28px; border-bottom: 1px solid var(--sage-50); background: #fff; }
+.data-panel-head .table-title { margin-bottom: 4px; }
+.data-panel-head .section-sub { margin: 0; }
+.data-count { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 50px; background: var(--sage-50); border: 1px solid var(--sage-100); color: var(--sage-800); font-size: 12px; font-weight: 800; white-space: nowrap; }
+.data-count strong { color: var(--sage-900); font-weight: 800; }
+.data-panel .table-container { border: none; border-radius: 0; }
+.data-panel table { min-width: 620px; }
+.people-toolbar { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 12px; padding: 16px 28px; background: var(--sage-body); border-bottom: 1px solid var(--sage-50); }
+.people-toolbar .search-field { margin-bottom: 0; }
+.people-toolbar .search-field input { margin-bottom: 0; padding: 12px 16px 12px 42px; background: #fff; }
+.people-toolbar .search-select { width: 100%; margin-bottom: 0; padding: 12px 16px; background: #fff; }
+.person-cell { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.person-avatar { width: 38px; height: 38px; min-width: 38px; display: inline-flex; align-items: center; justify-content: center; border-radius: 12px; background: var(--sage-50); color: var(--sage-800); border: 1px solid var(--sage-100); font-size: 12.5px; font-weight: 800; letter-spacing: 0.3px; }
+.person-avatar.amber { background: var(--nav-yellow); border-color: var(--nav-yellow-dark); color: var(--sage-900); }
+.person-meta { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.person-name { color: var(--sage-900); font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
+.person-sub { color: var(--sage-600); font-size: 12px; font-weight: 600; }
 
 /* ================= TABEL ================= */
 .table-container { overflow-x: auto; border-radius: var(--radius-md); border: 1px solid var(--sage-50); }
@@ -583,6 +627,7 @@ tr:hover td { background: #F4F7F5; }
 @media (max-width: 900px) {
     .announce-grid { grid-template-columns: 1fr; }
     .announce-form-panel { position: static; }
+    .people-toolbar { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 768px) {
@@ -592,17 +637,26 @@ tr:hover td { background: #F4F7F5; }
     .waka-hero { padding: 32px 26px; flex-direction: column; align-items: flex-start; }
     .waka-hero-date { position: relative; top: 0; right: 0; display: inline-flex; margin-bottom: 18px; }
     .waka-hero-content { margin: 0 auto; }
+    .waka-hero-actions { width: 100%; }
+    .waka-hero-actions .waka-hero-btn { flex: 1 1 auto; justify-content: center; }
+    .waka-hero-mark { display: none; }
     .form-grid { grid-template-columns: 1fr; }
     .beranda-grid { grid-template-columns: 1fr; }
     .search-select { width: 100%; }
     .announce-toolbar { grid-template-columns: 1fr; }
+    .announce-history-panel .announce-toolbar { grid-template-columns: 1fr; }
+    .announce-history-panel .announce-toolbar .announce-field:first-child { grid-column: auto; }
+    .announce-form.card { padding: 20px; }
     .announcement-card { flex-direction: column; gap: 12px; padding: 16px; }
     .announcement-date { width: auto; height: auto; flex-direction: row; gap: 6px; padding: 6px 12px; align-self: flex-start; }
     .announcement-date strong { font-size: 15px; }
     .announcement-date span { margin-top: 0; }
     .announcement-header { flex-direction: column; gap: 10px; }
     .announcement-header form, .announcement-header .btn-danger { width: 100%; }
+    .data-panel-head { padding: 18px 20px; }
+    .people-toolbar { padding: 14px 16px; }
     .card { padding: 22px; }
+    .card.data-panel { padding: 0; }
     .profile-chip-text, .profile-chip-chevron { display: none; }
     .header-icons > .profile-chip { padding: 4px; }
 }
@@ -681,20 +735,118 @@ tr:hover td { background: #F4F7F5; }
   <?php endif; ?>
 
   <!-- ================= HALAMAN BERANDA ================= -->
-  <?php if ($page === 'beranda'): ?>
+  <?php if ($page === 'beranda'):
+      $beranda_feed = [];
 
-    <div class="waka-hero">
+      $q_cek_pengumuman = mysqli_query($koneksi, "SHOW TABLES LIKE 'pengumuman'");
+      if ($q_cek_pengumuman && mysqli_num_rows($q_cek_pengumuman) > 0) {
+          $q_feed_pengumuman = mysqli_query($koneksi, "SELECT judul, isi, target, waktu FROM pengumuman ORDER BY waktu DESC, id DESC LIMIT 3");
+          if ($q_feed_pengumuman) {
+              while ($p = mysqli_fetch_assoc($q_feed_pengumuman)) {
+                  $badge_class = 'bg-semua';
+                  $badge_text = 'Semua Penerima';
+                  if (($p['target'] ?? '') === 'guru') { $badge_class = 'bg-guru'; $badge_text = 'Khusus Guru'; }
+                  elseif (($p['target'] ?? '') === 'murid') { $badge_class = 'bg-murid'; $badge_text = 'Khusus Murid'; }
+
+                  $ringkas = trim(preg_replace('/\s+/', ' ', strip_tags((string)($p['isi'] ?? ''))));
+                  if ($ringkas === '') {
+                      $ringkas = 'Pengumuman tanpa keterangan tambahan.';
+                  } elseif (function_exists('mb_strimwidth')) {
+                      $ringkas = mb_strimwidth($ringkas, 0, 150, '...', 'UTF-8');
+                  } elseif (strlen($ringkas) > 150) {
+                      $ringkas = substr($ringkas, 0, 147) . '...';
+                  }
+
+                  $beranda_feed[] = [
+                      'tipe' => 'pengumuman',
+                      'judul' => judul_ui($p['judul']),
+                      'tanggal' => $p['waktu'],
+                      'badge_class' => $badge_class,
+                      'badge_text' => $badge_text,
+                      'ringkas' => $ringkas,
+                      'tautan' => 'waka.php?page=pengumuman',
+                      'aksi' => 'Buka Info',
+                  ];
+              }
+          }
+      }
+
+      if ($q_cek_report && mysqli_num_rows($q_cek_report) > 0) {
+          $q_feed_report = mysqli_query($koneksi, "SELECT r.tanggal,
+                                                      (SELECT nama FROM login WHERE id = r.guru_id) as pelapor,
+                                                      (SELECT nama FROM login WHERE id = r.murid_id) as terlapor
+                                                   FROM report_murid r ORDER BY r.tanggal DESC LIMIT 3");
+          if ($q_feed_report) {
+              while ($r = mysqli_fetch_assoc($q_feed_report)) {
+                  $pelapor = $r['pelapor'] ?: 'Guru';
+                  $terlapor = $r['terlapor'] ?: 'Murid';
+                  $beranda_feed[] = [
+                      'tipe' => 'laporan',
+                      'judul' => 'Laporan dari ' . $pelapor,
+                      'tanggal' => $r['tanggal'],
+                      'badge_class' => 'bg-laporan',
+                      'badge_text' => 'Laporan Masalah',
+                      'ringkas' => 'Terkait ' . $terlapor . '. Laporan menunggu peninjauan dari Wakasek.',
+                      'tautan' => 'waka.php?page=report',
+                      'aksi' => 'Tinjau',
+                  ];
+              }
+          }
+      }
+
+      if (@mysqli_query($koneksi, "SELECT 1 FROM laporan_pengguna LIMIT 1")) {
+          $q_feed_lap = mysqli_query($koneksi, "SELECT l.created_at as tanggal,
+                                                   (SELECT nama FROM login WHERE id = l.pelapor_id) as pelapor,
+                                                   (SELECT nama FROM login WHERE id = l.terlapor_id) as terlapor
+                                                FROM laporan_pengguna l
+                                                WHERE l.status <> 'selesai'
+                                                ORDER BY l.created_at DESC LIMIT 3");
+          if ($q_feed_lap) {
+              while ($r = mysqli_fetch_assoc($q_feed_lap)) {
+                  $pelapor = $r['pelapor'] ?: 'Pengguna';
+                  $terlapor = $r['terlapor'] ?: 'Pengguna Lain';
+                  $beranda_feed[] = [
+                      'tipe' => 'laporan',
+                      'judul' => 'Laporan dari ' . $pelapor,
+                      'tanggal' => $r['tanggal'],
+                      'badge_class' => 'bg-laporan',
+                      'badge_text' => 'Laporan Masalah',
+                      'ringkas' => 'Terkait ' . $terlapor . '. Laporan menunggu peninjauan dari Wakasek.',
+                      'tautan' => 'waka.php?page=report',
+                      'aksi' => 'Tinjau',
+                  ];
+              }
+          }
+      }
+
+      usort($beranda_feed, function($a, $b) {
+          return strtotime($b['tanggal']) <=> strtotime($a['tanggal']);
+      });
+      $beranda_feed = array_slice($beranda_feed, 0, 4);
+      $total_beranda_feed = count($beranda_feed);
+  ?>
+
+    <div class="waka-hero beranda-hero">
       <div class="waka-hero-date">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
         <?= tanggal_sekarang() ?>
       </div>
       <div class="waka-hero-content">
-        <h1>Selamat Datang, <span><?= e($nama_waka) ?></span></h1>
-        <a href="waka.php?page=pengumuman" class="waka-hero-btn">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-          Buat Pengumuman Baru
-        </a>
+        <span class="hero-eyebrow">Dashboard Wakasek</span>
+        <h1>Beranda <span>Waka</span></h1>
+        <p>Selamat datang, <?= e($nama_waka) ?>. Pantau laporan masuk, pengumuman, dan aktivitas pengguna dari satu halaman.</p>
+        <div class="waka-hero-actions">
+          <a href="waka.php?page=report" class="waka-hero-btn">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
+            Tinjau Laporan
+          </a>
+          <a href="waka.php?page=pengumuman" class="waka-hero-btn ghost">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>
+            Buat Pengumuman
+          </a>
+        </div>
       </div>
+      <svg class="waka-hero-mark" width="180" height="180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
     </div>
 
     <!-- 4 KOTAK STATISTIK -->
@@ -703,137 +855,120 @@ tr:hover td { background: #F4F7F5; }
         <div class="stat-icon">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
         </div>
-        <div><h3><?= $stat['guru'] ?></h3><p>Total Guru Terdaftar</p></div>
+        <div><h3><?= (int)$stat['guru'] ?></h3><p>Total Guru</p></div>
       </div>
       <div class="stat-box">
-        <div class="stat-icon">
+        <div class="stat-icon yellow">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
         </div>
-        <div><h3><?= $stat['murid'] ?></h3><p>Total Murid Aktif</p></div>
+        <div><h3><?= (int)$stat['murid'] ?></h3><p>Total Murid</p></div>
       </div>
       <div class="stat-box">
-        <div class="stat-icon">
+        <div class="stat-icon dark">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
         </div>
-        <div><h3><?= $stat['kelas'] ?></h3><p>Ruang Kelas Berjalan</p></div>
+        <div><h3><?= (int)$stat['kelas'] ?></h3><p>Kelas Berjalan</p></div>
       </div>
-      <div class="stat-box <?= $stat['report'] > 0 ? 'danger' : '' ?>" style="<?= $stat['report'] > 0 ? 'border-color:var(--red-bd);' : '' ?>">
+      <div class="stat-box <?= $stat['report'] > 0 ? 'danger' : '' ?>">
         <div class="stat-icon">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
         </div>
-        <div>
-          <h3 style="<?= $stat['report'] > 0 ? 'color:var(--red-tx);' : '' ?>"><?= $stat['report'] ?></h3>
-          <p style="<?= $stat['report'] > 0 ? 'color:var(--red-tx);' : '' ?>">Laporan Masalah Baru</p>
-        </div>
+        <div><h3><?= (int)$stat['report'] ?></h3><p>Laporan Baru</p></div>
       </div>
     </div>
 
     <!-- PANEL BERANDA (Split View) -->
-    <div class="beranda-grid">
-      <div class="panel-section">
-        <div class="panel-title">Akses Cepat</div>
-        <div class="quick-action-list">
-          <a href="waka.php?page=report" class="quick-action-item">
-            <div class="qa-icon" style="color:var(--sage-600);">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-            </div>
-            <div class="qa-text">
-              <h4>Tinjau Laporan Masalah</h4>
-              <p>Cek keluhan pelanggaran dari guru atau siswa.</p>
-            </div>
-          </a>
-          <a href="waka.php?page=pengguna" class="quick-action-item">
-            <div class="qa-icon">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-            </div>
-            <div class="qa-text">
-              <h4>Manajemen Pengguna</h4>
-              <p>Lihat rekap data guru, murid, dan performa akademik.</p>
-            </div>
-          </a>
-          <a href="waka.php?page=profil" class="quick-action-item">
-            <div class="qa-icon" style="color:var(--sage-800);">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-            </div>
-            <div class="qa-text">
-              <h4>Pengaturan Keamanan</h4>
-              <p>Perbarui identitas dan ubah kata sandi administrator.</p>
-            </div>
-          </a>
+    <div class="announce-grid beranda-grid">
+      <div>
+        <div class="card announce-form">
+          <div class="announce-form-head">
+            <span class="form-eyebrow">Menu Utama</span>
+            <h3 class="announce-card-title">Akses Cepat</h3>
+            <p class="announce-card-sub">Buka halaman yang paling sering dipakai tanpa mencari menu.</p>
+          </div>
+          <div class="quick-action-list">
+            <a href="waka.php?page=report" class="quick-action-item">
+              <div class="qa-icon report">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+              </div>
+              <div class="qa-text">
+                <h4>Tinjau Laporan <?php if ($stat['report'] > 0): ?><span class="qa-count"><?= (int)$stat['report'] ?> baru</span><?php endif; ?></h4>
+                <p>Periksa laporan pelanggaran dari guru maupun murid.</p>
+              </div>
+              <span class="qa-arrow" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+              </span>
+            </a>
+            <a href="waka.php?page=pengguna" class="quick-action-item">
+              <div class="qa-icon people">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              </div>
+              <div class="qa-text">
+                <h4>Manajemen Pengguna</h4>
+                <p>Lihat rekap data guru, murid, dan performa akademik.</p>
+              </div>
+              <span class="qa-arrow" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+              </span>
+            </a>
+            <a href="waka.php?page=profil" class="quick-action-item">
+              <div class="qa-icon security">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              </div>
+              <div class="qa-text">
+                <h4>Pengaturan Keamanan</h4>
+                <p>Perbarui identitas dan ubah kata sandi administrator.</p>
+              </div>
+              <span class="qa-arrow" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+              </span>
+            </a>
+          </div>
         </div>
       </div>
 
-      <div class="panel-section">
-        <div class="panel-title">
-          Pembaruan Terkini
-          <a href="waka.php?page=pengumuman">Lihat Semua</a>
+      <div class="announce-history-panel">
+        <div class="announce-list-head">
+          <div>
+            <h2>Pembaruan Terkini</h2>
+            <p>Menampilkan <strong><?= $total_beranda_feed ?></strong> pembaruan terbaru</p>
+          </div>
         </div>
 
-        <div style="margin-bottom:22px;">
-          <p class="feed-label">Pengumuman Sistem</p>
-          <?php
-          $q_cek_pengumuman = mysqli_query($koneksi, "SHOW TABLES LIKE 'pengumuman'");
-          if ($q_cek_pengumuman && mysqli_num_rows($q_cek_pengumuman) > 0) {
-              $q_minifeed_info = mysqli_query($koneksi, "SELECT judul, waktu FROM pengumuman ORDER BY waktu DESC LIMIT 2");
-              if ($q_minifeed_info && mysqli_num_rows($q_minifeed_info) > 0) {
-                  while ($finfo = mysqli_fetch_assoc($q_minifeed_info)) {
-                      echo '<div class="mini-feed-item">
-                              <div class="mini-feed-icon">
-                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-                              </div>
-                              <div class="mini-feed-content">
-                                <h5>'.e($finfo['judul']).'</h5>
-                                <p>Disiarkan pada '.tanggal_id($finfo['waktu']).'</p>
-                              </div>
-                            </div>';
-                  }
-              } else {
-                  echo '<div class="feed-empty">Belum ada pengumuman disiarkan.</div>';
-              }
-          } else {
-              echo '<div class="feed-empty">Tabel pengumuman sedang dipersiapkan...</div>';
-          }
-          ?>
-        </div>
-
-        <div>
-          <p class="feed-label">Laporan Terakhir</p>
-          <?php
-          $mini_laporan = [];
-          if ($q_cek_report && mysqli_num_rows($q_cek_report) > 0) {
-              $q_minifeed_report = mysqli_query($koneksi, "SELECT r.tanggal,
-                                                          (SELECT nama FROM login WHERE id = r.guru_id) as pelapor,
-                                                          (SELECT nama FROM login WHERE id = r.murid_id) as terlapor
-                                                          FROM report_murid r LIMIT 2");
-              if ($q_minifeed_report) while ($f = mysqli_fetch_assoc($q_minifeed_report)) $mini_laporan[] = $f;
-          }
-          if (@mysqli_query($koneksi, "SELECT 1 FROM laporan_pengguna LIMIT 1")) {
-              $q_minifeed_lap = mysqli_query($koneksi, "SELECT l.created_at as tanggal,
-                                                          (SELECT nama FROM login WHERE id = l.pelapor_id) as pelapor,
-                                                          (SELECT nama FROM login WHERE id = l.terlapor_id) as terlapor
-                                                          FROM laporan_pengguna l WHERE l.status <> 'selesai' LIMIT 2");
-              if ($q_minifeed_lap) while ($f = mysqli_fetch_assoc($q_minifeed_lap)) $mini_laporan[] = $f;
-          }
-          usort($mini_laporan, function($a, $b) { return strtotime($b['tanggal']) <=> strtotime($a['tanggal']); });
-          $mini_laporan = array_slice($mini_laporan, 0, 2);
-          if (count($mini_laporan) > 0) {
-              foreach ($mini_laporan as $frep) {
-                  $nama_pelapor = $frep['pelapor'] ?? 'Seseorang';
-                  $nama_terlapor = $frep['terlapor'] ?? 'Pengguna Lain';
-                  echo '<div class="mini-feed-item">
-                          <div class="mini-feed-icon report">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
-                          </div>
-                          <div class="mini-feed-content">
-                            <h5>Laporan dari '.e($nama_pelapor).'</h5>
-                            <p>Terkait <strong style="color:var(--red-tx);">'.e($nama_terlapor).'</strong> pada '.date('d/m', strtotime($frep['tanggal'])).'</p>
-                          </div>
-                        </div>';
-              }
-          } else {
-              echo '<div class="feed-empty">Tidak ada laporan. Semua aman.</div>';
-          }
-          ?>
+        <div class="announce-list">
+          <?php if ($total_beranda_feed === 0): ?>
+            <div class="announce-empty beranda-feed-empty">
+              <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+              <p>Belum ada pengumuman atau laporan terbaru.</p>
+              <a href="waka.php?page=pengumuman" class="btn btn-ghost">Buat Pengumuman</a>
+            </div>
+          <?php else: foreach ($beranda_feed as $item): ?>
+            <article class="announcement-card feed-card">
+              <div class="announcement-date <?= $item['tipe'] === 'laporan' ? 'report' : '' ?>" aria-hidden="true">
+                <strong><?= date('j', strtotime($item['tanggal'])) ?></strong>
+                <span><?= e(bulan_singkat($item['tanggal'])) ?></span>
+              </div>
+              <div class="announcement-main">
+                <div class="announcement-header">
+                  <div>
+                    <h3 class="announcement-title"><?= e($item['judul']) ?></h3>
+                    <div class="announcement-meta">
+                      <span class="badge-target <?= e($item['badge_class']) ?>"><?= e($item['badge_text']) ?></span>
+                      <span class="announce-date-inline">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                        <?= $item['tipe'] === 'laporan' ? 'Dilaporkan' : 'Disiarkan' ?> <?= e(tanggal_id($item['tanggal'])) ?>
+                      </span>
+                    </div>
+                  </div>
+                  <a href="<?= e($item['tautan']) ?>" class="feed-open">
+                    <?= e($item['aksi']) ?>
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+                  </a>
+                </div>
+                <div class="announcement-body"><?= e($item['ringkas']) ?></div>
+              </div>
+            </article>
+          <?php endforeach; endif; ?>
         </div>
       </div>
     </div>
@@ -850,37 +985,73 @@ tr:hover td { background: #F4F7F5; }
         }
     }
     $total_pengumuman = count($daftar_pengumuman);
-    $total_semua = 0;
+    $total_semua = $total_guru = $total_murid = 0;
     foreach ($daftar_pengumuman as $item) {
         if ($item['target'] === 'semua') $total_semua++;
+        elseif ($item['target'] === 'guru') $total_guru++;
+        elseif ($item['target'] === 'murid') $total_murid++;
     }
-    $terbaru = $total_pengumuman ? tanggal_id($daftar_pengumuman[0]['waktu']) : 'Belum ada';
     ?>
 
-    <div class="page-head">
-        <h2>Pengumuman Sistem</h2>
+    <div class="waka-hero announce-hero">
+      <div class="waka-hero-date">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        <?= tanggal_sekarang() ?>
+      </div>
+      <div class="waka-hero-content">
+        <span class="hero-eyebrow">Pusat Informasi Sekolah</span>
+        <h1>Pengumuman <span>Sistem</span></h1>
+        <p>Sebarkan informasi penting kepada guru dan murid dalam satu tempat. Pantau riwayat siaran dan atur target penerimanya.</p>
+        <div class="waka-hero-actions">
+          <a href="#formPengumuman" class="waka-hero-btn">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>
+            Buat Pengumuman
+          </a>
+          <a href="#riwayatPengumuman" class="waka-hero-btn ghost">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+            Lihat Riwayat
+          </a>
+        </div>
+      </div>
+      <svg class="waka-hero-mark" width="180" height="180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>
     </div>
 
-    <div class="announce-summary" role="group" aria-label="Ringkasan Pengumuman">
-        <div class="announce-summary-item">
-            <span>Total Pengumuman</span>
-            <strong><?= $total_pengumuman ?></strong>
+    <div class="grid-stat">
+      <div class="stat-box">
+        <div class="stat-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>
         </div>
-        <div class="announce-summary-item">
-            <span>Disiarkan Ke Semua</span>
-            <strong><?= $total_semua ?></strong>
+        <div><h3><?= $total_pengumuman ?></h3><p>Total Pengumuman</p></div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
         </div>
-        <div class="announce-summary-item">
-            <span>Pengumuman Terbaru</span>
-            <strong><?= judul_ui($terbaru) ?></strong>
+        <div><h3><?= $total_semua ?></h3><p>Disiarkan ke Semua</p></div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-icon yellow">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><polyline points="16 11 18 13 22 9"/></svg>
         </div>
+        <div><h3><?= $total_guru ?></h3><p>Khusus Guru</p></div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-icon dark">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/></svg>
+        </div>
+        <div><h3><?= $total_murid ?></h3><p>Khusus Murid</p></div>
+      </div>
     </div>
 
-    <div class="card announce-form">
-      <form method="POST">
-        <div class="announce-form-head">
-          <h3 class="announce-card-title">Buat Pengumuman</h3>
-        </div>
+    <div class="announce-grid">
+      <div class="announce-form-panel" id="formPengumuman">
+        <div class="card announce-form">
+          <form method="POST">
+            <div class="announce-form-head">
+              <span class="form-eyebrow">Formulir Siaran</span>
+              <h3 class="announce-card-title">Buat Pengumuman</h3>
+              <p class="announce-card-sub">Isi judul, target, dan pesan. Pengumuman langsung tampil setelah disiarkan.</p>
+            </div>
         <div class="form-grid">
             <div>
                 <label for="judul">Judul Pengumuman</label>
@@ -890,7 +1061,7 @@ tr:hover td { background: #F4F7F5; }
             <div>
                 <label for="target">Target Penerima</label>
                 <select id="target" name="target" required>
-                  <option value="semua">Semua, guru dan murid</option>
+                  <option value="semua">Semua Penerima</option>
                   <option value="guru">Khusus Guru</option>
                   <option value="murid">Khusus Murid</option>
                 </select>
@@ -908,10 +1079,12 @@ tr:hover td { background: #F4F7F5; }
                 Siarkan Pengumuman
             </button>
         </div>
-      </form>
-    </div>
+          </form>
+        </div>
+      </div>
 
-    <div class="announce-list-head">
+      <div class="announce-history-panel" id="riwayatPengumuman">
+        <div class="announce-list-head">
         <div>
             <h2>Riwayat Pengumuman</h2>
             <p>Menampilkan <strong id="announceShown"><?= $total_pengumuman ?></strong> dari <?= $total_pengumuman ?> pengumuman</p>
@@ -990,6 +1163,8 @@ tr:hover td { background: #F4F7F5; }
             </div>
           <?php endif; ?>
         </div>
+      </div>
+    </div>
 
     <script>
       (function () {
@@ -1145,20 +1320,68 @@ tr:hover td { background: #F4F7F5; }
   <!-- ================= HALAMAN DATA PENGGUNA ================= -->
   <?php elseif ($page === 'pengguna'): ?>
 
-    <div class="page-head">
-      <h2>Manajemen Pengguna</h2>
-      <p>Analisis aktivitas dan kelola data warga sekolah.</p>
+    <div class="waka-hero people-hero">
+      <div class="waka-hero-date">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        <?= tanggal_sekarang() ?>
+      </div>
+      <div class="waka-hero-content">
+        <span class="hero-eyebrow">Direktori &amp; Analitik</span>
+        <h1>Data <span>Pengguna</span></h1>
+        <p>Pantau aktivitas belajar, rekap guru pendamping, dan direktori siswa dalam satu halaman yang rapi.</p>
+        <div class="waka-hero-actions">
+          <a href="#direktoriSiswa" class="waka-hero-btn">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            Buka Direktori Siswa
+          </a>
+          <a href="waka.php?page=beranda" class="waka-hero-btn ghost">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+            Beranda
+          </a>
+        </div>
+      </div>
+      <svg class="waka-hero-mark" width="180" height="180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+    </div>
+
+    <div class="grid-stat">
+      <div class="stat-box">
+        <div class="stat-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><polyline points="16 11 18 13 22 9"/></svg>
+        </div>
+        <div><h3><?= $stat['guru'] ?></h3><p>Guru Pendamping</p></div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-icon yellow">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/></svg>
+        </div>
+        <div><h3><?= $stat['murid'] ?></h3><p>Murid Aktif</p></div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-icon dark">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+        </div>
+        <div><h3><?= $stat['kelas'] ?></h3><p>Ruang Kelas</p></div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        </div>
+        <div><h3><?= (int)$stat['guru'] + (int)$stat['murid'] ?></h3><p>Total Pengguna</p></div>
+      </div>
     </div>
 
     <!-- GRAFIK STATISTIK TUGAS -->
-    <div class="card">
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; margin-bottom:26px; gap:16px;">
+    <div class="card analytics-card">
+      <div class="analytics-head">
         <div>
-          <h3 class="card-title">Statistik Aktivitas Belajar</h3>
+          <h3 class="card-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+            Statistik Aktivitas Belajar
+          </h3>
           <p class="section-sub">Grafik tingkat penyelesaian tugas siswa.</p>
         </div>
 
-        <select id="filterPeriode" class="search-select" style="width:auto; padding:10px 16px;">
+        <select id="filterPeriode" class="search-select">
           <option value="minggu">1 Minggu Terakhir</option>
           <option value="bulan" selected>1 Bulan Terakhir</option>
           <option value="semester">1 Semester Terakhir</option>
@@ -1171,14 +1394,18 @@ tr:hover td { background: #F4F7F5; }
     </div>
 
     <!-- TABEL REKAP GURU -->
-    <div class="card" style="padding:0; overflow:hidden; margin-bottom:26px; border-top:4px solid var(--sage-500);">
-      <div class="table-wrap-pad">
-        <h3 class="table-title">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--sage-600)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-          Data Guru Pendamping
-        </h3>
+    <div class="card data-panel" style="border-top:4px solid var(--sage-500);">
+      <div class="data-panel-head">
+        <div>
+          <h3 class="table-title">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--sage-600)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            Data Guru Pendamping
+          </h3>
+          <p class="section-sub">Rekap akun guru yang mendampingi kelas.</p>
+        </div>
+        <span class="data-count"><strong><?= (int)$stat['guru'] ?></strong> guru</span>
       </div>
-      <div class="table-container" style="border-radius:0; border:none;">
+      <div class="table-container">
         <table>
           <thead>
             <tr>
@@ -1195,7 +1422,15 @@ tr:hover td { background: #F4F7F5; }
               <tr><td colspan="3" class="empty-cell"><p>Belum ada data guru.</p></td></tr>
             <?php else: while ($g = mysqli_fetch_assoc($q_guru)): ?>
               <tr>
-                <td style="font-weight:700;"><?= e($g['nama']) ?></td>
+                <td>
+                  <div class="person-cell">
+                    <span class="person-avatar"><?= e(inisial_nama($g['nama'])) ?></span>
+                    <div class="person-meta">
+                      <strong class="person-name"><?= e($g['nama']) ?></strong>
+                      <span class="person-sub">Guru pendamping</span>
+                    </div>
+                  </div>
+                </td>
                 <td class="cell-muted mono"><?= e($g['username']) ?></td>
                 <td class="cell-muted"><?= e($g['email'] ?: 'Tidak ada email') ?></td>
               </tr>
@@ -1206,33 +1441,37 @@ tr:hover td { background: #F4F7F5; }
     </div>
 
     <!-- TABEL REKAP MURID -->
-    <div class="card" style="padding:0; overflow:hidden; border-top:4px solid var(--amber);">
-      <div class="table-wrap-pad">
-        <h3 class="table-title">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--amber-dark)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-          Direktori Siswa
-        </h3>
-
-        <div class="search-bar-wrapper">
-          <div class="search-field">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
-            <input type="text" id="cariMurid" placeholder="Ketik nama atau NIS siswa..." onkeyup="filterTabelMurid()">
-          </div>
-
-          <select id="cariJurusan" class="search-select" onchange="filterTabelMurid()">
-            <option value="">Semua Jurusan</option>
-            <option value="Rekayasa Perangkat Lunak">Rekayasa Perangkat Lunak</option>
-            <option value="Teknik Komputer dan Jaringan">Teknik Komputer dan Jaringan</option>
-            <option value="Teknik Instalasi Tenaga Listrik">Teknik Instalasi Tenaga Listrik</option>
-            <option value="Teknik Jaringan Komputer dan Telekomunikasi">Teknik Jaringan Komputer dan Telekomunikasi</option>
-            <option value="Desain Komunikasi Visual">Desain Komunikasi Visual</option>
-            <option value="Manajemen Perkantoran">Manajemen Perkantoran</option>
-            <option value="Bisnis Ritel">Bisnis Ritel</option>
-          </select>
+    <div class="card data-panel" id="direktoriSiswa" style="border-top:4px solid var(--amber);">
+      <div class="data-panel-head">
+        <div>
+          <h3 class="table-title">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--amber-dark)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            Direktori Siswa
+          </h3>
+          <p class="section-sub">Cari siswa berdasarkan nama, NIS, atau jurusan.</p>
         </div>
+        <span class="data-count"><strong id="muridShown"><?= (int)$stat['murid'] ?></strong> siswa</span>
       </div>
 
-      <div class="table-container" style="border-radius:0; border:none;">
+      <div class="people-toolbar">
+        <div class="search-field">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+          <input type="text" id="cariMurid" placeholder="Ketik nama atau NIS siswa..." onkeyup="filterTabelMurid()">
+        </div>
+
+        <select id="cariJurusan" class="search-select" onchange="filterTabelMurid()">
+          <option value="">Semua Jurusan</option>
+          <option value="Rekayasa Perangkat Lunak">Rekayasa Perangkat Lunak</option>
+          <option value="Teknik Komputer dan Jaringan">Teknik Komputer dan Jaringan</option>
+          <option value="Teknik Instalasi Tenaga Listrik">Teknik Instalasi Tenaga Listrik</option>
+          <option value="Teknik Jaringan Komputer dan Telekomunikasi">Teknik Jaringan Komputer dan Telekomunikasi</option>
+          <option value="Desain Komunikasi Visual">Desain Komunikasi Visual</option>
+          <option value="Manajemen Perkantoran">Manajemen Perkantoran</option>
+          <option value="Bisnis Ritel">Bisnis Ritel</option>
+        </select>
+      </div>
+
+      <div class="table-container">
         <table id="tabelDataMurid">
           <thead>
             <tr>
@@ -1253,8 +1492,13 @@ tr:hover td { background: #F4F7F5; }
             ?>
               <tr class="row-murid">
                 <td>
-                  <strong style="color:var(--sage-900); display:block; margin-bottom:4px; font-weight:700;"><?= e($m['nama']) ?></strong>
-                  <span class="cell-muted mono" style="font-size:12px;"><?= e($nis) ?></span>
+                  <div class="person-cell">
+                    <span class="person-avatar amber"><?= e(inisial_nama($m['nama'])) ?></span>
+                    <div class="person-meta">
+                      <strong class="person-name"><?= e($m['nama']) ?></strong>
+                      <span class="person-sub mono"><?= e($nis) ?></span>
+                    </div>
+                  </div>
                 </td>
                 <td class="cell-muted mono"><?= e($m['username']) ?></td>
                 <td>
@@ -1262,6 +1506,11 @@ tr:hover td { background: #F4F7F5; }
                 </td>
               </tr>
             <?php endwhile; endif; ?>
+              <tr id="muridNoResult" style="display:none;">
+                <td colspan="3" class="empty-cell">
+                  <p>Tidak ada siswa yang cocok dengan pencarian.</p>
+                </td>
+              </tr>
           </tbody>
         </table>
       </div>
@@ -1273,6 +1522,7 @@ tr:hover td { background: #F4F7F5; }
         let selectJurusan = document.getElementById("cariJurusan").value.toLowerCase();
         let table = document.getElementById("tabelDataMurid");
         let rows = table.getElementsByClassName("row-murid");
+        let visible = 0;
 
         for (let i = 0; i < rows.length; i++) {
           let tdNamaNIS = rows[i].getElementsByTagName("td")[0];
@@ -1283,9 +1533,16 @@ tr:hover td { background: #F4F7F5; }
             let txtJurusan = tdJurusan ? (tdJurusan.textContent || tdJurusan.innerText) : "";
             let matchTeks = txtNamaNIS.toLowerCase().indexOf(input) > -1;
             let matchJurusan = selectJurusan === "" || txtJurusan.toLowerCase().indexOf(selectJurusan) > -1;
-            rows[i].style.display = (matchTeks && matchJurusan) ? "" : "none";
+            let cocok = matchTeks && matchJurusan;
+            rows[i].style.display = cocok ? "" : "none";
+            if (cocok) visible++;
           }
         }
+
+        const shown = document.getElementById("muridShown");
+        if (shown) shown.textContent = visible;
+        const noResult = document.getElementById("muridNoResult");
+        if (noResult) noResult.style.display = visible === 0 ? "" : "none";
       }
 
       document.addEventListener("DOMContentLoaded", function() {
