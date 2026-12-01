@@ -250,7 +250,7 @@ if (!function_exists('quiz_import_docx_teks')) {
                 $panjangNama = quiz_import_u16($data, $posisi + 28);
                 $panjangEkstra = quiz_import_u16($data, $posisi + 30);
                 $panjangKomentar = quiz_import_u16($data, $posisi + 32);
-                $nama = substr($data, $posisi + 46, $panjangNama);
+                $nama = str_replace('\\', '/', substr($data, $posisi + 46, $panjangNama));
                 if ($nama === 'word/document.xml') {
                     $metode = quiz_import_u16($data, $posisi + 10);
                     $ukuranKompresi = quiz_import_u32($data, $posisi + 20);

@@ -324,7 +324,7 @@ if ($page === 'pengguna') {
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Dashboard Waka — Slearning</title>
+<title>Dashboard Waka: Slearning</title>
 <link rel="icon" type="image/png" href="assets/img/logo-slearning.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

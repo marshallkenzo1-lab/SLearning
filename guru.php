@@ -1,5 +1,5 @@
 <?php
-// SLearning — Dashboard Guru (Sistem Absensi Berbasis Waktu, Read-Only Attendance, & Otomatis Alpha)
+// SLearning: Dashboard Guru (Sistem Absensi Berbasis Waktu, Read-Only Attendance, & Otomatis Alpha)
 session_start();
 require_once __DIR__ . '/config/koneksi.php';
 require_once __DIR__ . '/config/helpers.php';
@@ -443,7 +443,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['aksi'])) {
         if (!$quizValid) { flash_set('Quiz tidak ditemukan atau bukan milik akunmu.', 'error'); header('Location: guru.php?page=quiz'); exit; }
         $masihDraft = empty($quizValid['published_at']);
         if ($pertanyaan === '' || $opsi_a === '' || $opsi_b === '' || $opsi_c === '' || $opsi_d === '' || !in_array($kunci, ['A','B','C','D'], true)) {
-            flash_set('Isi pertanyaan, semua pilihan A–D, dan kunci jawaban.', 'error'); header('Location: guru.php?page=quiz&kelola_quiz='.$quiz_id); exit;
+            flash_set('Isi pertanyaan, semua pilihan A-D, dan kunci jawaban.', 'error'); header('Location: guru.php?page=quiz&kelola_quiz='.$quiz_id); exit;
         }
         [$okUpload, $gambarAtauPesan] = uploadGambarSoal('gambar_soal');
         if (!$okUpload) { flash_set($gambarAtauPesan, 'error'); header('Location: guru.php?page=quiz&kelola_quiz='.$quiz_id); exit; }
@@ -625,7 +625,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['aksi'])) {
         $tanggal    = $_POST['tanggal'] ?? date('Y-m-d');
         $jam_mulai  = $_POST['jam_mulai'] ?? '07:00';
         $jam_selesai= $_POST['jam_selesai'] ?? '08:00';
-        $judul      = strtoupper(trim($_POST['judul_absensi'] ?? '')) ?: strtoupper('ABSENSI — '.$tanggal);
+        $judul      = strtoupper(trim($_POST['judul_absensi'] ?? '')) ?: strtoupper('ABSENSI: ' . $tanggal);
         $ref_url    = $_POST['redirect_url'] ?? "guru.php?page=absensi";
         
         if ($kelas_id > 0) {
@@ -828,7 +828,7 @@ if ($page === 'beranda') {
 <html lang="id">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Dashboard Guru — Slearning</title>
+<title>Dashboard Guru: Slearning</title>
 <link rel="icon" type="image/png" href="assets/img/logo-slearning.png">
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
@@ -2496,7 +2496,7 @@ span.profile-avatar-lg { display: flex; align-items: center; justify-content: ce
               <div style="font-size:11.5px; color:var(--sage-600); font-weight:600;">Quiz Dikerjakan</div>
             </div>
             <div style="background:var(--sage-50); border:1px solid var(--sage-100); border-radius:var(--radius-md); padding:14px 16px;">
-              <div style="font-size:22px; font-weight:800; color:var(--sage-800);"><?= $bio['rata'] !== null ? (int)$bio['rata'] : '—' ?></div>
+              <div style="font-size:22px; font-weight:800; color:var(--sage-800);"><?= $bio['rata'] !== null ? (int)$bio['rata'] : '-' ?></div>
               <div style="font-size:11.5px; color:var(--sage-600); font-weight:600;">Rata-rata Skor<?= $bio['terbaik'] !== null ? ' (Tinggi: '.(int)$bio['terbaik'].')' : '' ?></div>
             </div>
           </div>
@@ -2586,7 +2586,7 @@ span.profile-avatar-lg { display: flex; align-items: center; justify-content: ce
                                 $teks_jur = !empty($murid['jurusan']) ? $murid['jurusan'] : 'Tanpa Jurusan';
                             ?>
                             <option value="<?= (int)$murid['id'] ?>" style="padding: 8px 10px; border-bottom: 1px solid var(--sage-50);">
-                                <?= e($murid['nama']) ?> — NIS: <?= e($teks_nis) ?> (<?= e($teks_jur) ?>)
+                                <?= e($murid['nama']) ?>, NIS: <?= e($teks_nis) ?> (<?= e($teks_jur) ?>)
                             </option>
                         <?php endforeach; ?>
                     </select>
@@ -3328,7 +3328,7 @@ span.profile-avatar-lg { display: flex; align-items: center; justify-content: ce
           <div>
             <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
               <h3 style="font-size:20px;color:var(--sage-800)"><?= e($quizKelola['judul']) ?></h3>
-              <span class="badge-status <?= $quizPublished ? 'badge-hijau' : 'badge-kuning' ?>"><?= $quizPublished ? 'Sudah dipublikasikan' : 'Draft — belum tampil ke murid' ?></span>
+              <span class="badge-status <?= $quizPublished ? 'badge-hijau' : 'badge-kuning' ?>"><?= $quizPublished ? 'Sudah dipublikasikan' : 'Draft: belum tampil ke murid' ?></span>
             </div>
             <p><?= e($quizKelola['nama_kelas']) ?> · <?= (int)$quizKelola['durasi_menit'] ?> menit · <?= $jumlahSoal ?> soal</p>
           </div>
