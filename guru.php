@@ -1080,8 +1080,8 @@ span.profile-avatar-lg { display: flex; align-items: center; justify-content: ce
 .kode-info { padding: 12px 16px; flex: 1; display: flex; flex-direction: column; justify-content: center; }
 .kode-info span { font-size: 11px; color: var(--sage-600); font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
 .kode-info strong { font-size: 16px; color: var(--sage-800); font-family: monospace; }
-.btn-copy-mini { background: #FFFFFF; border: 1px solid #F2E7B5; color: var(--sage-800); padding: 0 16px; font-size: 12px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: 0.2s; border-left: 1px dashed #F2E7B5; border-top: none; border-bottom: none; border-right: none; }
-.btn-copy-mini:hover { background: var(--sage-50); }
+.btn-copy-mini { background: #FFFFFF; border: 1px solid var(--nav-yellow-dark); color: var(--sage-800); padding: 0 16px; font-size: 12px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: 0.2s; border-radius: 10px; }
+.btn-copy-mini:hover { background: var(--sage-50); border-color: var(--sage-300); }
 
 .btn-card-action { display: flex; gap: 10px; margin-top: auto; }
 .btn-hapus { background: transparent; color: var(--red-tx); border: 1px solid var(--red-bd); padding: 10px 16px; border-radius: var(--radius-sm); font-size: 13px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; transition: 0.2s; }
@@ -1186,37 +1186,46 @@ span.profile-avatar-lg { display: flex; align-items: center; justify-content: ce
 .invite-count { flex-shrink: 0; padding: 8px 14px; border-radius: 12px; background: #fff; border: 1px solid var(--nav-yellow-dark); font-size: 12px; font-weight: 700; color: var(--sage-600); }
 .invite-count strong { color: var(--sage-900); font-size: 16px; margin-right: 4px; }
 
-.kelas-card { padding: 20px; gap: 14px; }
+.kelas-card { padding: 22px; gap: 14px; }
 .class-card-top { display: flex; align-items: flex-start; gap: 14px; }
 .class-card-top .class-info { flex: 1; min-width: 0; }
-.class-card-top h4 { margin: 0 0 6px; font-size: 16px; line-height: 1.4; overflow-wrap: anywhere; }
-.class-status { flex-shrink: 0; padding: 6px 10px; border-radius: 8px; background: var(--sage-50); border: 1px solid var(--sage-100); color: var(--sage-800); font-size: 11px; font-weight: 800; }
+.class-card-top h4 { margin: 0 0 4px; font-size: 16.5px; line-height: 1.35; overflow-wrap: anywhere; }
+.class-card-top .murid-count { margin: 0; font-size: 12.5px; color: var(--sage-600); font-weight: 600; }
+.class-status { flex-shrink: 0; padding: 5px 11px; border-radius: 999px; background: var(--sage-50); border: 1px solid var(--sage-100); color: var(--sage-800); font-size: 11px; font-weight: 800; }
 .class-status.arsip { background: var(--red-bg); border-color: var(--red-bd); color: var(--red-tx); }
-.class-count-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 12.5px; font-weight: 700; color: var(--sage-600); }
-.pending-pill { padding: 5px 10px; border-radius: 8px; background: var(--nav-yellow); border: 1px solid var(--nav-yellow-dark); color: #577357; }
+.class-count-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12.5px; font-weight: 700; color: var(--sage-600); }
+.pending-pill { padding: 4px 10px; border-radius: 999px; background: var(--nav-yellow); border: 1px solid var(--nav-yellow-dark); color: #577357; font-size: 11.5px; }
 
-.invite-box { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 12px; background: var(--nav-yellow); border: 1px solid var(--nav-yellow-dark); border-radius: var(--radius-md); }
-.invite-qr { width: 68px; height: 68px; padding: 6px; border-radius: 12px; border: 1px solid var(--nav-yellow-dark); background: #fff; cursor: pointer; display: flex; align-items: center; justify-content: center; }
-.invite-qr:hover { border-color: var(--sage-300); background: var(--sage-body); }
+/* Undangan: QR + kode di atas, tombol salin/buka di baris sendiri agar tidak berdesakan. */
+.invite-box { display: flex; flex-direction: column; gap: 12px; padding: 14px; background: var(--nav-yellow); border: 1px solid var(--nav-yellow-dark); border-radius: var(--radius-md); }
+.invite-head { display: flex; align-items: center; gap: 14px; }
+.invite-qr { width: 76px; height: 76px; flex-shrink: 0; padding: 6px; border-radius: 12px; border: 1px solid var(--nav-yellow-dark); background: #fff; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: border-color 0.2s, box-shadow 0.2s; }
+.invite-qr:hover { border-color: var(--sage-300); box-shadow: var(--shadow-sm); }
 .invite-qr img { width: 100%; height: 100%; display: block; image-rendering: pixelated; }
-.invite-detail { min-width: 0; }
-.invite-detail > span { display: block; font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; color: var(--sage-600); margin-bottom: 3px; }
-.invite-code { display: block; font-family: monospace; font-size: 16px; font-weight: 800; color: var(--sage-900); overflow-wrap: anywhere; }
-.invite-link { display: block; margin-top: 4px; font-size: 12px; font-weight: 700; color: var(--sage-600); text-decoration: underline; overflow-wrap: anywhere; }
-.invite-link:hover { color: var(--sage-900); }
-.btn-copy-mini { min-height: 44px; padding: 0 14px; border: 1px solid var(--nav-yellow-dark); border-radius: 12px; gap: 6px; white-space: nowrap; }
-.btn-copy-mini:hover, .btn-copy-mini.is-copied { background: var(--sage-50); border-color: var(--sage-100); }
+.invite-detail { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 4px; }
+.invite-detail > span { font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.9px; color: var(--sage-600); }
+.invite-code { font-family: monospace; font-size: 18px; font-weight: 800; letter-spacing: 0.04em; color: var(--sage-900); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.invite-actions { display: grid; grid-template-columns: 1fr; gap: 8px; }
+.btn-copy-mini { min-height: 40px; width: 100%; padding: 0 12px; border: 1px solid var(--nav-yellow-dark); border-radius: 10px; background: #FFFFFF; color: var(--sage-800); font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; cursor: pointer; transition: background 0.2s, border-color 0.2s; text-decoration: none; }
+.btn-copy-mini:hover, .btn-copy-mini.is-copied { background: var(--sage-50); border-color: var(--sage-300); }
 .btn-copy-mini svg { flex-shrink: 0; }
 
-.class-actions { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; margin-top: auto; }
-.btn-masuk-kelas, .btn-hapus { min-height: 44px; }
+.class-actions { display: grid; gap: 8px; margin-top: 0; }
+.btn-masuk-kelas, .btn-hapus { min-height: 44px; border-radius: 10px; }
+.btn-masuk-kelas { font-size: 13.5px; gap: 8px; }
 .class-edit { border: 1px solid var(--sage-100); border-radius: var(--radius-sm); background: #fff; }
-.class-edit summary { min-height: 44px; padding: 10px 14px; cursor: pointer; user-select: none; font-size: 12px; font-weight: 700; color: var(--sage-600); display: flex; align-items: center; gap: 6px; }
+.class-edit summary { min-height: 44px; padding: 10px 14px; cursor: pointer; user-select: none; font-size: 12px; font-weight: 700; color: var(--sage-600); display: flex; align-items: center; gap: 6px; list-style: none; }
+.class-edit summary::-webkit-details-marker { display: none; }
+.class-edit summary::after { content: '+'; margin-left: auto; font-size: 16px; font-weight: 700; color: var(--sage-300); line-height: 1; }
+.class-edit[open] summary::after { content: '–'; }
 .class-edit form { display: grid; gap: 8px; padding: 0 12px 12px; }
 .class-edit .input-elegant { min-height: 44px; padding: 10px 14px; }
 .class-save { min-height: 44px; padding: 0 16px; font-size: 12px; background: var(--sage-800); }
-.class-archive-form { margin-top: 8px; }
-.class-archive { width: 100%; color: var(--green-tx); border-color: var(--green-bd); }
+.class-footer { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: auto; }
+.class-footer form { display: flex; margin: 0; }
+.class-archive-form { margin-top: 0; }
+.class-archive, .class-delete { width: 100%; font-size: 12px; gap: 6px; }
+.class-archive { color: var(--green-tx); border-color: var(--green-bd); }
 .class-archive.is-arsip { color: var(--sage-800); border-color: var(--sage-100); background: var(--sage-50); }
 
 .qr-modal-body { display: flex; gap: var(--space-4); align-items: flex-start; }
@@ -1237,9 +1246,6 @@ span.profile-avatar-lg { display: flex; align-items: center; justify-content: ce
     .class-grid { grid-template-columns: 1fr; }
     .invite-panel { align-items: flex-start; flex-wrap: wrap; padding: 18px; }
     .invite-count { width: 100%; }
-    .invite-box { grid-template-columns: auto minmax(0, 1fr); }
-    .btn-copy-mini { grid-column: 1 / -1; width: 100%; }
-    .class-actions { grid-template-columns: 1fr; }
     .qr-modal-body { flex-direction: column; align-items: center; }
     .qr-modal-qr { width: min(220px, 100%); }
 }
@@ -2027,31 +2033,30 @@ span.profile-avatar-lg { display: flex; align-items: center; justify-content: ce
           </div>
 
           <div class="invite-box">
-            <button type="button" class="invite-qr"
-                    data-qr-kelas="<?= e($kls['kode_gabung']) ?>"
-                    data-qr-nama="<?= $namaKelasTampil ?>"
-                    data-qr-link="<?= e($link_gabung_kelas) ?>"
-                    aria-label="Lihat QR Undangan <?= $namaKelasTampil ?>">
-              <img src="qr.php?kode=<?= rawurlencode($kls['kode_gabung']) ?>" alt="QR Undangan <?= $namaKelasTampil ?>" width="64" height="64">
-            </button>
-            <div class="invite-detail">
-              <span>Kode Kelas</span>
-              <strong class="invite-code"><?= e($kls['kode_gabung']) ?></strong>
-              <a class="invite-link" href="<?= e($link_gabung_kelas) ?>" target="_blank" rel="noopener noreferrer" title="<?= e($link_gabung_kelas) ?>">Buka Tautan Undangan</a>
+            <div class="invite-head">
+              <button type="button" class="invite-qr"
+                      data-qr-kelas="<?= e($kls['kode_gabung']) ?>"
+                      data-qr-nama="<?= e($namaKelasTampil) ?>"
+                      data-qr-link="<?= e($link_gabung_kelas) ?>"
+                      aria-label="Lihat QR Undangan <?= e($namaKelasTampil) ?>">
+                <img src="qr.php?kode=<?= rawurlencode($kls['kode_gabung']) ?>" alt="QR Undangan <?= e($namaKelasTampil) ?>" width="76" height="76">
+              </button>
+              <div class="invite-detail">
+                <span>Kode Kelas</span>
+                <strong class="invite-code"><?= e($kls['kode_gabung']) ?></strong>
+              </div>
             </div>
-            <button type="button" class="btn-copy-mini" data-copy-link="<?= e($link_gabung_kelas) ?>" aria-label="Salin Tautan Undangan <?= $namaKelasTampil ?>">
-              <?= svg_icon('copy', 16, 2) ?><span>Salin Link</span>
-            </button>
+            <div class="invite-actions">
+              <button type="button" class="btn-copy-mini" data-copy-link="<?= e($link_gabung_kelas) ?>" aria-label="Salin Tautan Undangan <?= e($namaKelasTampil) ?>">
+                <?= svg_icon('copy', 15, 2) ?><span>Salin Link</span>
+              </button>
+            </div>
           </div>
 
           <div class="class-actions">
-            <a href="guru.php?page=detail_kelas&id=<?= $id_kls ?>&tab=murid" class="btn-masuk-kelas">Buka Ruang Kelas</a>
-            <form method="POST" onsubmit="return confirm('Hapus Kelas Ini?')">
-              <input type="hidden" name="aksi" value="hapus_kelas">
-              <input type="hidden" name="redirect_page" value="kelas">
-              <input type="hidden" name="kelas_id" value="<?= $id_kls ?>">
-              <button type="submit" class="btn-hapus">Hapus</button>
-            </form>
+            <a href="guru.php?page=detail_kelas&id=<?= $id_kls ?>&tab=murid" class="btn-masuk-kelas">
+              <?= svg_icon('arrow-right', 16, 2) ?>Buka Ruang Kelas
+            </a>
           </div>
 
           <details class="class-edit">
@@ -2066,12 +2071,22 @@ span.profile-avatar-lg { display: flex; align-items: center; justify-content: ce
             </form>
           </details>
 
-          <form method="POST" class="class-archive-form">
-            <input type="hidden" name="aksi" value="toggle_arsip">
-            <input type="hidden" name="redirect_page" value="kelas">
-            <input type="hidden" name="kelas_id" value="<?= $id_kls ?>">
-            <button type="submit" class="btn-hapus class-archive <?= $statusKelas === 'arsip' ? 'is-arsip' : '' ?>"><?= $statusKelas === 'arsip' ? 'Aktifkan Kelas' : 'Arsipkan Kelas' ?></button>
-          </form>
+          <div class="class-footer">
+            <form method="POST" class="class-archive-form">
+              <input type="hidden" name="aksi" value="toggle_arsip">
+              <input type="hidden" name="redirect_page" value="kelas">
+              <input type="hidden" name="kelas_id" value="<?= $id_kls ?>">
+              <button type="submit" class="btn-hapus class-archive <?= $statusKelas === 'arsip' ? 'is-arsip' : '' ?>" aria-label="<?= $statusKelas === 'arsip' ? 'Aktifkan Kelas' : 'Arsipkan Kelas' ?>">
+                <?= svg_icon($statusKelas === 'arsip' ? 'check-circle' : 'inbox', 15, 2) ?><?= $statusKelas === 'arsip' ? 'Aktifkan' : 'Arsipkan' ?>
+              </button>
+            </form>
+            <form method="POST" onsubmit="return confirm('Hapus Kelas Ini?')">
+              <input type="hidden" name="aksi" value="hapus_kelas">
+              <input type="hidden" name="redirect_page" value="kelas">
+              <input type="hidden" name="kelas_id" value="<?= $id_kls ?>">
+              <button type="submit" class="btn-hapus class-delete"><?= svg_icon('trash', 15, 2) ?>Hapus</button>
+            </form>
+          </div>
         </article>
         <?php endforeach; ?>
         <div class="notice-empty" id="kelasEmpty" hidden>
