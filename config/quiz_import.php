@@ -180,33 +180,79 @@ if (!function_exists('quiz_import_json')) {
         if (!is_array($data)) return ['soal' => [], 'errors' => ['Isi JSON tidak dikenali.']];
         if (isset($data['questions']) && is_array($data['questions'])) $data = $data['questions'];
         elseif (isset($data['data']['questions']) && is_array($data['data']['questions'])) $data = $data['data']['questions'];
+        elseif (isset($data['quiz']['questions']) && is_array($data['quiz']['questions'])) $data = $data['quiz']['questions'];
         elseif (isset($data['soal']) && is_array($data['soal'])) $data = $data['soal'];
-        elseif (isset($data['pertanyaan']) || isset($data['question']) || isset($data['prompt'])) $data = [$data];
+        elseif (isset($data['pertanyaan']) || isset($data['question']) || isset($data['query'])) $data = [$data];
 
         $teksSoal = [];
         $nomor = 0;
+        $huruf = ['A', 'B', 'C', 'D'];
+
         foreach ($data as $item) {
             if (!is_array($item)) continue;
             $nomor++;
-            $pertanyaan = $item['pertanyaan'] ?? $item['question'] ?? $item['soal'] ?? $item['prompt'] ?? '';
-            $opsi = $item['opsi'] ?? $item['options'] ?? $item['answers'] ?? $item['choices'] ?? $item['pilihan'] ?? [];
-            $kunci = $item['kunci'] ?? $item['jawaban'] ?? $item['correct'] ?? $item['answer'] ?? $item['correctAnswer'] ?? '';
-            if (is_array($kunci)) {
-                $kunci = !empty($kunci['huruf']) ? $kunci['huruf'] : (string)key($kunci);
-            }
-            if (is_int($kunci) || (is_string($kunci) && ctype_digit($kunci))) {
-                $kunciHuruf = ['A', 'B', 'C', 'D'][(int)$kunci] ?? '';
-                if ($kunciHuruf !== '') $kunci = $kunciHuruf;
-            }
+
+            $pertanyaan = $item['pertanyaan'] ?? $item['question'] ?? $item['soal'] ?? $item['prompt'] ?? $item['query'] ?? $item['text'] ?? $item['title'] ?? '';
+            $opsi = $item['opsi'] ?? $item['options'] ?? $item['answers'] ?? $item['choices'] ?? $item['pilihan'] ?? $item['answerOptions'] ?? [];
+            $kunci = $item['kunci'] ?? $item['jawaban'] ?? $item['correct'] ?? $item['answer'] ?? $item['correctAnswer'] ?? $item['correct_answer'] ?? $item['correctOption'] ?? $item['solution'] ?? '';
             if (!is_array($opsi)) continue;
 
-            $huruf = ['A', 'B', 'C', 'D'];
-            $nilaiOpsi = array_values($opsi);
+            // Dukung opsi berbentuk objek { text: "...", correct: true } (format Quizizz).
+            $nilaiOpsi = [];
+            $kunciDariOpsi = '';
+            $idOpsi = [];
+            $urut = 0;
+            foreach ($opsi as $k => $opt) {
+                $teksOpsi = $opt;
+                $benar = false;
+                if (is_array($opt)) {
+                    $teksOpsi = $opt['teks'] ?? $opt['text'] ?? $opt['answer'] ?? $opt['label'] ?? $opt['content'] ?? $opt['value'] ?? '';
+                    $benar = !empty($opt['correct']) || !empty($opt['isCorrect']) || !empty($opt['benar']) || !empty($opt['isAnswer']) || !empty($opt['is_true']);
+                    if (isset($opt['id'])) $idOpsi[$urut] = $opt['id'];
+                }
+                if ($benar && $kunciDariOpsi === '' && $urut < 4) $kunciDariOpsi = $huruf[$urut];
+                $nilaiOpsi[] = (string)$teksOpsi;
+                $urut++;
+                if ($urut >= 4) break;
+            }
+            $nilaiOpsi = array_pad(array_slice($nilaiOpsi, 0, 4), 4, '');
+
+            if (is_array($kunci)) {
+                if (!empty($kunci['huruf'])) $kunci = $kunci['huruf'];
+                elseif (isset($kunci['letter'])) $kunci = $kunci['letter'];
+                elseif (isset($kunci['index'])) $kunci = $kunci['index'];
+                elseif (isset($kunci['id'])) $kunci = $kunci['id'];
+                elseif (isset($kunci['teks'])) $kunci = $kunci['teks'];
+                elseif (isset($kunci['text'])) $kunci = $kunci['text'];
+                elseif (isset($kunci['answer'])) $kunci = $kunci['answer'];
+                else $kunci = (string)key($kunci);
+            }
+            if (is_bool($kunci)) $kunci = $kunci ? ($kunciDariOpsi ?: 'A') : '';
+            if (is_int($kunci) || (is_string($kunci) && ctype_digit(trim($kunci)))) {
+                $angka = (int)$kunci;
+                $ketemu = '';
+                foreach ($idOpsi as $i => $id) {
+                    if ((string)$id === (string)$angka) { $ketemu = $huruf[$i] ?? ''; break; }
+                }
+                if ($ketemu === '') $ketemu = $huruf[$angka] ?? '';
+                if ($ketemu !== '') $kunci = $ketemu;
+            }
+            if ($kunciDariOpsi !== '' && (!is_string($kunci) || !in_array(strtoupper(trim($kunci)), $huruf, true))) {
+                $kunci = $kunciDariOpsi;
+            }
+            // Cocokkan kunci yang berupa teks opsi.
+            if (is_string($kunci) && !in_array(strtoupper(trim($kunci)), $huruf, true)) {
+                foreach ($nilaiOpsi as $i => $opsiTeks) {
+                    if ($opsiTeks !== '' && strcasecmp(trim($opsiTeks), trim($kunci)) === 0) {
+                        $kunci = $huruf[$i];
+                        break;
+                    }
+                }
+            }
+
             $teksSoal[] = $nomor . '. ' . (string)$pertanyaan;
             foreach ($huruf as $i => $label) {
-                $nilai = $nilaiOpsi[$i] ?? '';
-                if (is_array($nilai)) $nilai = $nilai['teks'] ?? $nilai['text'] ?? '';
-                $teksSoal[] = $label . '. ' . (string)$nilai;
+                $teksSoal[] = $label . '. ' . (string)$nilaiOpsi[$i];
             }
             $teksSoal[] = 'Jawaban: ' . (string)$kunci;
         }

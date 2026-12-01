@@ -4,6 +4,7 @@ session_start();
 require_once __DIR__ . '/config/koneksi.php';
 require_once __DIR__ . '/config/helpers.php';
 require_once __DIR__ . '/config/quiz_import.php';
+require_once __DIR__ . '/config/quiz_lib.php';
 
 // Validasi sesi ke database: akun harus masih ada & tidak basi.
 session_guard($koneksi);
@@ -27,6 +28,38 @@ function uploadGambarSoal($field = 'gambar_soal') {
     $nama = 'soal_' . bin2hex(random_bytes(8)) . '.' . $exts[$info['mime']];
     if (!move_uploaded_file($f['tmp_name'], $dir . $nama)) return [false, 'Foto gagal disimpan. Periksa izin folder uploads.'];
     return [true, 'uploads/quiz_soal/' . $nama];
+}
+
+/**
+ * Simpan daftar soal hasil impor ke database dalam satu transaksi.
+ * @return array [berhasil, jumlah, pesan_error]
+ */
+function quizImporKeDatabase($koneksi, int $quiz_id, array $daftarSoal): array {
+    $daftarSoal = array_slice($daftarSoal, 0, 200);
+    if (!$daftarSoal) return [false, 0, 'Tidak ada soal yang bisa diimpor.'];
+
+    $transaksi = mysqli_begin_transaction($koneksi);
+    $st = $transaksi ? mysqli_prepare($koneksi, "INSERT INTO quiz_soal (quiz_id, pertanyaan, opsi_a, opsi_b, opsi_c, opsi_d, kunci) VALUES (?,?,?,?,?,?,?)") : false;
+    if (!$st) {
+        if ($transaksi) mysqli_rollback($koneksi);
+        return [false, 0, 'Impor gagal. Periksa struktur tabel quiz_soal.'];
+    }
+
+    $berhasil = 0;
+    foreach ($daftarSoal as $s) {
+        mysqli_stmt_bind_param($st, 'issssss', $quiz_id, $s['pertanyaan'], $s['opsi_a'], $s['opsi_b'], $s['opsi_c'], $s['opsi_d'], $s['kunci']);
+        if (!@mysqli_stmt_execute($st)) break;
+        $berhasil++;
+    }
+    mysqli_stmt_close($st);
+
+    if ($berhasil === count($daftarSoal)) {
+        mysqli_commit($koneksi);
+        return [true, $berhasil, ''];
+    }
+
+    mysqli_rollback($koneksi);
+    return [false, 0, 'Impor gagal. Pastikan semua soal memiliki 4 pilihan dan kunci jawaban A-D.'];
 }
 
 function uploadFotoProfil($field = 'foto', $prefix = 'profil') {
@@ -390,16 +423,88 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['aksi'])) {
         $deskripsi = trim($_POST['deskripsi_quiz'] ?? '');
         $kelas_id = (int)($_POST['kelas_id'] ?? 0);
         $durasi = max(1, min(300, (int)($_POST['durasi_menit'] ?? 15)));
+        $durasi_soal = max(0, min(600, (int)($_POST['durasi_soal'] ?? 30)));
+        $mode = ($_POST['mode'] ?? 'mandiri') === 'live' ? 'live' : 'mandiri';
+        $acak = isset($_POST['acak_soal']) ? 1 : 0;
         $cekKelas = mysqli_prepare($koneksi, "SELECT id FROM kelas WHERE id=? AND guru_id=? LIMIT 1");
         mysqli_stmt_bind_param($cekKelas, 'ii', $kelas_id, $user_id); mysqli_stmt_execute($cekKelas);
         $kelasValid = mysqli_fetch_assoc(mysqli_stmt_get_result($cekKelas)); mysqli_stmt_close($cekKelas);
         if ($judul !== '' && $kelasValid) {
-            $st = mysqli_prepare($koneksi, "INSERT INTO quiz (guru_id, kelas_id, judul, deskripsi, durasi_menit) VALUES (?,?,?,?,?)");
-            mysqli_stmt_bind_param($st, 'iissi', $user_id, $kelas_id, $judul, $deskripsi, $durasi);
-            if (mysqli_stmt_execute($st)) { $quizBaru = mysqli_insert_id($koneksi); flash_set('Quiz berhasil dibuat sebagai draft. Tambahkan soal, lalu klik Selesai & Publikasikan agar murid bisa mengerjakan.'); mysqli_stmt_close($st); header('Location: guru.php?page=quiz&kelola_quiz='.$quizBaru); exit; }
+            $st = mysqli_prepare($koneksi, "INSERT INTO quiz (guru_id, kelas_id, judul, deskripsi, durasi_menit, durasi_soal, mode, acak_soal) VALUES (?,?,?,?,?,?,?,?)");
+            mysqli_stmt_bind_param($st, 'iissiisi', $user_id, $kelas_id, $judul, $deskripsi, $durasi, $durasi_soal, $mode, $acak);
+            if (mysqli_stmt_execute($st)) { $quizBaru = mysqli_insert_id($koneksi); flash_set('Quiz berhasil dibuat sebagai draft. Tambahkan soal, atur pengaturan, lalu publikasikan agar murid bisa mengerjakan.'); mysqli_stmt_close($st); header('Location: guru.php?page=quiz&kelola_quiz='.$quizBaru.'#pengaturan'); exit; }
             mysqli_stmt_close($st); flash_set('Quiz gagal dibuat: periksa struktur tabel quiz.', 'error');
         } else flash_set('Judul quiz dan kelas yang kamu ajar wajib dipilih.', 'error');
         header('Location: guru.php?page=quiz'); exit;
+    }
+
+    if ($aksi === 'simpan_pengaturan_quiz') {
+        $quiz_id = (int)($_POST['quiz_id'] ?? 0);
+        $tujuan = 'guru.php?page=quiz&kelola_quiz=' . $quiz_id . '#pengaturan';
+        $cq = mysqli_prepare($koneksi, "SELECT live_status, live_mulai, live_selesai, (SELECT COUNT(*) FROM quiz_soal qs WHERE qs.quiz_id=quiz.id) AS jumlah_soal FROM quiz WHERE id=? AND guru_id=? LIMIT 1");
+        mysqli_stmt_bind_param($cq, 'ii', $quiz_id, $user_id); mysqli_stmt_execute($cq);
+        $cek = mysqli_fetch_assoc(mysqli_stmt_get_result($cq)); mysqli_stmt_close($cq);
+        if (!$cek) { flash_set('Quiz tidak ditemukan atau bukan milik akunmu.', 'error'); header('Location: guru.php?page=quiz'); exit; }
+
+        $durasi_soal = max(0, min(600, (int)($_POST['durasi_soal'] ?? 0)));
+        $durasi_menit = max(1, min(300, (int)($_POST['durasi_menit'] ?? 30)));
+        $mode = ($_POST['mode'] ?? 'mandiri') === 'live' ? 'live' : 'mandiri';
+        $acak = isset($_POST['acak_soal']) ? 1 : 0;
+
+        $live_status = $cek['live_status'] ?: 'off';
+        $live_mulai = $cek['live_mulai'];
+        $live_selesai = $cek['live_selesai'];
+        if ($mode === 'mandiri') {
+            $live_status = 'off'; $live_mulai = null; $live_selesai = null;
+        } elseif ($live_status === 'live' && !empty($live_mulai)) {
+            $detikLive = $durasi_menit * 60;
+            if ($durasi_soal > 0) $detikLive = min($detikLive, max(1, (int)$cek['jumlah_soal']) * $durasi_soal);
+            $live_selesai = date('Y-m-d H:i:s', strtotime($live_mulai) + $detikLive);
+        }
+
+        $up = mysqli_prepare($koneksi, "UPDATE quiz SET durasi_soal=?, durasi_menit=?, mode=?, acak_soal=?, live_status=?, live_mulai=?, live_selesai=? WHERE id=? AND guru_id=?");
+        if ($up) {
+            mysqli_stmt_bind_param($up, 'iisisssii', $durasi_soal, $durasi_menit, $mode, $acak, $live_status, $live_mulai, $live_selesai, $quiz_id, $user_id);
+            $ok = mysqli_stmt_execute($up); mysqli_stmt_close($up);
+            flash_set($ok ? 'Pengaturan quiz berhasil disimpan.' : 'Gagal menyimpan pengaturan quiz.', $ok ? 'success' : 'error');
+        } else {
+            flash_set('Gagal menyiapkan pengaturan quiz.', 'error');
+        }
+        header('Location: ' . $tujuan); exit;
+    }
+
+    if ($aksi === 'mulai_live_quiz') {
+        $quiz_id = (int)($_POST['quiz_id'] ?? 0);
+        $tujuan = 'guru.php?page=quiz&kelola_quiz=' . $quiz_id . '#live';
+        $cq = mysqli_prepare($koneksi, "SELECT q.id, q.published_at, q.durasi_menit, q.durasi_soal, q.live_status, q.live_selesai, UNIX_TIMESTAMP(NOW()) AS now_ts, (SELECT COUNT(*) FROM quiz_soal qs WHERE qs.quiz_id=q.id) AS jumlah_soal FROM quiz q WHERE q.id=? AND q.guru_id=? LIMIT 1");
+        mysqli_stmt_bind_param($cq, 'ii', $quiz_id, $user_id); mysqli_stmt_execute($cq);
+        $quizLive = mysqli_fetch_assoc(mysqli_stmt_get_result($cq)); mysqli_stmt_close($cq);
+        if (!$quizLive) { flash_set('Quiz tidak ditemukan atau bukan milik akunmu.', 'error'); header('Location: guru.php?page=quiz'); exit; }
+        if (empty($quizLive['published_at'])) { flash_set('Publikasikan quiz terlebih dahulu sebelum memulai sesi live.', 'error'); header('Location: ' . $tujuan); exit; }
+        if ((int)$quizLive['jumlah_soal'] < 1) { flash_set('Tambahkan minimal satu soal sebelum memulai live.', 'error'); header('Location: ' . $tujuan); exit; }
+        $nowTs = (int)$quizLive['now_ts'];
+        if ($quizLive['live_status'] === 'live' && !empty($quizLive['live_selesai']) && strtotime($quizLive['live_selesai']) > $nowTs) {
+            flash_set('Sesi live quiz ini sedang berjalan.', 'info');
+            header('Location: ' . $tujuan); exit;
+        }
+        $detikLive = max(60, ((int)$quizLive['durasi_menit']) * 60);
+        if ((int)$quizLive['durasi_soal'] > 0) {
+            $detikLive = max(1, min($detikLive, (int)$quizLive['jumlah_soal'] * (int)$quizLive['durasi_soal']));
+        }
+        $up = mysqli_prepare($koneksi, "UPDATE quiz SET mode='live', live_status='live', live_mulai=NOW(), live_selesai=DATE_ADD(NOW(), INTERVAL ? SECOND) WHERE id=? AND guru_id=?");
+        mysqli_stmt_bind_param($up, 'iii', $detikLive, $quiz_id, $user_id);
+        $ok = mysqli_stmt_execute($up); mysqli_stmt_close($up);
+        flash_set($ok ? 'Sesi live dimulai. Murid akan melihat quiz LIVE dan mengerjakan secara serentak.' : 'Gagal memulai sesi live.', $ok ? 'success' : 'error');
+        header('Location: ' . $tujuan); exit;
+    }
+
+    if ($aksi === 'akhiri_live_quiz') {
+        $quiz_id = (int)($_POST['quiz_id'] ?? 0);
+        $up = mysqli_prepare($koneksi, "UPDATE quiz SET live_status='ended', live_selesai=NOW() WHERE id=? AND guru_id=?");
+        mysqli_stmt_bind_param($up, 'ii', $quiz_id, $user_id);
+        $ok = mysqli_stmt_execute($up); mysqli_stmt_close($up);
+        flash_set($ok ? 'Sesi live diakhiri. Murid tidak bisa lagi mengirim jawaban.' : 'Gagal mengakhiri sesi live.', $ok ? 'success' : 'error');
+        header('Location: guru.php?page=quiz&kelola_quiz=' . $quiz_id . '#live'); exit;
     }
 
     if ($aksi === 'publikasikan_quiz') {
@@ -424,10 +529,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['aksi'])) {
 
     if ($aksi === 'draftkan_quiz') {
         $quiz_id = (int)($_POST['quiz_id'] ?? 0);
-        $up = mysqli_prepare($koneksi, "UPDATE quiz SET published_at = NULL WHERE id=? AND guru_id=?");
+        $up = mysqli_prepare($koneksi, "UPDATE quiz SET published_at=NULL, live_status='off', live_mulai=NULL, live_selesai=NULL WHERE id=? AND guru_id=?");
         mysqli_stmt_bind_param($up, 'ii', $quiz_id, $user_id);
         $ok = mysqli_stmt_execute($up); mysqli_stmt_close($up);
-        flash_set($ok ? 'Quiz dikembalikan ke draft. Murid tidak bisa mengerjakannya sampai dipublikasikan lagi.' : 'Gagal mengubah status quiz.', $ok ? 'success' : 'error');
+        flash_set($ok ? 'Quiz dikembalikan ke draft dan sesi live dihentikan.' : 'Gagal mengubah status quiz.', $ok ? 'success' : 'error');
         header('Location: guru.php?page=quiz&kelola_quiz='.$quiz_id); exit;
     }
 
@@ -492,28 +597,35 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['aksi'])) {
             flash_set('Tidak ada soal yang bisa diimpor.' . $detailError, 'error');
             header('Location: ' . $tujuan); exit;
         }
-        $transaksi = mysqli_begin_transaction($koneksi);
-        $st = $transaksi ? mysqli_prepare($koneksi, "INSERT INTO quiz_soal (quiz_id, pertanyaan, opsi_a, opsi_b, opsi_c, opsi_d, kunci) VALUES (?,?,?,?,?,?,?)") : false;
-        if (!$st) {
-            if ($transaksi) mysqli_rollback($koneksi);
-            flash_set('Impor gagal. Periksa struktur tabel quiz_soal.', 'error');
-            header('Location: ' . $tujuan); exit;
-        }
-        $berhasil = 0;
-        foreach ($daftarSoal as $s) {
-            mysqli_stmt_bind_param($st, 'issssss', $quiz_id, $s['pertanyaan'], $s['opsi_a'], $s['opsi_b'], $s['opsi_c'], $s['opsi_d'], $s['kunci']);
-            if (@mysqli_stmt_execute($st)) $berhasil++;
-        }
-        mysqli_stmt_close($st);
-        if ($berhasil === count($daftarSoal)) {
-            mysqli_commit($koneksi);
-        } else {
-            mysqli_rollback($koneksi);
-            flash_set('Impor gagal. Periksa struktur tabel quiz_soal.', 'error');
-            header('Location: ' . $tujuan); exit;
-        }
+        [$okImpor, $berhasil, $pesanImpor] = quizImporKeDatabase($koneksi, $quiz_id, $daftarSoal);
+        if (!$okImpor) { flash_set($pesanImpor, 'error'); header('Location: ' . $tujuan); exit; }
         $pesan = $berhasil . ' soal berhasil diimpor.';
         $dilewati = count($hasilBaca['soal']) - $berhasil + count($hasilBaca['errors']);
+        if ($dilewati > 0) $pesan .= ' ' . $dilewati . ' baris dilewati.';
+        flash_set($pesan);
+        header('Location: ' . $tujuan); exit;
+    }
+
+    if ($aksi === 'impor_soal_teks') {
+        $quiz_id = (int)($_POST['quiz_id'] ?? 0);
+        $tujuan = 'guru.php?page=quiz&kelola_quiz=' . $quiz_id . '#daftar-soal';
+        $cq = mysqli_prepare($koneksi, "SELECT id FROM quiz WHERE id=? AND guru_id=? LIMIT 1");
+        mysqli_stmt_bind_param($cq, 'ii', $quiz_id, $user_id); mysqli_stmt_execute($cq);
+        $quizValid = mysqli_fetch_assoc(mysqli_stmt_get_result($cq)); mysqli_stmt_close($cq);
+        if (!$quizValid) { flash_set('Quiz tidak ditemukan atau bukan milik akunmu.', 'error'); header('Location: guru.php?page=quiz'); exit; }
+        $teks = trim((string)($_POST['teks_soal'] ?? ''));
+        if ($teks === '') { flash_set('Tempel teks soal terlebih dahulu.', 'error'); header('Location: ' . $tujuan); exit; }
+        if (strlen($teks) > 500000) { flash_set('Teks soal terlalu panjang (maksimal 500 KB).', 'error'); header('Location: ' . $tujuan); exit; }
+        $hasilTeks = quiz_import_teks($teks);
+        if (empty($hasilTeks['soal'])) {
+            $detail = !empty($hasilTeks['errors']) ? ' ' . $hasilTeks['errors'][0] : '';
+            flash_set('Tidak ada soal yang bisa diimpor.' . $detail, 'error');
+            header('Location: ' . $tujuan); exit;
+        }
+        [$okImpor, $berhasil, $pesanImpor] = quizImporKeDatabase($koneksi, $quiz_id, $hasilTeks['soal']);
+        if (!$okImpor) { flash_set($pesanImpor, 'error'); header('Location: ' . $tujuan); exit; }
+        $pesan = $berhasil . ' soal berhasil diimpor dari teks.';
+        $dilewati = count($hasilTeks['soal']) - $berhasil + count($hasilTeks['errors']);
         if ($dilewati > 0) $pesan .= ' ' . $dilewati . ' baris dilewati.';
         flash_set($pesan);
         header('Location: ' . $tujuan); exit;
@@ -1278,6 +1390,183 @@ span.profile-avatar-lg { display: flex; align-items: center; justify-content: ce
     .panel-item .btn-primary { width: 100%; }
     .profile-chip-text, .profile-chip-chevron { display: none; }
     .header-icons > .profile-chip { padding: 4px; }
+}
+
+/* ================= MODUL QUIZIZ ================= */
+.quiz-page { display: grid; gap: 20px; }
+.qz-hero {
+    position: relative; overflow: hidden; display: flex; justify-content: space-between; align-items: center;
+    gap: 28px; flex-wrap: wrap; padding: 32px; border-radius: 24px; color: #fff;
+    background: linear-gradient(135deg, #243424 0%, #3D553D 48%, #6D8C6D 100%);
+    box-shadow: 0 18px 40px rgba(47, 64, 47, 0.16);
+}
+.qz-hero::after {
+    content: ''; position: absolute; right: -90px; top: -120px; width: 320px; height: 320px; border-radius: 50%;
+    background: rgba(255, 248, 214, 0.12);
+}
+.qz-hero-copy { position: relative; z-index: 1; max-width: 570px; }
+.qz-kicker {
+    display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px; border-radius: 999px;
+    background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.2);
+    font-size: 10px; font-weight: 800; letter-spacing: 0.14em;
+}
+.qz-hero h2 { margin: 14px 0 8px; font-size: 28px; line-height: 1.18; letter-spacing: -0.02em; color: #fff; }
+.qz-hero p { margin: 0; font-size: 13px; line-height: 1.7; color: rgba(255, 255, 255, 0.78); }
+.qz-hero-stats { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(2, minmax(96px, 1fr)); gap: 10px; }
+.qz-hero-stats div {
+    min-width: 102px; padding: 13px 16px; text-align: center; border-radius: 16px;
+    background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.16);
+    backdrop-filter: blur(4px);
+}
+.qz-hero-stats strong { display: block; font-size: 24px; font-weight: 800; line-height: 1.1; }
+.qz-hero-stats span { display: block; margin-top: 4px; font-size: 10px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: rgba(255, 255, 255, 0.68); }
+
+.qz-panel { padding: 24px; background: #fff; border: 1px solid var(--sage-100); border-radius: 20px; box-shadow: var(--shadow-sm); }
+.qz-panel-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; flex-wrap: wrap; margin-bottom: 18px; }
+.qz-panel-head h3 { margin: 0; font-size: 18px; font-weight: 800; color: var(--sage-900); letter-spacing: -0.01em; }
+.qz-panel-head p { margin: 5px 0 0; font-size: 12px; line-height: 1.6; color: var(--sage-600); }
+.qz-soft-badge {
+    display: inline-flex; align-items: center; padding: 6px 11px; border-radius: 999px;
+    background: var(--sage-body); border: 1px solid var(--sage-100); color: var(--sage-600);
+    font-size: 10px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap;
+}
+.qz-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.qz-field { margin-bottom: 16px; }
+.qz-help { display: block; margin-top: 6px; font-size: 11px; line-height: 1.55; color: var(--sage-600); font-weight: 500; }
+.qz-check {
+    display: flex; align-items: center; gap: 9px; margin: 14px 0 18px;
+    font-size: 12.5px; font-weight: 700; color: var(--sage-700, #405540);
+}
+.qz-check input[type="checkbox"] { width: 17px; height: 17px; margin: 0; padding: 0; accent-color: var(--sage-600); flex-shrink: 0; }
+
+.qz-list { display: grid; gap: 14px; }
+.qz-card {
+    display: flex; justify-content: space-between; align-items: center; gap: 18px; flex-wrap: wrap;
+    padding: 20px; background: #fff; border: 1px solid var(--sage-100); border-radius: 18px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.qz-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+.qz-card.is-live { border-color: #F0B4A9; box-shadow: 0 0 0 3px rgba(228, 87, 46, 0.07); }
+.qz-card-main { min-width: 0; flex: 1 1 420px; }
+.qz-card-title { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.qz-card-title strong { font-size: 16px; font-weight: 800; color: var(--sage-900); }
+.qz-meta { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; margin-top: 10px; }
+.qz-chip {
+    display: inline-flex; align-items: center; gap: 5px; padding: 5px 9px;
+    background: var(--sage-body); border: 1px solid var(--sage-100); border-radius: 999px;
+    font-size: 10.5px; font-weight: 700; color: var(--sage-600);
+}
+.qz-chip svg { width: 12px; height: 12px; }
+.qz-actions { display: flex; justify-content: flex-end; align-items: center; gap: 8px; flex-wrap: wrap; }
+.qz-actions form { margin: 0; }
+.qz-mode-badge {
+    display: inline-flex; align-items: center; padding: 5px 10px; border-radius: 999px;
+    background: var(--sage-50); border: 1px solid var(--sage-100); color: var(--sage-700, #405540);
+    font-size: 10px; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase;
+}
+.qz-mode-badge.is-live { background: #FFF4E8; border-color: #F3D3AE; color: #9A5B12; }
+.qz-live-badge {
+    display: inline-flex; align-items: center; gap: 7px; padding: 5px 11px; border-radius: 999px;
+    background: #FDECEA; border: 1px solid #F5C2BC; color: #B42318;
+    font-size: 10px; font-weight: 800; letter-spacing: 0.09em;
+}
+.qz-live-badge.is-ended {
+    background: var(--sage-50); border-color: var(--sage-100); color: var(--sage-600);
+    letter-spacing: 0.02em; text-transform: none;
+}
+.qz-live-dot {
+    width: 7px; height: 7px; border-radius: 50%; background: #E4572E; flex-shrink: 0;
+    box-shadow: 0 0 0 0 rgba(228, 87, 46, 0.5); animation: qzPulse 1.7s infinite;
+}
+@keyframes qzPulse {
+    70% { box-shadow: 0 0 0 8px rgba(228, 87, 46, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(228, 87, 46, 0); }
+}
+.qz-live-note {
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 12px;
+    padding: 9px 12px; border-radius: 10px; background: #FFF7F4; border: 1px dashed #F0B4A9;
+    font-size: 11.5px; font-weight: 600; color: #8A3A21;
+}
+.qz-live-note b { font-variant-numeric: tabular-nums; }
+
+.qz-manage-head {
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 18px; flex-wrap: wrap;
+    padding: 24px; background: #fff; border: 1px solid var(--sage-100); border-radius: 20px; box-shadow: var(--shadow-sm);
+}
+.qz-back {
+    display: inline-flex; align-items: center; gap: 6px; margin-bottom: 10px;
+    font-size: 11.5px; font-weight: 800; color: var(--sage-600); text-decoration: none;
+}
+.qz-back:hover { color: var(--sage-800); }
+.qz-manage-title { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.qz-manage-title h2 { margin: 0; font-size: 23px; font-weight: 800; color: var(--sage-900); letter-spacing: -0.02em; }
+
+.qz-settings-grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(270px, 1fr); gap: 18px; align-items: stretch; }
+.qz-settings-form { padding: 20px; background: var(--sage-body); border: 1px solid var(--sage-100); border-radius: 16px; }
+.qz-live-panel {
+    display: flex; flex-direction: column; gap: 12px; padding: 20px;
+    background: linear-gradient(180deg, #FFFDF5 0%, #FFF8D6 100%);
+    border: 1px solid var(--nav-yellow-dark); border-radius: 16px;
+}
+.qz-live-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; }
+.qz-live-head h4 { margin: 7px 0 0; font-size: 16px; font-weight: 800; color: var(--sage-900); }
+.qz-live-clock {
+    font-size: 38px; font-weight: 800; line-height: 1; color: var(--sage-900);
+    font-variant-numeric: tabular-nums; letter-spacing: -0.02em;
+}
+.qz-live-facts { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 10.5px; font-weight: 700; color: var(--sage-600); }
+.qz-live-panel .btn-primary { border-radius: 10px; }
+
+.qz-import-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.qz-import-card { padding: 18px; background: #fff; border: 1px solid var(--sage-100); border-radius: 16px; }
+.qz-import-card h4 { display: flex; align-items: center; gap: 7px; margin: 0 0 12px; font-size: 14px; font-weight: 800; color: var(--sage-800); }
+.qz-import-card textarea { min-height: 150px; }
+.qz-details { margin-top: 10px; font-size: 11.5px; color: var(--sage-600); }
+.qz-details summary { cursor: pointer; font-weight: 700; color: var(--sage-700, #405540); }
+.qz-details pre {
+    margin: 8px 0 0; padding: 12px; overflow-x: auto; border-radius: 10px;
+    background: var(--sage-body); border: 1px solid var(--sage-100);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 10.5px; line-height: 1.65; color: var(--sage-700, #405540);
+}
+
+.qz-soal-list { display: grid; gap: 14px; }
+.qz-soal-item { padding: 18px; background: #fff; border: 1px solid var(--sage-100); border-radius: 16px; }
+.qz-soal-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; }
+.qz-soal-no {
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    width: 32px; height: 32px; border-radius: 10px; background: var(--nav-yellow);
+    color: var(--sage-800); font-size: 12.5px; font-weight: 800;
+}
+.qz-soal-question { font-size: 14px; font-weight: 700; line-height: 1.65; color: var(--sage-900); }
+.qz-key {
+    display: inline-flex; align-items: center; padding: 4px 8px; border-radius: 7px;
+    background: var(--sage-50); border: 1px solid var(--sage-100);
+    font-size: 10px; font-weight: 800; color: var(--sage-700, #405540); letter-spacing: 0.02em;
+}
+.qz-opsi-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 14px; }
+.qz-opsi {
+    display: flex; align-items: flex-start; gap: 7px; padding: 10px 12px; border-radius: 10px;
+    background: var(--sage-body); border: 1px solid var(--sage-100);
+    font-size: 11.5px; line-height: 1.55; color: var(--sage-600);
+}
+.qz-opsi b { color: var(--sage-800); flex-shrink: 0; }
+.qz-opsi.is-key { background: #E8F0E8; border-color: #BFD4BF; color: var(--sage-800); font-weight: 700; }
+.qz-footer-panel { padding: 18px 24px; }
+
+@media (max-width: 900px) {
+    .qz-settings-grid, .qz-import-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 680px) {
+    .qz-hero { padding: 24px; }
+    .qz-hero h2 { font-size: 23px; }
+    .qz-hero-stats { width: 100%; }
+    .qz-form-grid { grid-template-columns: 1fr; }
+    .qz-card { align-items: flex-start; }
+    .qz-actions { justify-content: flex-start; width: 100%; }
+    .qz-opsi-grid { grid-template-columns: 1fr; }
+    .qz-soal-top { flex-direction: column; }
+    .qz-soal-top form { align-self: flex-end; }
+    .qz-manage-title h2 { font-size: 20px; }
 }
 </style>
 <link rel="stylesheet" href="assets/css/slearning-responsive.css">
@@ -3275,47 +3564,133 @@ span.profile-avatar-lg { display: flex; align-items: center; justify-content: ce
   <?php else: ?>
     <?php
       $kelolaQuizId = (int)($_GET['kelola_quiz'] ?? 0);
-      $quizKelola = null; $soalKelola = []; $daftarQuiz = [];
+      $quizKelola = null; $soalKelola = []; $daftarQuiz = []; $quizLiveState = 'off';
       if ($kelolaQuizId > 0) {
-        $sq = mysqli_prepare($koneksi, "SELECT q.*, k.nama_kelas FROM quiz q JOIN kelas k ON k.id=q.kelas_id WHERE q.id=? AND q.guru_id=? LIMIT 1");
+        $sq = mysqli_prepare($koneksi, "SELECT q.*, k.nama_kelas, UNIX_TIMESTAMP(q.live_mulai) AS live_mulai_ts, UNIX_TIMESTAMP(q.live_selesai) AS live_selesai_ts, UNIX_TIMESTAMP(NOW()) AS now_ts FROM quiz q JOIN kelas k ON k.id=q.kelas_id WHERE q.id=? AND q.guru_id=? LIMIT 1");
         mysqli_stmt_bind_param($sq, 'ii', $kelolaQuizId, $user_id); mysqli_stmt_execute($sq); $quizKelola = mysqli_fetch_assoc(mysqli_stmt_get_result($sq)); mysqli_stmt_close($sq);
-        if ($quizKelola) { $ss = mysqli_prepare($koneksi, "SELECT * FROM quiz_soal WHERE quiz_id=? ORDER BY id ASC"); mysqli_stmt_bind_param($ss, 'i', $kelolaQuizId); mysqli_stmt_execute($ss); $rs=mysqli_stmt_get_result($ss); while($rr=mysqli_fetch_assoc($rs)) $soalKelola[]=$rr; mysqli_stmt_close($ss); }
+        if ($quizKelola) {
+          $quizLiveState = quiz_sinkron_live($koneksi, $quizKelola);
+          $ss = mysqli_prepare($koneksi, "SELECT * FROM quiz_soal WHERE quiz_id=? ORDER BY id ASC");
+          mysqli_stmt_bind_param($ss, 'i', $kelolaQuizId); mysqli_stmt_execute($ss);
+          $rs = mysqli_stmt_get_result($ss); while ($rr = mysqli_fetch_assoc($rs)) $soalKelola[] = $rr; mysqli_stmt_close($ss);
+        }
       }
-      $dq = mysqli_query($koneksi, "SELECT q.id,q.judul,q.deskripsi,q.durasi_menit,q.kelas_id,q.published_at,k.nama_kelas,(SELECT COUNT(*) FROM quiz_soal qs WHERE qs.quiz_id=q.id) AS jumlah_soal,(SELECT COUNT(*) FROM quiz_hasil qh WHERE qh.quiz_id=q.id) AS peserta FROM quiz q JOIN kelas k ON k.id=q.kelas_id WHERE q.guru_id=$user_id ORDER BY q.id DESC");
-      while($dq && $rr=mysqli_fetch_assoc($dq)) $daftarQuiz[]=$rr;
+      $dq = mysqli_query($koneksi, "SELECT q.*, k.nama_kelas, (SELECT COUNT(*) FROM quiz_soal qs WHERE qs.quiz_id=q.id) AS jumlah_soal, (SELECT COUNT(*) FROM quiz_hasil qh WHERE qh.quiz_id=q.id) AS peserta, UNIX_TIMESTAMP(q.live_selesai) AS live_selesai_ts, UNIX_TIMESTAMP(NOW()) AS now_ts FROM quiz q JOIN kelas k ON k.id=q.kelas_id WHERE q.guru_id=$user_id ORDER BY q.id DESC");
+      while ($dq && $rr = mysqli_fetch_assoc($dq)) {
+        $rr['live_state'] = quiz_live_state($rr, (int)$rr['now_ts']);
+        $daftarQuiz[] = $rr;
+      }
+      $totalQuiz = count($daftarQuiz);
+      $totalLive = 0; $totalDraft = 0; $totalPeserta = 0; $serverNowQuiz = time();
+      foreach ($daftarQuiz as $qzStat) {
+        if (($qzStat['live_state'] ?? 'off') === 'live') $totalLive++;
+        if (empty($qzStat['published_at'])) $totalDraft++;
+        $totalPeserta += (int)($qzStat['peserta'] ?? 0);
+        $serverNowQuiz = (int)($qzStat['now_ts'] ?? $serverNowQuiz);
+      }
     ?>
-    <div class="card-manage">
-      <div class="card-header" style="margin-bottom:20px;">
-        <h2>Modul Quiziz Pengajar</h2>
-      </div>
+    <div class="quiz-page" data-server-now="<?= (int)$serverNowQuiz ?>">
       <?php if (!$quizKelola): ?>
-        <div class="card-section">
-          <h3 style="font-size:16px;color:var(--sage-800);margin-bottom:6px">Buat Quiz Baru</h3>
+        <section class="qz-hero">
+          <div class="qz-hero-copy">
+            <span class="qz-kicker">MODUL QUIZIZ</span>
+            <h2>Kuis yang hidup, serentak, dan fleksibel.</h2>
+            <p>Atur durasi per soal dan durasi total, impor soal dari Word/Quizizz, lalu jalankan mode live agar seluruh kelas mengerjakan pada waktu yang sama.</p>
+          </div>
+          <div class="qz-hero-stats">
+            <div><strong><?= (int)$totalQuiz ?></strong><span>Total quiz</span></div>
+            <div><strong><?= (int)$totalLive ?></strong><span>Sedang live</span></div>
+            <div><strong><?= (int)$totalDraft ?></strong><span>Draft</span></div>
+            <div><strong><?= (int)$totalPeserta ?></strong><span>Peserta</span></div>
+          </div>
+        </section>
+
+        <section class="qz-panel">
+          <div class="qz-panel-head">
+            <div><h3>Buat Quiz Baru</h3><p>Isi detail dasar dulu — pengaturan durasi dan mode bisa diubah kapan saja.</p></div>
+            <span class="qz-soft-badge">Langkah 1</span>
+          </div>
           <form method="post" action="guru.php?page=quiz">
-            <input type="hidden" name="aksi" value="buat_quiz"><input type="hidden" name="redirect_page" value="quiz">
-            <div class="form-grid">
+            <input type="hidden" name="aksi" value="buat_quiz">
+            <div class="qz-form-grid">
               <div><label class="form-label">Judul Quiz</label><input class="input-elegant" name="judul_quiz" required maxlength="180" placeholder="Contoh: Quiz Basis Data"></div>
               <div><label class="form-label">Kelas</label><select class="input-elegant" name="kelas_id" required><option value="">-- Pilih kelas --</option><?php foreach($list_kelas as $kls): ?><option value="<?= (int)$kls['id_kelas'] ?>"><?= e($kls['nama_kelas']) ?></option><?php endforeach; ?></select></div>
-            </div>
-            <div class="form-grid">
-              <div><label class="form-label">Durasi (menit)</label><input class="input-elegant" type="number" name="durasi_menit" min="1" max="300" value="15" required></div>
+              <div><label class="form-label">Durasi keseluruhan (menit)</label><input class="input-elegant" type="number" name="durasi_menit" min="1" max="300" value="15" required></div>
+              <div><label class="form-label">Durasi per soal (detik)</label><input class="input-elegant" type="number" name="durasi_soal" min="0" max="600" value="30" required><small class="qz-help">Isi 0 jika soal tidak dibatasi waktu.</small></div>
+              <div><label class="form-label">Mode pengerjaan</label><select class="input-elegant" name="mode"><option value="mandiri">Mandiri — bisa kapan saja</option><option value="live">Live / Serentak — guru memulai</option></select></div>
               <div><label class="form-label">Deskripsi (opsional)</label><input class="input-elegant" name="deskripsi_quiz" placeholder="Petunjuk atau materi quiz"></div>
             </div>
+            <label class="qz-check"><input type="checkbox" name="acak_soal" value="1"> Acak urutan soal (semua murid mendapat urutan yang sama)</label>
             <button class="btn-primary" type="submit">+ Buat Quiz</button>
           </form>
-          <?php if (!$daftarQuiz): ?><div class="empty-state" style="margin-top:22px"><p>Belum ada quiz. Buat quiz pertamamu di atas.</p></div><?php else: ?>
-            <h3 style="font-size:16px;color:var(--sage-800);margin:30px 0 14px">Quiz yang Sudah Dibuat</h3>
-            <div style="display:grid;gap:14px">
-            <?php foreach($daftarQuiz as $qz): $isPub = !empty($qz['published_at']); ?><div style="background:#fff;border:1px solid var(--sage-100);border-radius:16px;padding:18px;display:flex;justify-content:space-between;gap:14px;align-items:center;flex-wrap:wrap">
-              <div>
-                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><strong style="color:var(--sage-800)"><?= e($qz['judul']) ?></strong><span class="badge-status <?= $isPub ? 'badge-hijau' : 'badge-kuning' ?>"><?= $isPub ? 'Dipublikasikan' : 'Draft' ?></span></div>
-                <p style="margin-top:5px"><?= e($qz['nama_kelas']) ?> · <?= (int)$qz['jumlah_soal'] ?> soal · <?= (int)$qz['durasi_menit'] ?> menit · <?= (int)$qz['peserta'] ?> peserta</p>
-              </div>
-              <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn-primary" style="padding:9px 15px" href="guru.php?page=quiz&kelola_quiz=<?= (int)$qz['id'] ?>">Kelola Soal</a><a class="btn-primary" style="padding:9px 15px;background:var(--sage-800)" href="quiziz.php?id=<?= (int)$qz['id'] ?>">Pratinjau</a><?php if (!$isPub && (int)$qz['jumlah_soal'] > 0): ?><form method="post" onsubmit="return confirm('Publikasikan quiz ini sekarang? Murid di kelas akan bisa mengerjakannya.')"><input type="hidden" name="aksi" value="publikasikan_quiz"><input type="hidden" name="quiz_id" value="<?= (int)$qz['id'] ?>"><button class="btn-primary" style="padding:9px 15px" type="submit">Publikasikan</button></form><?php endif; ?><form method="post" onsubmit="return confirm('Hapus quiz beserta semua soal dan hasilnya?')"><input type="hidden" name="aksi" value="hapus_quiz"><input type="hidden" name="quiz_id" value="<?= (int)$qz['id'] ?>"><button class="btn-primary" style="padding:9px 15px;background:#B42318" type="submit">Hapus</button></form></div>
-            </div><?php endforeach; ?>
+        </section>
+
+        <section class="qz-panel">
+          <div class="qz-panel-head">
+            <div><h3>Daftar Quiz</h3><p>Kelola soal, atur live, atau lihat pratinjau sebelum dibagikan.</p></div>
+            <span class="qz-soft-badge"><?= (int)$totalQuiz ?> quiz</span>
+          </div>
+          <?php if (!$daftarQuiz): ?>
+            <div class="empty-state"><p>Belum ada quiz. Buat quiz pertamamu di atas.</p></div>
+          <?php else: ?>
+            <div class="qz-list">
+              <?php foreach($daftarQuiz as $qz):
+                $isPub = !empty($qz['published_at']);
+                $isLive = ($qz['live_state'] ?? 'off') === 'live';
+                $qzMode = $qz['mode'] ?? 'mandiri';
+                $qzSisa = quiz_live_sisa($qz, (int)$qz['now_ts']);
+              ?>
+              <article class="qz-card <?= $isLive ? 'is-live' : '' ?>">
+                <div class="qz-card-main">
+                  <div class="qz-card-title">
+                    <strong><?= e($qz['judul']) ?></strong>
+                    <span class="badge-status <?= $isPub ? 'badge-hijau' : 'badge-kuning' ?>"><?= $isPub ? 'Dipublikasikan' : 'Draft' ?></span>
+                    <span class="qz-mode-badge <?= $qzMode === 'live' ? 'is-live' : '' ?>"><?= e(quiz_mode_label($qzMode)) ?></span>
+                    <?= quiz_live_badge($qz['live_state'] ?? 'off') ?>
+                  </div>
+                  <div class="qz-meta">
+                    <span class="qz-chip"><?= svg_icon('map-pin', 12, 2) ?> <?= e($qz['nama_kelas']) ?></span>
+                    <span class="qz-chip"><?= svg_icon('file-text', 12, 2) ?> <?= (int)$qz['jumlah_soal'] ?> soal</span>
+                    <span class="qz-chip"><?= svg_icon('clock', 12, 2) ?> <?= (int)$qz['durasi_menit'] ?> menit total</span>
+                    <span class="qz-chip"><?= svg_icon('hourglass', 12, 2) ?> <?= e(quiz_format_durasi((int)($qz['durasi_soal'] ?? 0))) ?>/soal</span>
+                    <span class="qz-chip"><?= svg_icon('users', 12, 2) ?> <?= (int)$qz['peserta'] ?> peserta</span>
+                  </div>
+                  <?php if ($isLive): ?>
+                    <div class="qz-live-note"><span class="qz-live-dot"></span> Sedang berlangsung — sisa <b data-live-countdown data-live-deadline="<?= (int)$qz['live_selesai_ts'] ?>"><?= gmdate('i:s', $qzSisa) ?></b>. Murid bisa masuk sekarang.</div>
+                  <?php endif; ?>
+                </div>
+                <div class="qz-actions">
+                  <a class="btn-primary" style="padding:9px 15px" href="guru.php?page=quiz&kelola_quiz=<?= (int)$qz['id'] ?>#pengaturan">Kelola</a>
+                  <a class="btn-primary" style="padding:9px 15px;background:var(--sage-800)" href="quiziz.php?id=<?= (int)$qz['id'] ?>">Pratinjau</a>
+                  <?php if (!$isPub && (int)$qz['jumlah_soal'] > 0): ?>
+                    <form method="post" onsubmit="return confirm('Publikasikan quiz ini sekarang? Murid di kelas akan bisa mengerjakannya.')">
+                      <input type="hidden" name="aksi" value="publikasikan_quiz"><input type="hidden" name="quiz_id" value="<?= (int)$qz['id'] ?>">
+                      <button class="btn-primary" style="padding:9px 15px" type="submit">Publikasikan</button>
+                    </form>
+                  <?php endif; ?>
+                  <?php if ($isPub && (int)$qz['jumlah_soal'] > 0): ?>
+                    <?php if ($isLive): ?>
+                      <form method="post" onsubmit="return confirm('Akhiri sesi live sekarang? Murid tidak bisa lagi mengirim jawaban.')">
+                        <input type="hidden" name="aksi" value="akhiri_live_quiz"><input type="hidden" name="quiz_id" value="<?= (int)$qz['id'] ?>">
+                        <button class="btn-primary" style="padding:9px 15px;background:#B42318" type="submit">Akhiri Live</button>
+                      </form>
+                    <?php else: ?>
+                      <form method="post" onsubmit="return confirm('Mulai sesi LIVE sekarang? Semua murid akan mengerjakan secara serentak.')">
+                        <input type="hidden" name="aksi" value="mulai_live_quiz"><input type="hidden" name="quiz_id" value="<?= (int)$qz['id'] ?>">
+                        <button class="btn-primary" style="padding:9px 15px;background:#E4572E" type="submit">Mulai Live</button>
+                      </form>
+                    <?php endif; ?>
+                  <?php endif; ?>
+                  <form method="post" onsubmit="return confirm('Hapus quiz beserta semua soal dan hasilnya?')">
+                    <input type="hidden" name="aksi" value="hapus_quiz"><input type="hidden" name="quiz_id" value="<?= (int)$qz['id'] ?>">
+                    <button class="btn-primary" style="padding:9px 15px;background:#8A2A1F" type="submit">Hapus</button>
+                  </form>
+                </div>
+              </article>
+              <?php endforeach; ?>
             </div>
           <?php endif; ?>
-        </div>
+        </section>
       <?php elseif (!$quizKelola): ?>
         <div class="alert error">Quiz tidak ditemukan atau bukan milik akun guru ini.</div><a class="btn-primary" href="guru.php?page=quiz">Kembali ke daftar quiz</a>
       <?php else: ?>
@@ -3323,71 +3698,267 @@ span.profile-avatar-lg { display: flex; align-items: center; justify-content: ce
           $quizPublished = !empty($quizKelola['published_at']);
           $jumlahSoal = count($soalKelola);
           $bisaPublikasi = $jumlahSoal > 0;
+          $durasiSoal = (int)($quizKelola['durasi_soal'] ?? 0);
+          $durasiMenit = max(1, (int)($quizKelola['durasi_menit'] ?? 30));
+          $modeQuiz = $quizKelola['mode'] ?? 'mandiri';
+          $acakSoal = !empty($quizKelola['acak_soal']);
+          $isLiveNow = $quizLiveState === 'live';
+          $liveSisa = quiz_live_sisa($quizKelola, (int)($quizKelola['now_ts'] ?? time()));
+          $qPeserta = mysqli_query($koneksi, "SELECT COUNT(*) AS c FROM quiz_hasil WHERE quiz_id=" . (int)$quizKelola['id']);
+          $jumlahPeserta = $qPeserta ? (int)(mysqli_fetch_assoc($qPeserta)['c'] ?? 0) : 0;
+          $deadlineLive = (int)($quizKelola['live_selesai_ts'] ?? 0);
         ?>
-        <div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:22px">
+        <section class="qz-manage-head">
           <div>
-            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-              <h3 style="font-size:20px;color:var(--sage-800)"><?= e($quizKelola['judul']) ?></h3>
-              <span class="badge-status <?= $quizPublished ? 'badge-hijau' : 'badge-kuning' ?>"><?= $quizPublished ? 'Sudah dipublikasikan' : 'Draft: belum tampil ke murid' ?></span>
+            <a class="qz-back" href="guru.php?page=quiz"><?= svg_icon('arrow-left', 14, 2) ?> Daftar Quiz</a>
+            <div class="qz-manage-title">
+              <h2><?= e($quizKelola['judul']) ?></h2>
+              <span class="badge-status <?= $quizPublished ? 'badge-hijau' : 'badge-kuning' ?>"><?= $quizPublished ? 'Dipublikasikan' : 'Draft' ?></span>
+              <span class="qz-mode-badge <?= $modeQuiz === 'live' ? 'is-live' : '' ?>"><?= e(quiz_mode_label($modeQuiz)) ?></span>
+              <?= quiz_live_badge($quizLiveState) ?>
             </div>
-            <p><?= e($quizKelola['nama_kelas']) ?> · <?= (int)$quizKelola['durasi_menit'] ?> menit · <?= $jumlahSoal ?> soal</p>
+            <div class="qz-meta">
+              <span class="qz-chip"><?= svg_icon('map-pin', 12, 2) ?> <?= e($quizKelola['nama_kelas']) ?></span>
+              <span class="qz-chip"><?= svg_icon('file-text', 12, 2) ?> <?= $jumlahSoal ?> soal</span>
+              <span class="qz-chip"><?= svg_icon('clock', 12, 2) ?> <?= $durasiMenit ?> menit total</span>
+              <span class="qz-chip"><?= svg_icon('hourglass', 12, 2) ?> <?= e(quiz_format_durasi($durasiSoal)) ?>/soal</span>
+              <span class="qz-chip"><?= svg_icon('users', 12, 2) ?> <?= $jumlahPeserta ?> peserta</span>
+            </div>
           </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <div class="qz-actions">
             <a class="btn-primary" href="quiziz.php?id=<?= (int)$quizKelola['id'] ?>">Pratinjau</a>
-            <a class="btn-primary" href="guru.php?page=quiz"><?= svg_icon('arrow-left', 15, 2) ?> Daftar Quiz</a>
+            <a class="btn-primary" href="#daftar-soal" style="background:var(--sage-800)">Lihat Soal</a>
           </div>
-        </div>
+        </section>
+
+        <section class="qz-panel" id="pengaturan">
+          <div class="qz-panel-head">
+            <div><h3>Pengaturan Quiz</h3><p>Atur ritme pengerjaan dan mode pelaksanaan. Perubahan langsung dipakai saat murid membuka quiz.</p></div>
+            <span class="qz-soft-badge">Fleksibel</span>
+          </div>
+          <div class="qz-settings-grid">
+            <form method="post" action="guru.php?page=quiz&kelola_quiz=<?= (int)$quizKelola['id'] ?>#pengaturan" class="qz-settings-form">
+              <input type="hidden" name="aksi" value="simpan_pengaturan_quiz">
+              <input type="hidden" name="quiz_id" value="<?= (int)$quizKelola['id'] ?>">
+              <div class="qz-form-grid">
+                <div>
+                  <label class="form-label">Durasi per soal (detik)</label>
+                  <input class="input-elegant" type="number" name="durasi_soal" min="0" max="600" value="<?= $durasiSoal ?>" required>
+                  <small class="qz-help">Soal berganti otomatis saat waktu habis. Isi <b>0</b> untuk tanpa batas per soal.</small>
+                </div>
+                <div>
+                  <label class="form-label">Durasi keseluruhan (menit)</label>
+                  <input class="input-elegant" type="number" name="durasi_menit" min="1" max="300" value="<?= $durasiMenit ?>" required>
+                  <small class="qz-help">Batas total pengerjaan, termasuk saat mode live.</small>
+                </div>
+                <div>
+                  <label class="form-label">Mode pengerjaan</label>
+                  <select class="input-elegant" name="mode">
+                    <option value="mandiri" <?= $modeQuiz === 'mandiri' ? 'selected' : '' ?>>Mandiri — bisa kapan saja</option>
+                    <option value="live" <?= $modeQuiz === 'live' ? 'selected' : '' ?>>Live / Serentak — dimulai guru</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="form-label">Urutan soal</label>
+                  <label class="qz-check" style="margin-top:10px"><input type="checkbox" name="acak_soal" value="1" <?= $acakSoal ? 'checked' : '' ?>> Acak soal untuk semua murid</label>
+                  <small class="qz-help">Urutan tetap sama untuk seluruh kelas agar adil saat live.</small>
+                </div>
+              </div>
+              <button class="btn-primary" type="submit" style="margin-top:16px"><?= svg_icon('check', 15, 2) ?> Simpan Pengaturan</button>
+            </form>
+
+            <aside class="qz-live-panel" id="live">
+              <div class="qz-live-head">
+                <div>
+                  <span class="qz-kicker" style="background:rgba(47,64,47,.08);color:var(--sage-700,#405540)">SESI LIVE</span>
+                  <h4><?= $isLiveNow ? 'Sedang berlangsung' : ($quizLiveState === 'ended' ? 'Sesi terakhir selesai' : 'Belum dimulai') ?></h4>
+                </div>
+                <?= quiz_live_badge($quizLiveState) ?>
+              </div>
+              <?php if ($isLiveNow): ?>
+                <div class="qz-live-clock" data-live-countdown data-live-deadline="<?= $deadlineLive ?>"><?= gmdate('i:s', $liveSisa) ?></div>
+                <p class="qz-help" style="margin:0">Sisa waktu sesi. Murid yang membuka quiz akan langsung masuk ke soal yang sedang berjalan.</p>
+              <?php elseif ($modeQuiz !== 'live'): ?>
+                <p class="qz-help" style="margin:0">Quiz ini sedang mode <b>Mandiri</b>. Murid bisa mengerjakan sendiri selama quiz dipublikasikan. Klik <b>Mulai Live</b> untuk mengubahnya menjadi serentak.</p>
+              <?php else: ?>
+                <p class="qz-help" style="margin:0">Mode live sudah aktif, tetapi sesi belum berjalan. Klik <b>Mulai Live</b> agar seluruh murid mulai pada waktu yang sama.</p>
+              <?php endif; ?>
+              <div class="qz-live-facts">
+                <span><?= $jumlahPeserta ?> peserta sudah mengerjakan</span>
+                <span><?= $jumlahSoal ?> soal siap</span>
+              </div>
+              <?php if ($quizPublished && $jumlahSoal > 0): ?>
+                <?php if ($isLiveNow): ?>
+                  <form method="post" onsubmit="return confirm('Akhiri sesi live sekarang? Murid tidak bisa lagi mengirim jawaban.')">
+                    <input type="hidden" name="aksi" value="akhiri_live_quiz"><input type="hidden" name="quiz_id" value="<?= (int)$quizKelola['id'] ?>">
+                    <button class="btn-primary" style="width:100%;background:#B42318" type="submit">Akhiri Live Sekarang</button>
+                  </form>
+                <?php else: ?>
+                  <form method="post" onsubmit="return confirm('Mulai sesi LIVE sekarang? Semua murid akan mengerjakan secara serentak.')">
+                    <input type="hidden" name="aksi" value="mulai_live_quiz"><input type="hidden" name="quiz_id" value="<?= (int)$quizKelola['id'] ?>">
+                    <button class="btn-primary" style="width:100%;background:#E4572E" type="submit">Mulai Live Sekarang</button>
+                  </form>
+                <?php endif; ?>
+              <?php else: ?>
+                <button class="btn-primary" style="width:100%;opacity:.55;cursor:not-allowed" type="button" disabled><?= $quizPublished ? 'Tambahkan soal dulu' : 'Publikasikan quiz dulu' ?></button>
+              <?php endif; ?>
+              <p class="qz-help" style="margin:0;font-size:10.5px">Memulai live tidak menghapus hasil yang sudah ada. Murid yang sudah selesai tidak bisa mengerjakan ulang.</p>
+            </aside>
+          </div>
+        </section>
+
         <?php if (!$quizPublished): ?>
-          <div class="alert info" style="margin-bottom:22px">Quiz ini masih <strong>draft</strong>. Tambahkan minimal satu soal, lalu klik <strong>Selesai &amp; Publikasikan Quiz</strong> di bagian bawah agar murid bisa mengerjakannya.</div>
+          <div class="alert info">Quiz ini masih <strong>draft</strong>. Tambahkan minimal satu soal, lalu klik <strong>Selesai &amp; Publikasikan Quiz</strong> di bagian bawah.</div>
         <?php else: ?>
-          <div class="alert" style="margin-bottom:22px">Quiz sudah <strong>dipublikasikan</strong>. Murid di kelas <?= e($quizKelola['nama_kelas']) ?> sudah bisa melihat dan mengerjakan quiz ini.</div>
+          <div class="alert">Quiz sudah <strong>dipublikasikan</strong>. Murid di kelas <?= e($quizKelola['nama_kelas']) ?> bisa melihat quiz ini<?= $modeQuiz === 'live' ? ' dan masuk saat sesi live dimulai' : '' ?>.</div>
         <?php endif; ?>
-        <form method="post" enctype="multipart/form-data" action="guru.php?page=quiz&kelola_quiz=<?= (int)$quizKelola['id'] ?>" style="background:#F4F7F5;border:1px solid var(--sage-100);border-radius:16px;padding:22px;margin-bottom:24px">
-          <input type="hidden" name="aksi" value="tambah_soal_quiz"><input type="hidden" name="quiz_id" value="<?= (int)$quizKelola['id'] ?>">
-          <h3 style="font-size:16px;color:var(--sage-800);margin-bottom:16px">Tambah Soal</h3>
-          <div style="margin-bottom:16px"><label class="form-label">Pertanyaan</label><textarea class="input-elegant" name="pertanyaan" rows="3" required placeholder="Tulis pertanyaan di sini..." style="width:100%;resize:vertical"></textarea></div>
-          <div style="margin-bottom:18px"><label class="form-label">Foto soal (opsional)</label><input class="input-elegant" type="file" name="gambar_soal" id="gambarSoal" accept="image/png,image/jpeg,image/webp"><small style="display:block;color:var(--sage-600);margin-top:6px">Format JPG, PNG, WEBP · maksimal 5 MB</small><img id="previewGambarSoal" alt="Pratinjau foto soal" style="display:none;max-width:100%;max-height:260px;margin-top:12px;border-radius:12px;border:1px solid var(--sage-100)"></div>
-          <div class="form-grid">
-            <div><label class="form-label">Pilihan A</label><input class="input-elegant" name="opsi_a" required></div><div><label class="form-label">Pilihan B</label><input class="input-elegant" name="opsi_b" required></div>
-            <div><label class="form-label">Pilihan C</label><input class="input-elegant" name="opsi_c" required></div><div><label class="form-label">Pilihan D</label><input class="input-elegant" name="opsi_d" required></div>
+
+        <section class="qz-panel">
+          <div class="qz-panel-head">
+            <div><h3>Tambah Soal</h3><p>Soal pilihan ganda A–D. Kamu juga bisa menambahkan foto pendukung.</p></div>
+            <span class="qz-soft-badge">Soal manual</span>
           </div>
-          <div style="max-width:320px;margin-bottom:20px"><label class="form-label">Kunci Jawaban</label><select class="input-elegant" name="kunci" required><option value="">-- Pilih jawaban benar --</option><option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option></select></div>
-          <button class="btn-primary" type="submit">+ Simpan Soal</button>
-        </form>
-        <script>document.getElementById('gambarSoal')?.addEventListener('change',function(){const f=this.files&&this.files[0],img=document.getElementById('previewGambarSoal');if(!f){img.style.display='none';img.removeAttribute('src');return;}if(!f.type.startsWith('image/')){alert('Pilih file gambar.');this.value='';img.style.display='none';return;}img.src=URL.createObjectURL(f);img.style.display='block';});</script>
-        <form method="post" enctype="multipart/form-data" action="guru.php?page=quiz&kelola_quiz=<?= (int)$quizKelola['id'] ?>" style="background:#fff;border:1px solid var(--sage-100);border-radius:16px;padding:22px;margin-bottom:24px">
-          <input type="hidden" name="aksi" value="impor_soal_quiz"><input type="hidden" name="quiz_id" value="<?= (int)$quizKelola['id'] ?>">
-          <h3 style="font-size:16px;color:var(--sage-800);margin-bottom:10px">Impor Soal dari File</h3>
-          <label class="form-label" for="fileSoal">File soal (DOCX, TXT, MD, CSV, JSON)</label>
-          <input class="input-elegant" type="file" id="fileSoal" name="file_soal" accept=".docx,.txt,.md,.csv,.json" required>
-          <p style="font-size:12px;color:var(--sage-600);margin-top:10px;line-height:1.6">Contoh isi file:<br>1. Apa ibukota Indonesia?<br>A. Jakarta<br>B. Bandung<br>C. Surabaya<br>D. Medan<br>Jawaban: A</p>
-          <button class="btn-primary" type="submit" style="margin-top:16px"><?= svg_icon('upload', 16, 2) ?> Impor Soal</button>
-        </form>
-        <h3 id="daftar-soal" style="font-size:16px;color:var(--sage-800);margin-bottom:14px">Daftar Soal (<?= $jumlahSoal ?>)</h3>
-        <?php if (!$soalKelola): ?><div class="empty-state"><p>Belum ada soal. Tambahkan soal di atas, lalu publikasikan quiz.</p></div><?php else: ?>
-          <div style="display:grid;gap:14px">
-          <?php foreach($soalKelola as $i=>$so): ?><div style="border:1px solid var(--sage-100);border-radius:14px;padding:18px;background:#fff"><div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><strong><?= ($i+1) ?>. <?= e($so['pertanyaan']) ?></strong><form method="post" onsubmit="return confirm('Hapus soal ini?')"><input type="hidden" name="aksi" value="hapus_soal_quiz"><input type="hidden" name="quiz_id" value="<?= (int)$quizKelola['id'] ?>"><input type="hidden" name="soal_id" value="<?= (int)$so['id'] ?>"><button type="submit" class="btn-primary" style="padding:7px 12px;background:#B42318">Hapus</button></form></div>
-            <?php if(!empty($so['gambar'])): ?><img src="<?= e($so['gambar']) ?>" alt="Foto soal" style="display:block;max-width:100%;max-height:260px;margin:12px 0;border-radius:10px;border:1px solid var(--sage-100)"><?php endif; ?>
-            <p style="font-size:13px;color:var(--sage-600);margin-top:10px">A. <?= e($so['opsi_a']) ?> · B. <?= e($so['opsi_b']) ?> · C. <?= e($so['opsi_c']) ?> · D. <?= e($so['opsi_d']) ?></p><p style="margin-top:8px;font-size:12px;font-weight:800;color:var(--sage-600)">Kunci: <?= e($so['kunci']) ?></p></div><?php endforeach; ?>
+          <form method="post" enctype="multipart/form-data" action="guru.php?page=quiz&kelola_quiz=<?= (int)$quizKelola['id'] ?>#daftar-soal">
+            <input type="hidden" name="aksi" value="tambah_soal_quiz"><input type="hidden" name="quiz_id" value="<?= (int)$quizKelola['id'] ?>">
+            <div class="qz-field"><label class="form-label">Pertanyaan</label><textarea class="input-elegant" name="pertanyaan" rows="3" required placeholder="Tulis pertanyaan di sini..." style="width:100%;resize:vertical"></textarea></div>
+            <div class="qz-form-grid">
+              <div><label class="form-label">Pilihan A</label><input class="input-elegant" name="opsi_a" required></div>
+              <div><label class="form-label">Pilihan B</label><input class="input-elegant" name="opsi_b" required></div>
+              <div><label class="form-label">Pilihan C</label><input class="input-elegant" name="opsi_c" required></div>
+              <div><label class="form-label">Pilihan D</label><input class="input-elegant" name="opsi_d" required></div>
+            </div>
+            <div class="qz-form-grid" style="align-items:start">
+              <div><label class="form-label">Kunci Jawaban</label><select class="input-elegant" name="kunci" required><option value="">-- Pilih jawaban benar --</option><option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option></select></div>
+              <div>
+                <label class="form-label">Foto soal (opsional)</label>
+                <input class="input-elegant" type="file" name="gambar_soal" id="gambarSoal" accept="image/png,image/jpeg,image/webp">
+                <small class="qz-help">JPG, PNG, WEBP · maksimal 5 MB</small>
+                <img id="previewGambarSoal" alt="Pratinjau foto soal" style="display:none;max-width:100%;max-height:240px;margin-top:10px;border-radius:12px;border:1px solid var(--sage-100)">
+              </div>
+            </div>
+            <button class="btn-primary" type="submit" style="margin-top:16px">+ Simpan Soal</button>
+          </form>
+          <script>document.getElementById('gambarSoal')?.addEventListener('change',function(){const f=this.files&&this.files[0],img=document.getElementById('previewGambarSoal');if(!f){img.style.display='none';img.removeAttribute('src');return;}if(!f.type.startsWith('image/')){alert('Pilih file gambar.');this.value='';img.style.display='none';return;}img.src=URL.createObjectURL(f);img.style.display='block';});</script>
+        </section>
+
+        <section class="qz-panel">
+          <div class="qz-panel-head">
+            <div><h3>Impor Soal</h3><p>Masukkan soal dari Word, Quizizz, atau tempel langsung dari dokumen/chat.</p></div>
+            <span class="qz-soft-badge">Word · Quizizz · CSV</span>
           </div>
-        <?php endif; ?>
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:26px;padding-top:22px;border-top:1px solid var(--sage-100)">
-          <a class="btn-primary" style="background:var(--sage-800)" href="guru.php?page=quiz"><?= svg_icon('arrow-left', 15, 2) ?> Kembali ke Daftar Quiz</a>
-          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-            <?php if (!$quizPublished): ?>
-              <?php if (!$bisaPublikasi): ?><small style="color:var(--sage-600);font-weight:600">Tambahkan minimal 1 soal untuk mempublikasikan.</small><?php endif; ?>
-              <form method="post" onsubmit="return confirm('Publikasikan quiz ini sekarang? Murid di kelas akan bisa mengerjakannya.')">
-                <input type="hidden" name="aksi" value="publikasikan_quiz"><input type="hidden" name="quiz_id" value="<?= (int)$quizKelola['id'] ?>">
-                <button class="btn-primary" type="submit" <?= $bisaPublikasi ? '' : 'disabled' ?> style="<?= $bisaPublikasi ? '' : 'opacity:.55;cursor:not-allowed;' ?>">Selesai &amp; Publikasikan Quiz</button>
-              </form>
-            <?php else: ?>
-              <form method="post" onsubmit="return confirm('Jadikan quiz ini draft? Murid tidak bisa mengerjakannya sampai dipublikasikan lagi.')">
-                <input type="hidden" name="aksi" value="draftkan_quiz"><input type="hidden" name="quiz_id" value="<?= (int)$quizKelola['id'] ?>">
-                <button class="btn-primary" type="submit" style="background:#8A6D1F">Jadikan Draft</button>
-              </form>
-            <?php endif; ?>
+          <div class="qz-import-grid">
+            <form method="post" enctype="multipart/form-data" action="guru.php?page=quiz&kelola_quiz=<?= (int)$quizKelola['id'] ?>#daftar-soal" class="qz-import-card">
+              <input type="hidden" name="aksi" value="impor_soal_quiz"><input type="hidden" name="quiz_id" value="<?= (int)$quizKelola['id'] ?>">
+              <h4><?= svg_icon('upload', 16, 2) ?> Unggah file</h4>
+              <label class="form-label" for="fileSoal">File soal</label>
+              <input class="input-elegant" type="file" id="fileSoal" name="file_soal" accept=".docx,.txt,.md,.csv,.json" required>
+              <small class="qz-help">Word (.docx), TXT, MD, CSV, atau JSON. Untuk Word lama (.doc), simpan ulang sebagai .docx.</small>
+              <details class="qz-details">
+                <summary>Lihat contoh format</summary>
+                <pre>1. Apa ibukota Indonesia?
+A. Jakarta
+B. Bandung
+C. Surabaya
+D. Medan
+Jawaban: A</pre>
+              </details>
+              <button class="btn-primary" type="submit" style="margin-top:12px"><?= svg_icon('upload', 15, 2) ?> Impor dari File</button>
+            </form>
+
+            <form method="post" action="guru.php?page=quiz&kelola_quiz=<?= (int)$quizKelola['id'] ?>#daftar-soal" class="qz-import-card">
+              <input type="hidden" name="aksi" value="impor_soal_teks"><input type="hidden" name="quiz_id" value="<?= (int)$quizKelola['id'] ?>">
+              <h4><?= svg_icon('clipboard', 16, 2) ?> Tempel teks soal</h4>
+              <label class="form-label" for="teksSoal">Tempel dari Word / Quizizz / dokumen</label>
+              <textarea class="input-elegant" id="teksSoal" name="teks_soal" rows="8" placeholder="1. Pertanyaan...&#10;A. Pilihan A&#10;B. Pilihan B&#10;C. Pilihan C&#10;D. Pilihan D&#10;Jawaban: A" style="width:100%;resize:vertical"></textarea>
+              <small class="qz-help">Format yang sama seperti contoh di samping. Bisa banyak soal sekaligus.</small>
+              <button class="btn-primary" type="submit" style="margin-top:12px"><?= svg_icon('clipboard', 15, 2) ?> Impor dari Teks</button>
+            </form>
           </div>
-        </div>
+        </section>
+
+        <section class="qz-panel" id="daftar-soal">
+          <div class="qz-panel-head">
+            <div><h3>Daftar Soal <span style="color:var(--sage-500)">(<?= $jumlahSoal ?>)</span></h3><p>Periksa pertanyaan dan kunci jawaban sebelum publikasi.</p></div>
+            <span class="qz-soft-badge"><?= $durasiSoal > 0 ? e(quiz_format_durasi($durasiSoal)) . ' / soal' : 'Tanpa batas / soal' ?></span>
+          </div>
+          <?php if (!$soalKelola): ?>
+            <div class="empty-state"><p>Belum ada soal. Tambahkan soal manual atau impor dari file di atas.</p></div>
+          <?php else: ?>
+            <div class="qz-soal-list">
+              <?php foreach($soalKelola as $i=>$so): ?>
+                <article class="qz-soal-item">
+                  <div class="qz-soal-top">
+                    <div style="display:flex;gap:12px;align-items:flex-start;min-width:0">
+                      <span class="qz-soal-no"><?= $i + 1 ?></span>
+                      <div style="min-width:0">
+                        <div class="qz-soal-question"><?= nl2br(e($so['pertanyaan'])) ?></div>
+                        <div class="qz-meta" style="margin-top:8px">
+                          <span class="qz-key">Kunci: <?= e($so['kunci']) ?></span>
+                          <?php if (!empty($so['gambar'])): ?><span class="qz-chip"><?= svg_icon('file', 12, 2) ?> Berfoto</span><?php endif; ?>
+                        </div>
+                      </div>
+                    </div>
+                    <form method="post" onsubmit="return confirm('Hapus soal ini?')" style="flex-shrink:0">
+                      <input type="hidden" name="aksi" value="hapus_soal_quiz"><input type="hidden" name="quiz_id" value="<?= (int)$quizKelola['id'] ?>"><input type="hidden" name="soal_id" value="<?= (int)$so['id'] ?>">
+                      <button type="submit" class="btn-primary" style="padding:7px 12px;background:#B42318">Hapus</button>
+                    </form>
+                  </div>
+                  <?php if(!empty($so['gambar'])): ?><img src="<?= e($so['gambar']) ?>" alt="Foto soal" style="display:block;max-width:100%;max-height:260px;margin:12px 0 0 44px;border-radius:10px;border:1px solid var(--sage-100)"><?php endif; ?>
+                  <div class="qz-opsi-grid">
+                    <?php foreach(['A'=>'opsi_a','B'=>'opsi_b','C'=>'opsi_c','D'=>'opsi_d'] as $huruf=>$kolom): ?>
+                      <div class="qz-opsi <?= strtoupper($so['kunci']) === $huruf ? 'is-key' : '' ?>"><b><?= $huruf ?>.</b> <span><?= e($so[$kolom]) ?></span><?= strtoupper($so['kunci']) === $huruf ? '<span class="qz-key" style="margin-left:auto">Benar</span>' : '' ?></div>
+                    <?php endforeach; ?>
+                  </div>
+                </article>
+              <?php endforeach; ?>
+            </div>
+          <?php endif; ?>
+        </section>
+
+        <section class="qz-panel qz-footer-panel">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+            <a class="btn-primary" style="background:var(--sage-800)" href="guru.php?page=quiz"><?= svg_icon('arrow-left', 15, 2) ?> Kembali ke Daftar Quiz</a>
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+              <?php if (!$quizPublished): ?>
+                <?php if (!$bisaPublikasi): ?><small style="color:var(--sage-600);font-weight:600">Tambahkan minimal 1 soal untuk mempublikasikan.</small><?php endif; ?>
+                <form method="post" onsubmit="return confirm('Publikasikan quiz ini sekarang? Murid di kelas akan bisa mengerjakannya.')">
+                  <input type="hidden" name="aksi" value="publikasikan_quiz"><input type="hidden" name="quiz_id" value="<?= (int)$quizKelola['id'] ?>">
+                  <button class="btn-primary" type="submit" <?= $bisaPublikasi ? '' : 'disabled' ?> style="<?= $bisaPublikasi ? '' : 'opacity:.55;cursor:not-allowed;' ?>">Selesai &amp; Publikasikan Quiz</button>
+                </form>
+              <?php else: ?>
+                <form method="post" onsubmit="return confirm('Jadikan quiz ini draft? Murid tidak bisa mengerjakannya dan sesi live akan dihentikan.')">
+                  <input type="hidden" name="aksi" value="draftkan_quiz"><input type="hidden" name="quiz_id" value="<?= (int)$quizKelola['id'] ?>">
+                  <button class="btn-primary" type="submit" style="background:#8A6D1F">Jadikan Draft</button>
+                </form>
+              <?php endif; ?>
+            </div>
+          </div>
+        </section>
+
+        <script>
+        (function(){
+          var els = document.querySelectorAll('[data-live-countdown]');
+          if (!els.length) return;
+          var root = document.querySelector('.quiz-page');
+          var serverNow = root ? parseInt(root.getAttribute('data-server-now') || '0', 10) : 0;
+          var offset = serverNow > 0 ? (serverNow - Date.now() / 1000) : 0;
+          function format(s) {
+            s = Math.max(0, Math.floor(s));
+            var m = Math.floor(s / 60), d = s % 60;
+            return (m < 10 ? '0' : '') + m + ':' + (d < 10 ? '0' : '') + d;
+          }
+          function tick() {
+            var now = Date.now() / 1000 + offset;
+            els.forEach(function(el){
+              var deadline = parseInt(el.getAttribute('data-live-deadline') || '0', 10);
+              var sisa = deadline > 0 ? deadline - now : 0;
+              el.textContent = sisa > 0 ? format(sisa) : 'selesai';
+            });
+          }
+          tick();
+          setInterval(tick, 1000);
+        })();
+        </script>
       <?php endif; ?>
     </div>
   <?php endif; ?>

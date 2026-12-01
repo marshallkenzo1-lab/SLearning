@@ -34,6 +34,9 @@ mysqli_set_charset($koneksi, 'utf8mb4');
 if (is_file(__DIR__ . '/config/helpers.php')) {
     require_once __DIR__ . '/config/helpers.php';
 }
+if (is_file(__DIR__ . '/config/quiz_lib.php')) {
+    require_once __DIR__ . '/config/quiz_lib.php';
+}
 
 if (!function_exists('e')) {
     function e($value): string {
@@ -523,6 +526,109 @@ span.profile-chip-avatar { display: flex; align-items: center; justify-content: 
 span.profile-avatar-lg { display: flex; align-items: center; justify-content: center; font-size: 28px; font-weight: 800; color: var(--sage-800); background: var(--sage-100); }
 .profile-photo-field { flex: 1; min-width: 0; }
 .profile-photo-field input[type="file"] { max-width: 100%; background: #FFFFFF; }
+
+/* ================= HALAMAN QUIZ MURID ================= */
+.mq-hero {
+    position: relative; overflow: hidden; padding: 26px 28px; border-radius: 22px;
+    background: linear-gradient(135deg, #2F402F 0%, #466046 55%, #6D8C6D 100%);
+    color: #fff; display: flex; justify-content: space-between; align-items: center;
+    gap: 24px; flex-wrap: wrap; box-shadow: 0 18px 38px rgba(47, 64, 47, 0.16); margin-bottom: 20px;
+}
+.mq-hero::after {
+    content: ''; position: absolute; right: -80px; top: -110px; width: 280px; height: 280px;
+    border-radius: 50%; background: rgba(255, 248, 214, 0.13);
+}
+.mq-hero-copy { position: relative; z-index: 1; max-width: 520px; }
+.mq-hero-kicker {
+    display: inline-flex; padding: 5px 10px; border-radius: 999px; background: rgba(255,255,255,.14);
+    border: 1px solid rgba(255,255,255,.2); font-size: 9.5px; font-weight: 800; letter-spacing: .14em;
+}
+.mq-hero h2 { margin: 12px 0 7px; font-size: 26px; line-height: 1.2; color: #fff; letter-spacing: -.02em; }
+.mq-hero p { margin: 0; font-size: 12.5px; line-height: 1.65; color: rgba(255,255,255,.76); }
+.mq-hero-stats { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(3, minmax(80px, 1fr)); gap: 9px; }
+.mq-hero-stats div {
+    min-width: 84px; padding: 12px 14px; text-align: center; border-radius: 14px;
+    background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.16);
+}
+.mq-hero-stats strong { display: block; font-size: 22px; font-weight: 800; line-height: 1.1; }
+.mq-hero-stats span { display: block; margin-top: 3px; font-size: 9px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: rgba(255,255,255,.68); }
+
+.mq-filter { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+.mq-filter button {
+    border: 1px solid var(--line); background: #fff; color: var(--sage-600);
+    padding: 8px 14px; border-radius: 999px; font-size: 11.5px; font-weight: 800;
+    transition: .2s ease; font-family: inherit;
+}
+.mq-filter button:hover { border-color: var(--sage-300); color: var(--sage-800); }
+.mq-filter button.active { background: var(--sage-800); border-color: var(--sage-800); color: #fff; }
+.mq-filter button span { opacity: .7; margin-left: 4px; }
+
+.mq-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.mq-card {
+    display: flex; flex-direction: column; gap: 14px; padding: 20px; background: #fff;
+    border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow-sm);
+    transition: transform .2s ease, box-shadow .2s ease;
+}
+.mq-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+.mq-card.is-live { border-color: #F0B4A9; box-shadow: 0 0 0 3px rgba(228,87,46,.07); }
+.mq-card.is-done { background: linear-gradient(180deg, #FFFFFF, #F7FAF7); }
+.mq-card-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.mq-badge {
+    display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px;
+    background: var(--sage-50); border: 1px solid var(--sage-100); color: var(--sage-600);
+    font-size: 9.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase;
+}
+.mq-badge.live { background: #FDECEA; border-color: #F5C2BC; color: #B42318; letter-spacing: .09em; }
+.mq-badge.done { background: #E8F0E8; border-color: #BFD4BF; color: var(--sage-800); }
+.mq-badge.mode { background: #FFF8D6; border-color: var(--nav-yellow-dark); color: #7A5A12; }
+.mq-card h3 { margin: 0; font-size: 17px; font-weight: 800; color: var(--sage-900); line-height: 1.35; letter-spacing: -.01em; }
+.mq-card .mq-desc { margin: -6px 0 0; font-size: 11.5px; line-height: 1.6; color: var(--sage-600); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.mq-meta { display: flex; gap: 6px; flex-wrap: wrap; }
+.mq-chip {
+    display: inline-flex; align-items: center; gap: 5px; padding: 5px 9px; border-radius: 999px;
+    background: var(--sage-body); border: 1px solid var(--sage-100);
+    font-size: 10px; font-weight: 700; color: var(--sage-600);
+}
+.mq-chip svg { width: 11px; height: 11px; }
+.mq-live-strip {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    padding: 10px 12px; border-radius: 12px; background: #FFF7F4; border: 1px dashed #F0B4A9;
+    font-size: 11px; font-weight: 700; color: #8A3A21;
+}
+.mq-live-strip b { font-variant-numeric: tabular-nums; font-size: 13px; }
+.mq-card-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: auto; padding-top: 4px; }
+.mq-score { display: flex; align-items: center; gap: 8px; }
+.mq-score-ring {
+    display: flex; align-items: center; justify-content: center; width: 46px; height: 46px; border-radius: 50%;
+    background: conic-gradient(var(--sage-600) calc(var(--skor) * 1%), var(--sage-50) 0);
+    position: relative; flex-shrink: 0;
+}
+.mq-score-ring::after { content: ''; position: absolute; inset: 4px; background: #fff; border-radius: 50%; }
+.mq-score-ring b { position: relative; z-index: 1; font-size: 12px; font-weight: 800; color: var(--sage-800); }
+.mq-score small { display: block; font-size: 9.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--sage-600); }
+.mq-score strong { display: block; font-size: 13px; color: var(--sage-900); }
+.mq-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    padding: 10px 16px; border-radius: 10px; background: var(--sage-800); color: #fff;
+    font-size: 12px; font-weight: 800; border: 0; text-decoration: none; transition: .2s ease;
+}
+.mq-btn:hover { background: var(--sage-900); }
+.mq-btn.live { background: #E4572E; }
+.mq-btn.live:hover { background: #C7441F; }
+.mq-btn.disabled { background: var(--sage-50); color: var(--sage-600); border: 1px solid var(--sage-100); cursor: not-allowed; }
+.mq-empty { padding: 40px; text-align: center; color: var(--sage-600); font-size: 13px; }
+.mq-live-dot {
+    width: 7px; height: 7px; border-radius: 50%; background: #E4572E; flex-shrink: 0;
+    box-shadow: 0 0 0 0 rgba(228,87,46,.5); animation: mqPulse 1.7s infinite;
+}
+@keyframes mqPulse { 70% { box-shadow: 0 0 0 8px rgba(228,87,46,0); } 100% { box-shadow: 0 0 0 0 rgba(228,87,46,0); } }
+@media (max-width: 900px) { .mq-grid { grid-template-columns: 1fr; } }
+@media (max-width: 640px) {
+    .mq-hero { padding: 22px; }
+    .mq-hero h2 { font-size: 22px; }
+    .mq-hero-stats { width: 100%; }
+    .mq-card { padding: 17px; }
+}
 
 .logo { display: flex; align-items: center; gap: 10px; text-decoration: none; font-size: 22px; font-weight: 800; color: var(--sage-800); letter-spacing: -0.5px; }
 .logo .logo-mark { display:flex; align-items:center; flex-shrink:0; }
@@ -1779,40 +1885,170 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:12px;bor
 
 <!-- ================= HALAMAN QUIZ ================= -->
 <?php elseif ($page === 'quiz'): ?>
-  <div class="card">
-    <h2>Quiz Tersedia</h2>
-    
-    <?php 
+  <?php
     $quiz = $inKelas !== '0' ? stmt_rows($koneksi, "
-        SELECT q.id, q.judul, q.durasi_menit, k.nama_kelas, qh.skor, qh.dikerjakan_at 
-        FROM quiz q 
-        JOIN kelas k ON k.id=q.kelas_id 
-        LEFT JOIN quiz_hasil qh ON qh.quiz_id=q.id AND qh.user_id=? 
-        WHERE q.kelas_id IN ($inKelas) AND q.published_at IS NOT NULL 
-        ORDER BY q.id DESC
-    ", 'i', [$uid]) : []; 
-    ?>
-    
-    <?php if (!$quiz): ?>
-      <p class="muted">Belum ada quiz tersedia.</p>
-    <?php else: foreach($quiz as $q): 
-        $sudah_quiz = ($q['skor'] !== null);
-    ?>
-      <div style="padding:16px; border:1px solid var(--line); border-radius:14px; margin-bottom:12px; background:#FFFFFF; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
-        <div>
-          <b style="font-size:16px; color:var(--sage-900);"><?= e($q['judul']) ?></b>
-          <p class="muted" style="margin-top:4px; display:flex; align-items:center; gap:8px; flex-wrap:wrap;"><?= svg_icon('map-pin', 13, 2) ?> Kelas: <strong><?= e($q['nama_kelas']) ?></strong> &nbsp;|&nbsp; <?= svg_icon('clock', 13, 2) ?> Durasi: <strong><?= (int)$q['durasi_menit'] ?> Menit</strong></p>
+        SELECT q.id, q.judul, q.deskripsi, q.durasi_menit, q.durasi_soal, q.mode, q.acak_soal,
+               q.live_status, q.live_mulai, q.live_selesai, q.published_at,
+               k.nama_kelas, qh.skor, qh.dikerjakan_at,
+               UNIX_TIMESTAMP(q.live_mulai) AS live_mulai_ts,
+               UNIX_TIMESTAMP(q.live_selesai) AS live_selesai_ts,
+               UNIX_TIMESTAMP(NOW()) AS now_ts,
+               (SELECT COUNT(*) FROM quiz_soal qs WHERE qs.quiz_id=q.id) AS jumlah_soal
+        FROM quiz q
+        JOIN kelas k ON k.id=q.kelas_id
+        LEFT JOIN quiz_hasil qh ON qh.quiz_id=q.id AND qh.user_id=?
+        WHERE q.kelas_id IN ($inKelas) AND q.published_at IS NOT NULL
+        ORDER BY (q.mode='live' AND q.live_status='live') DESC, q.id DESC
+    ", 'i', [$uid]) : [];
+
+    $totalQuizMurid = count($quiz);
+    $totalLiveMurid = 0; $totalDoneMurid = 0; $totalSiapMurid = 0;
+    $serverNowMurid = time();
+    foreach ($quiz as $qStat) {
+        $st = quiz_live_state($qStat, (int)$qStat['now_ts']);
+        $serverNowMurid = (int)($qStat['now_ts'] ?? $serverNowMurid);
+        if ($st === 'live') $totalLiveMurid++;
+        if ($qStat['skor'] !== null) $totalDoneMurid++;
+        elseif (($qStat['mode'] ?? 'mandiri') !== 'live' || $st === 'live') $totalSiapMurid++;
+    }
+  ?>
+  <section class="mq-hero">
+    <div class="mq-hero-copy">
+      <span class="mq-hero-kicker">QUIZIZ MURID</span>
+      <h2>Uji pemahamanmu, satu soal demi satu soal.</h2>
+      <p>Quiz live akan terbuka serentak saat gurumu memulai. Perhatikan durasi per soal dan waktu keseluruhan agar semua jawaban sempat terkirim.</p>
+    </div>
+    <div class="mq-hero-stats">
+      <div><strong><?= (int)$totalQuizMurid ?></strong><span>Total quiz</span></div>
+      <div><strong><?= (int)$totalLiveMurid ?></strong><span>Live</span></div>
+      <div><strong><?= (int)$totalDoneMurid ?></strong><span>Selesai</span></div>
+    </div>
+  </section>
+
+  <div class="mq-filter" role="tablist" aria-label="Filter quiz">
+    <button type="button" class="active" data-mq-filter="semua">Semua <span><?= (int)$totalQuizMurid ?></span></button>
+    <button type="button" data-mq-filter="live">Live <span><?= (int)$totalLiveMurid ?></span></button>
+    <button type="button" data-mq-filter="tersedia">Tersedia <span><?= (int)$totalSiapMurid ?></span></button>
+    <button type="button" data-mq-filter="selesai">Selesai <span><?= (int)$totalDoneMurid ?></span></button>
+  </div>
+
+  <?php if (!$quiz): ?>
+    <div class="card"><div class="mq-empty">Belum ada quiz tersedia. Quiz akan muncul di sini setelah gurumu mempublikasikannya.</div></div>
+  <?php else: ?>
+    <div class="mq-grid" id="mqQuizGrid" data-server-now="<?= (int)$serverNowMurid ?>">
+      <?php foreach($quiz as $q):
+        $sudah = $q['skor'] !== null;
+        $modeQuiz = $q['mode'] ?? 'mandiri';
+        $state = quiz_live_state($q, (int)$q['now_ts']);
+        $isLive = $state === 'live';
+        $jumlahSoalQ = (int)$q['jumlah_soal'];
+        $sisaLive = quiz_live_sisa($q, (int)$q['now_ts']);
+        $bisaKerjakan = !$sudah && $jumlahSoalQ > 0 && ($modeQuiz !== 'live' || $isLive);
+        $filterStatus = $sudah ? 'selesai' : ($isLive ? 'live tersedia' : (($modeQuiz === 'live' && $state === 'off') ? 'menunggu' : 'tersedia'));
+      ?>
+      <article class="mq-card <?= $isLive ? 'is-live' : '' ?> <?= $sudah ? 'is-done' : '' ?>" data-mq-status="<?= $filterStatus ?>">
+        <div class="mq-card-top">
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <?php if ($isLive): ?>
+              <span class="mq-badge live"><span class="mq-live-dot"></span> LIVE</span>
+            <?php elseif ($sudah): ?>
+              <span class="mq-badge done"><?= svg_icon('check-circle', 11, 2) ?> Selesai</span>
+            <?php elseif ($modeQuiz === 'live'): ?>
+              <span class="mq-badge"><?= $state === 'ended' ? 'Live berakhir' : 'Menunggu live' ?></span>
+            <?php else: ?>
+              <span class="mq-badge"><?= svg_icon('game', 11, 2) ?> Tersedia</span>
+            <?php endif; ?>
+            <span class="mq-badge mode"><?= e(quiz_mode_label($modeQuiz)) ?></span>
+          </div>
+          <span class="mq-chip"><?= svg_icon('file-text', 11, 2) ?> <?= $jumlahSoalQ ?> soal</span>
         </div>
-        <div>
-          <?php if ($sudah_quiz): ?>
-            <span class="badge-status badge-hijau" style="font-size:14px; padding:8px 16px;"><?= svg_icon('star', 14, 2) ?> Skor: <?= (int)$q['skor'] ?> / 100</span>
+
+        <h3><?= e($q['judul']) ?></h3>
+        <?php if (!empty($q['deskripsi'])): ?><p class="mq-desc"><?= e($q['deskripsi']) ?></p><?php endif; ?>
+
+        <div class="mq-meta">
+          <span class="mq-chip"><?= svg_icon('map-pin', 11, 2) ?> <?= e($q['nama_kelas']) ?></span>
+          <span class="mq-chip"><?= svg_icon('clock', 11, 2) ?> <?= (int)$q['durasi_menit'] ?> menit</span>
+          <span class="mq-chip"><?= svg_icon('hourglass', 11, 2) ?> <?= e(quiz_format_durasi((int)($q['durasi_soal'] ?? 0))) ?>/soal</span>
+        </div>
+
+        <?php if ($isLive): ?>
+          <div class="mq-live-strip"><span><span class="mq-live-dot" style="display:inline-block;margin-right:6px"></span>Sedang berlangsung</span><span>sisa <b data-mq-countdown data-mq-deadline="<?= (int)$q['live_selesai_ts'] ?>"><?= gmdate('i:s', $sisaLive) ?></b></span></div>
+        <?php elseif ($modeQuiz === 'live' && $state === 'off'): ?>
+          <div class="mq-live-strip" style="background:var(--sage-body);border-color:var(--sage-100);color:var(--sage-600)">Menunggu gurumu memulai sesi live. Halaman ini bisa dimuat ulang nanti.</div>
+        <?php elseif ($modeQuiz === 'live' && $state === 'ended'): ?>
+          <div class="mq-live-strip" style="background:var(--sage-body);border-color:var(--sage-100);color:var(--sage-600)">Sesi live untuk quiz ini sudah berakhir.</div>
+        <?php endif; ?>
+
+        <div class="mq-card-foot">
+          <?php if ($sudah): ?>
+            <div class="mq-score">
+              <span class="mq-score-ring" style="--skor: <?= (int)$q['skor'] ?>"><b><?= (int)$q['skor'] ?></b></span>
+              <span><small>Skor kamu</small><strong><?= (int)$q['skor'] ?> / 100</strong></span>
+            </div>
+            <span class="mq-btn disabled">Sudah dikerjakan</span>
+          <?php elseif ($bisaKerjakan): ?>
+            <span style="font-size:10.5px;font-weight:700;color:var(--sage-600)"><?= $isLive ? 'Kerjakan sekarang, waktu berjalan.' : 'Bisa dikerjakan kapan saja.' ?></span>
+            <a class="mq-btn <?= $isLive ? 'live' : '' ?>" href="quiziz_murid.php?id=<?= (int)$q['id'] ?>"><?= $isLive ? 'Masuk Live' : 'Kerjakan Quiz' ?> <?= svg_icon('arrow-right', 13, 2) ?></a>
           <?php else: ?>
-            <a class="btn" href="quiziz_murid.php?id=<?= (int)$q['id'] ?>" style="padding:10px 20px; display:inline-flex; align-items:center; gap:8px;">Buka &amp; Kerjakan Quiz <?= svg_icon('arrow-right', 14, 2) ?></a>
+            <span style="font-size:10.5px;font-weight:700;color:var(--sage-600)"><?= $jumlahSoalQ < 1 ? 'Soal belum disiapkan guru.' : 'Belum bisa dikerjakan.' ?></span>
+            <span class="mq-btn disabled"><?= $modeQuiz === 'live' ? ($state === 'ended' ? 'Live berakhir' : 'Menunggu guru') : 'Belum siap' ?></span>
           <?php endif; ?>
         </div>
-      </div>
-    <?php endforeach; endif; ?>
-  </div>
+      </article>
+      <?php endforeach; ?>
+    </div>
+    <div class="card" id="mqQuizEmpty" style="display:none"><div class="mq-empty">Tidak ada quiz pada filter ini.</div></div>
+  <?php endif; ?>
+
+  <script>
+  (function(){
+    var buttons = document.querySelectorAll('[data-mq-filter]');
+    var cards = document.querySelectorAll('[data-mq-status]');
+    var empty = document.getElementById('mqQuizEmpty');
+    function applyFilter(key) {
+      var tampil = 0;
+      cards.forEach(function(card){
+        var status = ' ' + (card.getAttribute('data-mq-status') || '') + ' ';
+        var cocok = key === 'semua' || status.indexOf(' ' + key + ' ') !== -1;
+        card.style.display = cocok ? '' : 'none';
+        if (cocok) tampil++;
+      });
+      if (empty) empty.style.display = tampil === 0 ? 'block' : 'none';
+    }
+    buttons.forEach(function(btn){
+      btn.addEventListener('click', function(){
+        buttons.forEach(function(b){ b.classList.remove('active'); });
+        btn.classList.add('active');
+        applyFilter(btn.getAttribute('data-mq-filter'));
+      });
+    });
+
+    var grid = document.getElementById('mqQuizGrid');
+    var els = document.querySelectorAll('[data-mq-countdown]');
+    if (grid && els.length) {
+      var serverNow = parseInt(grid.getAttribute('data-server-now') || '0', 10);
+      var offset = serverNow > 0 ? (serverNow - Date.now() / 1000) : 0;
+      var reloaded = false;
+      function fmt(s) {
+        s = Math.max(0, Math.floor(s));
+        var m = Math.floor(s / 60), d = s % 60;
+        return (m < 10 ? '0' : '') + m + ':' + (d < 10 ? '0' : '') + d;
+      }
+      function tick() {
+        var now = Date.now() / 1000 + offset;
+        els.forEach(function(el){
+          var deadline = parseInt(el.getAttribute('data-mq-deadline') || '0', 10);
+          var sisa = deadline > 0 ? deadline - now : 0;
+          el.textContent = sisa > 0 ? fmt(sisa) : 'selesai';
+          if (sisa <= 0 && !reloaded) { reloaded = true; setTimeout(function(){ location.reload(); }, 2500); }
+        });
+      }
+      tick();
+      setInterval(tick, 1000);
+    }
+  })();
+  </script>
 
 <!-- ================= HALAMAN NOTIFIKASI ================= -->
 <?php elseif ($page === 'notif' || $page === 'notifikasi'):
