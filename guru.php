@@ -1305,6 +1305,7 @@ span.profile-avatar-lg { display: flex; align-items: center; justify-content: ce
 .lapor-panel-head h2 { margin: 0 0 5px; font-size: 20px; color: var(--sage-900); font-weight: 800; letter-spacing: -0.3px; }
 .lapor-panel-head p { margin: 0; font-size: 13px; color: var(--sage-600); font-weight: 500; }
 .lapor-count { flex-shrink: 0; font-size: 11.5px; font-weight: 800; color: var(--red-tx); background: var(--red-bg); border: 1px solid var(--red-bd); padding: 7px 13px; border-radius: 50px; }
+.lapor-panel-head > div:first-child { flex: 1 1 0%; min-width: 0; }
 
 .lapor-form { display: grid; gap: 18px; }
 .lapor-field .form-label { display: block; margin-bottom: 8px; font-size: 13px; font-weight: 700; color: var(--sage-800); }
@@ -1334,6 +1335,59 @@ span.profile-avatar-lg { display: flex; align-items: center; justify-content: ce
 .lapor-empty svg { color: var(--sage-300); margin: 0 auto 12px; }
 .lapor-empty p { margin: 0; font-size: 13.5px; }
 
+/* ================= BERANDA GURU (SELARAS LAPOR WAKA) ================= */
+.lapor-hero-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
+.lapor-hero-actions .btn-primary { background: #fff; color: var(--sage-900); box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18); }
+.lapor-hero-actions .btn-primary:hover { background: var(--nav-yellow); color: var(--sage-900); }
+.lapor-hero-ghost { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 12px 22px; border-radius: 50px; border: 1px solid rgba(255, 255, 255, 0.28); background: rgba(255, 255, 255, 0.06); color: #fff; font-size: 13.5px; font-weight: 700; text-decoration: none; transition: 0.2s; }
+.lapor-hero-ghost:hover { background: rgba(255, 255, 255, 0.14); border-color: rgba(255, 255, 255, 0.42); }
+.beranda-lapor-panels { margin-bottom: 24px; align-items: start; }
+.beranda-lapor-panels .lapor-panel { margin-bottom: 0; }
+.beranda-lapor-panels .lapor-history-item { align-items: center; }
+.beranda-lapor-panels .lapor-history-meta { margin-bottom: 0; }
+.lapor-item-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex-shrink: 0; min-height: 38px; padding: 8px 15px; border-radius: 50px; background: var(--red-tx); color: #fff; font-size: 12.5px; font-weight: 800; text-decoration: none; white-space: nowrap; box-shadow: 0 3px 10px rgba(180, 35, 24, 0.22); transition: 0.2s; }
+.lapor-item-btn:hover { background: #951d14; transform: translateY(-1px); }
+.lapor-attendance { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; flex-shrink: 0; min-width: 76px; padding: 8px 12px; border-radius: 12px; background: var(--green-bg); border: 1px solid var(--green-bd); color: var(--green-tx); text-decoration: none; transition: 0.2s; }
+.lapor-attendance:hover { background: #fff; }
+.lapor-attendance strong { font-size: 16px; font-weight: 800; line-height: 1.1; }
+.lapor-attendance span { font-size: 10px; font-weight: 800; letter-spacing: 0.4px; text-transform: uppercase; }
+.lapor-quick-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.lapor-quick-item { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 16px; border-radius: 14px; border: 1px solid var(--sage-50); background: var(--sage-body); text-decoration: none; transition: 0.2s; }
+.lapor-quick-item:hover { background: #fff; border-color: var(--sage-300); transform: translateY(-2px); box-shadow: var(--shadow-sm); }
+.lapor-quick-icon { width: 42px; height: 42px; min-width: 42px; display: flex; align-items: center; justify-content: center; border-radius: 12px; background: #fff; border: 1px solid var(--sage-100); color: var(--sage-600); }
+.lapor-quick-icon.yellow { background: var(--nav-yellow); border-color: var(--nav-yellow-dark); color: #577357; }
+.lapor-quick-icon.red { background: var(--red-bg); border-color: var(--red-bd); color: var(--red-tx); }
+.lapor-quick-text { flex: 1; min-width: 0; }
+.lapor-quick-text strong { display: block; font-size: 13.5px; font-weight: 800; color: var(--sage-900); line-height: 1.35; }
+.lapor-quick-text small { display: block; margin-top: 3px; font-size: 11.5px; font-weight: 500; color: var(--sage-600); line-height: 1.45; }
+.lapor-quick-arrow { color: var(--sage-300); flex-shrink: 0; transition: 0.2s; }
+.lapor-quick-item:hover .lapor-quick-arrow { color: var(--sage-600); transform: translateX(3px); }
+
+.lapor-fact-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.lapor-fact { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 50px; background: var(--sage-body); border: 1px solid var(--sage-50); font-size: 12px; font-weight: 700; color: var(--sage-600); }
+.lapor-fact svg { color: var(--sage-500); flex-shrink: 0; }
+.lapor-fact strong { color: var(--sage-900); font-weight: 800; }
+.lapor-history-actions { display: flex; flex-direction: column; align-items: stretch; gap: 8px; flex-shrink: 0; }
+.lapor-history-actions form { margin: 0; }
+.lapor-panel-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; flex-shrink: 0; }
+.lapor-outline-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 38px; padding: 8px 15px; border-radius: 50px; background: #fff; border: 1px solid var(--sage-100); color: var(--sage-800); font-size: 12.5px; font-weight: 800; text-decoration: none; transition: 0.2s; white-space: nowrap; }
+.lapor-outline-btn:hover { background: var(--sage-50); border-color: var(--sage-300); }
+
+/* Halaman guru memakai aksen sage, bukan merah */
+.guru-page .lapor-stat-icon.dark { background: var(--sage-600); border-color: var(--sage-600); color: #fff; }
+.guru-page .lapor-eyebrow.dark { color: var(--sage-600); }
+.guru-page .lapor-count { color: var(--sage-800); background: var(--sage-50); border-color: var(--sage-100); }
+.guru-page .lapor-history-item { border-left-color: var(--sage-500); }
+.guru-page .lapor-history-item:hover { border-left-color: var(--sage-500); }
+.guru-page .lapor-history-icon { background: var(--sage-50); color: var(--sage-600); border-color: var(--sage-100); }
+.guru-page .lapor-item-btn { background: var(--sage-600); box-shadow: 0 3px 10px rgba(109, 140, 109, 0.28); }
+.guru-page .lapor-item-btn:hover { background: var(--sage-800); }
+.guru-page .lapor-quick-icon.red { background: var(--sage-50); border-color: var(--sage-100); color: var(--sage-600); }
+.guru-page .lapor-panel { border-color: var(--sage-50); }
+.guru-page .lapor-note { background: var(--sage-50); border-color: var(--sage-100); color: var(--sage-800); }
+.guru-page .lapor-hero-actions .btn-primary { background: #fff; color: var(--sage-900); }
+.guru-page .lapor-hero-actions .btn-primary:hover { background: var(--nav-yellow); color: var(--sage-900); }
+
 @media (max-width: 768px) {
     .lapor-hero { padding: 28px 24px; }
     .lapor-hero h1 { font-size: 26px; }
@@ -1343,6 +1397,14 @@ span.profile-avatar-lg { display: flex; align-items: center; justify-content: ce
     .lapor-panel { padding: 22px; }
     .lapor-history-item { flex-direction: column; }
     .lapor-history-item form, .lapor-history-item .btn-hapus { width: 100%; }
+    .lapor-history-actions { width: 100%; flex-direction: row; flex-wrap: wrap; }
+    .lapor-history-actions > * { flex: 1 1 180px; }
+    .lapor-panel-actions { width: 100%; }
+    .lapor-panel-actions > * { flex: 1 1 150px; }
+    .lapor-hero-actions .btn-primary, .lapor-hero-ghost { width: 100%; }
+    .lapor-item-btn { width: 100%; }
+    .lapor-attendance { width: 100%; flex-direction: row; gap: 6px; }
+    .lapor-quick-grid { grid-template-columns: 1fr; }
 }
 
 /* Sub Navigation untuk Detail Kelas */
@@ -1744,7 +1806,7 @@ span.profile-avatar-lg { display: flex; align-items: center; justify-content: ce
   </nav>
 </header>
 
-<main class="container">
+<main class="container<?= $page !== 'lapor_waka' ? ' guru-page' : '' ?>">
   <?php if ($flash_msg): ?>
     <div class="alert <?= $flash_type==='error'?'error':'success' ?>">
       <?= $flash_type==='error' ? '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>' : '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>' ?>
@@ -1753,111 +1815,175 @@ span.profile-avatar-lg { display: flex; align-items: center; justify-content: ce
   <?php endif; ?>
 
   <!-- ================= HALAMAN BERANDA ================= -->
-  <?php if ($page === 'beranda'): ?>
-    <div class="beranda-hero">
-      <div>
-        <h1>Halo, <span><?= e($nama_guru) ?></span><?= svg_icon('smile', 26, 2) ?></h1>
+  <?php if ($page === 'beranda'):
+      $jumlah_tugas_menunggu = count($notif_tugas_belum_dinilai);
+      $jumlah_absen_hari = count($absen_hari_ini);
+  ?>
+    <div class="beranda-guru">
+    <div class="lapor-hero beranda-lapor-hero">
+      <div class="lapor-hero-mark"><?= svg_icon('grid', 160, 1.2) ?></div>
+      <div class="lapor-hero-top">
+        <span class="lapor-eyebrow"><?= svg_icon('home', 14, 2) ?> Dashboard Guru</span>
+        <span class="lapor-status-chip">Guru Pengajar</span>
       </div>
-      <a href="guru.php?page=kelas" class="btn-primary">Kelola Kelas</a>
-    </div>
-
-    <div class="stats-grid">
-      <div class="stat-card">
-        <div class="stat-icon"><?= svg_icon('graduation', 24, 2) ?></div>
-        <div class="stat-info">
-          <h3><?= $jml_kelas ?></h3>
-          <p>Total Kelas Aktif</p>
+      <div class="lapor-hero-content">
+        <h1>Halo, <?= e($nama_guru) ?></h1>
+        <p>Pantau kelas, tugas, absensi, dan laporan hari ini. Semua aktivitas penting tersaji ringkas dalam satu halaman.</p>
+        <div class="lapor-hero-meta">
+          <span class="lapor-meta-item"><?= svg_icon('book', 14, 2) ?> <strong><?= (int)$jml_kelas_aktif ?></strong> Kelas Aktif</span>
+          <span class="lapor-meta-item"><?= svg_icon('file', 14, 2) ?> <strong><?= (int)$jml_tugas ?></strong> Tugas</span>
+          <span class="lapor-meta-item"><?= svg_icon('calendar', 14, 2) ?> <strong><?= (int)$jml_absen ?></strong> Sesi Absensi</span>
         </div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-icon"><?= svg_icon('file', 24, 2) ?></div>
-        <div class="stat-info">
-          <h3><?= $jml_tugas ?></h3>
-          <p>Tugas Dipublikasi</p>
-        </div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-icon"><?= svg_icon('calendar', 24, 2) ?></div>
-        <div class="stat-info">
-          <h3><?= $jml_absen ?></h3>
-          <p>Sesi Absensi Dibuka</p>
+        <div class="lapor-hero-actions">
+          <a href="guru.php?page=kelas" class="btn-primary"><?= svg_icon('book', 18, 2) ?> Kelola Kelas</a>
+          <a href="guru.php?page=tugas" class="lapor-hero-ghost"><?= svg_icon('plus', 18, 2) ?> Buat Tugas</a>
         </div>
       </div>
     </div>
 
-    <div class="dashboard-panels">
+    <div class="lapor-stats">
+      <div class="lapor-stat">
+        <div class="lapor-stat-icon dark"><?= svg_icon('graduation', 22, 2) ?></div>
+        <div><h3><?= (int)$jml_kelas_aktif ?></h3><p>Kelas Aktif</p></div>
+      </div>
+      <div class="lapor-stat">
+        <div class="lapor-stat-icon"><?= svg_icon('file', 22, 2) ?></div>
+        <div><h3><?= (int)$jml_tugas ?></h3><p>Tugas Dipublikasi</p></div>
+      </div>
+      <div class="lapor-stat">
+        <div class="lapor-stat-icon green"><?= svg_icon('calendar', 22, 2) ?></div>
+        <div><h3><?= (int)$jml_absen ?></h3><p>Sesi Absensi</p></div>
+      </div>
+    </div>
+
+    <div class="dashboard-panels beranda-lapor-panels">
         <!-- Panel Tugas Belum Dinilai -->
-        <div class="panel">
-            <div class="panel-header">
-                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-                Tugas Perlu Dinilai
-                <a href="guru.php?page=notif">Lihat semua</a>
+        <div class="lapor-panel">
+            <div class="lapor-panel-head">
+                <div>
+                    <span class="lapor-eyebrow dark"><?= svg_icon('bell', 14, 2) ?> Penilaian</span>
+                    <h2>Tugas Perlu Dinilai</h2>
+                    <p>Tugas murid yang sudah dikumpulkan dan menunggu penilaian Anda.</p>
+                </div>
+                <span class="lapor-count"><?= $jumlah_tugas_menunggu ?> Tugas</span>
             </div>
 
             <?php if ($notif_error): ?>
-                <div class="empty-state"><p>Gagal memuat notifikasi tugas. Coba muat ulang halaman.</p></div>
-            <?php elseif (empty($notif_tugas_belum_dinilai)): ?>
-                <div class="empty-state"><p>Belum ada tugas baru yang perlu dinilai.</p></div>
+                <div class="lapor-empty">
+                    <?= svg_icon('alert-circle', 42, 1.5) ?>
+                    <p>Gagal memuat notifikasi tugas. Coba muat ulang halaman.</p>
+                </div>
+            <?php elseif ($jumlah_tugas_menunggu === 0): ?>
+                <div class="lapor-empty">
+                    <?= svg_icon('check-circle', 42, 1.5) ?>
+                    <p>Semua tugas sudah dinilai. Tidak ada antrean penilaian.</p>
+                </div>
             <?php else: ?>
-                <div class="panel-list">
+                <div class="lapor-history">
                     <?php foreach($notif_tugas_belum_dinilai as $nt): ?>
-                        <div class="panel-item">
-                            <div>
-                                <h4><?= e($nt['nama_murid'] ?? 'Siswa Tidak Diketahui') ?></h4>
-                                <p><?= e($nt['judul_tugas']) ?> di <?= e($nt['nama_kelas']) ?></p>
+                        <article class="lapor-history-item">
+                            <div class="lapor-history-main">
+                                <h3 class="lapor-history-title">
+                                    <span class="lapor-history-icon"><?= svg_icon('user', 17, 2) ?></span>
+                                    <?= e($nt['nama_murid'] ?? 'Siswa Tidak Diketahui') ?>
+                                </h3>
+                                <div class="lapor-history-meta">
+                                    <span class="lapor-cat"><?= e($nt['nama_kelas']) ?></span>
+                                    <span class="lapor-history-date"><?= svg_icon('file', 13, 2) ?> <?= e($nt['judul_tugas']) ?></span>
+                                </div>
                             </div>
-                            <a href="guru.php?page=detail_kelas&id=<?= (int)$nt['kelas_id'] ?>&tab=tugas" class="btn-primary">Beri Nilai</a>
-                        </div>
+                            <a href="guru.php?page=detail_kelas&id=<?= (int)$nt['kelas_id'] ?>&tab=tugas" class="lapor-item-btn">
+                                Beri Nilai <?= svg_icon('arrow-right', 14, 2) ?>
+                            </a>
+                        </article>
                     <?php endforeach; ?>
                 </div>
             <?php endif; ?>
         </div>
 
         <!-- Panel Pantauan Absensi Hari Ini -->
-        <div class="panel">
-            <div class="panel-header">
-                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-                Absensi Murid Hari Ini
+        <div class="lapor-panel">
+            <div class="lapor-panel-head">
+                <div>
+                    <span class="lapor-eyebrow dark"><?= svg_icon('calendar', 14, 2) ?> Pantauan</span>
+                    <h2>Absensi Murid Hari Ini</h2>
+                    <p>Sesi absensi yang dijadwalkan hari ini beserta jumlah kehadiran.</p>
+                </div>
+                <span class="lapor-count"><?= $jumlah_absen_hari ?> Sesi</span>
             </div>
-            <?php if (empty($absen_hari_ini)): ?>
-                <div class="empty-state" style="padding: 20px;"><p>Tidak ada sesi absensi untuk hari ini.</p></div>
+            <?php if ($jumlah_absen_hari === 0): ?>
+                <div class="lapor-empty">
+                    <?= svg_icon('inbox', 42, 1.5) ?>
+                    <p>Tidak ada sesi absensi untuk hari ini.</p>
+                </div>
             <?php else: ?>
-                <div class="panel-list">
+                <div class="lapor-history">
                     <?php foreach($absen_hari_ini as $ah): ?>
-                        <div class="panel-item">
-                            <div>
-                                <h4><?= e($ah['judul_absensi']) ?></h4>
-                                <p style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">Kelas: <?= e($ah['nama_kelas']) ?> &nbsp;|&nbsp; <?= svg_icon('clock', 14, 2) ?> <?= substr($ah['jam_mulai'],0,5) ?> - <?= substr($ah['jam_selesai'],0,5) ?></p>
+                        <article class="lapor-history-item">
+                            <div class="lapor-history-main">
+                                <h3 class="lapor-history-title">
+                                    <span class="lapor-history-icon"><?= svg_icon('calendar', 17, 2) ?></span>
+                                    <?= e($ah['judul_absensi']) ?>
+                                </h3>
+                                <div class="lapor-history-meta">
+                                    <span class="lapor-cat"><?= e($ah['nama_kelas']) ?></span>
+                                    <span class="lapor-history-date"><?= svg_icon('clock', 13, 2) ?> <?= substr($ah['jam_mulai'],0,5) ?> - <?= substr($ah['jam_selesai'],0,5) ?> WIB</span>
+                                </div>
                             </div>
-                            <div style="text-align: right;">
-                                <span style="font-weight: 800; font-size: 16px; color: var(--sage-800);"><?= (int)$ah['total_hadir'] ?> / <?= (int)$ah['total_murid'] ?></span>
-                                <p>Hadir</p>
-                            </div>
-                        </div>
+                            <a href="guru.php?page=absensi&detail=<?= (int)$ah['id'] ?>" class="lapor-attendance" title="Lihat detail absensi">
+                                <strong><?= (int)$ah['total_hadir'] ?>/<?= (int)$ah['total_murid'] ?></strong>
+                                <span>Hadir</span>
+                            </a>
+                        </article>
                     <?php endforeach; ?>
                 </div>
             <?php endif; ?>
         </div>
     </div>
 
-    <h3 class="section-title">Akses Pintar</h3>
-    <div class="quick-actions">
-      <a href="guru.php?page=kelas" class="quick-btn">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
-        Daftar Kelas & Nilai
-      </a>
-      <a href="guru.php?page=absensi" class="quick-btn">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-        Buka Sesi Absensi
-      </a>
-      <a href="guru.php?page=tugas" class="quick-btn">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-        Buat & Unggah Tugas
-      </a>
-      <a href="guru.php?page=lapor_waka" class="quick-btn">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
-        Pusat Lapor Waka
-      </a>
+    <div class="lapor-panel">
+        <div class="lapor-panel-head">
+            <div>
+                <span class="lapor-eyebrow dark"><?= svg_icon('grid', 14, 2) ?> Navigasi</span>
+                <h2>Akses Cepat</h2>
+                <p>Buka halaman yang paling sering dipakai tanpa mencari menu.</p>
+            </div>
+        </div>
+        <div class="lapor-quick-grid">
+            <a href="guru.php?page=kelas" class="lapor-quick-item">
+                <span class="lapor-quick-icon"><?= svg_icon('book', 20, 2) ?></span>
+                <span class="lapor-quick-text">
+                    <strong>Daftar Kelas &amp; Nilai</strong>
+                    <small>Kelola kelas, anggota, dan nilai murid.</small>
+                </span>
+                <span class="lapor-quick-arrow"><?= svg_icon('arrow-right', 17, 2) ?></span>
+            </a>
+            <a href="guru.php?page=absensi" class="lapor-quick-item">
+                <span class="lapor-quick-icon yellow"><?= svg_icon('calendar', 20, 2) ?></span>
+                <span class="lapor-quick-text">
+                    <strong>Buka Sesi Absensi</strong>
+                    <small>Buka sesi baru dan pantau kehadiran.</small>
+                </span>
+                <span class="lapor-quick-arrow"><?= svg_icon('arrow-right', 17, 2) ?></span>
+            </a>
+            <a href="guru.php?page=tugas" class="lapor-quick-item">
+                <span class="lapor-quick-icon"><?= svg_icon('file', 20, 2) ?></span>
+                <span class="lapor-quick-text">
+                    <strong>Buat &amp; Unggah Tugas</strong>
+                    <small>Publikasikan tugas dan bahan belajar.</small>
+                </span>
+                <span class="lapor-quick-arrow"><?= svg_icon('arrow-right', 17, 2) ?></span>
+            </a>
+            <a href="guru.php?page=lapor_waka" class="lapor-quick-item">
+                <span class="lapor-quick-icon red"><?= svg_icon('flag', 20, 2) ?></span>
+                <span class="lapor-quick-text">
+                    <strong>Pusat Lapor Waka</strong>
+                    <small>Kirim laporan masalah atau keluhan pribadi.</small>
+                </span>
+                <span class="lapor-quick-arrow"><?= svg_icon('arrow-right', 17, 2) ?></span>
+            </a>
+        </div>
+    </div>
     </div>
 
   <!-- ================= HALAMAN NOTIFIKASI & PENGUMUMAN ================= -->
@@ -2017,14 +2143,56 @@ span.profile-avatar-lg { display: flex; align-items: center; justify-content: ce
 
   <!-- ================= HALAMAN KELAS ================= -->
   <?php elseif ($page === 'kelas'): ?>
-    <div class="card-manage class-create">
-      <div class="class-create-head">
+    <div class="lapor-hero">
+      <div class="lapor-hero-mark"><?= svg_icon('book', 160, 1.2) ?></div>
+      <div class="lapor-hero-top">
+        <span class="lapor-eyebrow"><?= svg_icon('book', 14, 2) ?> Ruang Kelas</span>
+        <span class="lapor-status-chip">Manajemen Kelas</span>
+      </div>
+      <div class="lapor-hero-content">
+        <h1>Kelas &amp; Nilai</h1>
+        <p>Kelola semua kelas yang Anda ampu, bagikan kode undangan, dan pantau anggota kelas dalam satu tempat.</p>
+        <div class="lapor-hero-meta">
+          <span class="lapor-meta-item"><?= svg_icon('book', 14, 2) ?> <strong><?= (int)$jml_kelas ?></strong> Kelas</span>
+          <span class="lapor-meta-item"><?= svg_icon('check-circle', 14, 2) ?> <strong><?= (int)$jml_kelas_aktif ?></strong> Aktif</span>
+          <span class="lapor-meta-item"><?= svg_icon('hourglass', 14, 2) ?> <strong><?= (int)$jml_pending_kelas ?></strong> Izin Menunggu</span>
+        </div>
+        <div class="lapor-hero-actions">
+          <a href="#form-kelas-baru" onclick="document.getElementById('namaKelasBaru')?.focus();" class="btn-primary"><?= svg_icon('plus', 18, 2) ?> Buat Kelas Baru</a>
+          <a href="guru.php?page=absensi" class="lapor-hero-ghost"><?= svg_icon('calendar', 18, 2) ?> Kelola Absensi</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="lapor-stats">
+      <div class="lapor-stat">
+        <div class="lapor-stat-icon dark"><?= svg_icon('book', 22, 2) ?></div>
+        <div><h3><?= (int)$jml_kelas ?></h3><p>Semua Kelas</p></div>
+      </div>
+      <div class="lapor-stat">
+        <div class="lapor-stat-icon"><?= svg_icon('check-circle', 22, 2) ?></div>
+        <div><h3><?= (int)$jml_kelas_aktif ?></h3><p>Kelas Aktif</p></div>
+      </div>
+      <div class="lapor-stat">
+        <div class="lapor-stat-icon green"><?= svg_icon('inbox', 22, 2) ?></div>
+        <div><h3><?= (int)$jml_kelas_arsip ?></h3><p>Diarsipkan</p></div>
+      </div>
+      <div class="lapor-stat">
+        <div class="lapor-stat-icon"><?= svg_icon('hourglass', 22, 2) ?></div>
+        <div><h3><?= (int)$jml_pending_kelas ?></h3><p>Izin Menunggu</p></div>
+      </div>
+    </div>
+
+    <div class="lapor-panel class-create" id="form-kelas-baru">
+      <div class="lapor-panel-head">
         <div>
-          <h2>Manajemen Kelas</h2>
+          <span class="lapor-eyebrow dark"><?= svg_icon('plus', 14, 2) ?> Kelas Baru</span>
+          <h2>Buat Kelas Baru</h2>
+          <p>Buat ruang kelas terlebih dahulu, lalu bagikan kode undangan ke murid.</p>
         </div>
         <button type="submit" form="form-tambah-kelas" class="btn-primary">
           <?= svg_icon('plus', 18, 2.5) ?>
-          Buat Kelas Baru
+          Simpan Kelas
         </button>
       </div>
       <form id="form-tambah-kelas" action="guru.php?page=kelas" method="POST">
@@ -2041,21 +2209,6 @@ span.profile-avatar-lg { display: flex; align-items: center; justify-content: ce
         <h2>Undangan Masuk Kelas</h2>
       </div>
       <span class="invite-count"><strong><?= $jml_pending_kelas ?></strong> Izin Menunggu</span>
-    </div>
-
-    <div class="notice-summary" role="group" aria-label="Ringkasan Kelas Guru">
-      <div class="notice-summary-item">
-        <span>Semua Kelas</span>
-        <strong><?= $jml_kelas ?></strong>
-      </div>
-      <div class="notice-summary-item">
-        <span>Kelas Aktif</span>
-        <strong><?= $jml_kelas_aktif ?></strong>
-      </div>
-      <div class="notice-summary-item">
-        <span>Kelas Diarsipkan</span>
-        <strong><?= $jml_kelas_arsip ?></strong>
-      </div>
     </div>
 
     <div class="notice-toolbar" role="group" aria-label="Filter Kelas Guru">
@@ -2085,15 +2238,20 @@ span.profile-avatar-lg { display: flex; align-items: center; justify-content: ce
       </div>
     </div>
 
-    <div class="notice-list-head">
-      <h3>Daftar Kelas</h3>
-      <p>Menampilkan <strong id="kelasShown"><?= $jml_kelas ?></strong> Dari <?= $jml_kelas ?> Kelas</p>
-    </div>
+    <div class="lapor-panel">
+      <div class="lapor-panel-head">
+        <div>
+          <span class="lapor-eyebrow dark"><?= svg_icon('list', 14, 2) ?> Daftar</span>
+          <h2>Daftar Kelas</h2>
+          <p>Menampilkan <strong id="kelasShown"><?= $jml_kelas ?></strong> dari <?= $jml_kelas ?> kelas.</p>
+        </div>
+        <span class="lapor-count"><?= $jml_kelas ?> Kelas</span>
+      </div>
 
     <?php if (empty($list_kelas)): ?>
-      <div class="empty-state">
-        <?= svg_icon('book', 56, 1.5) ?>
-        <p>Belum Ada Kelas. Buat Kelas Pertama Memakai Kolom Di Atas.</p>
+      <div class="lapor-empty">
+        <?= svg_icon('book', 42, 1.5) ?>
+        <p>Belum ada kelas. Buat kelas pertama memakai form di atas.</p>
       </div>
     <?php else: ?>
       <div class="class-grid" id="kelasList">
@@ -2191,6 +2349,7 @@ span.profile-avatar-lg { display: flex; align-items: center; justify-content: ce
         </div>
       </div>
     <?php endif; ?>
+    </div>
 
     <div class="modal-overlay" id="qrModal" role="dialog" aria-modal="true" aria-labelledby="qrModalTitle" aria-hidden="true">
       <div class="modal-content">
@@ -3212,11 +3371,23 @@ span.profile-avatar-lg { display: flex; align-items: center; justify-content: ce
         <?php if (!$sesi_det): ?>
             <div class="empty-state"><p>Sesi absensi tidak ditemukan atau Anda tidak memiliki akses.</p></div>
         <?php else: ?>
-            <div class="beranda-hero" style="background: radial-gradient(circle at 85% 20%, rgba(242, 231, 181, 0.25) 0%, transparent 50%), var(--sage-900); padding: 32px 36px; margin-bottom: 28px;">
-                <div>
-                    <a href="guru.php?page=absensi" style="display:inline-flex; align-items:center; gap:6px; color:var(--nav-yellow); text-decoration:none; font-weight:700; font-size:13px; margin-bottom:10px;"><?= svg_icon('arrow-left', 14, 2) ?> Kembali ke Sesi Absensi</a>
-                    <h1 style="font-size:24px; margin-bottom:6px; color:#fff;"><?= e($sesi_det['judul_absensi']) ?></h1>
-                    <p style="color:#D1E0D1; font-size:13.5px;">Kelas: <strong style="color:#fff;"><?= e($sesi_det['nama_kelas']) ?></strong> &nbsp;|&nbsp; Tanggal: <strong style="color:#fff;"><?= date('d M Y', strtotime($sesi_det['tanggal'])) ?></strong> &nbsp;|&nbsp; Jam: <strong style="color:var(--nav-yellow);"><?= substr($sesi_det['jam_mulai'],0,5) ?> - <?= substr($sesi_det['jam_selesai'],0,5) ?> WIB</strong></p>
+            <div class="lapor-hero">
+                <div class="lapor-hero-mark"><?= svg_icon('calendar', 160, 1.2) ?></div>
+                <div class="lapor-hero-top">
+                    <span class="lapor-eyebrow"><?= svg_icon('calendar', 14, 2) ?> Monitoring Kehadiran</span>
+                    <span class="lapor-status-chip">Read-Only</span>
+                </div>
+                <div class="lapor-hero-content">
+                    <h1><?= e($sesi_det['judul_absensi']) ?></h1>
+                    <p>Pantau kehadiran murid pada sesi ini. Status dikunci otomatis oleh sistem sesuai batas waktu absensi.</p>
+                    <div class="lapor-hero-meta">
+                        <span class="lapor-meta-item"><?= svg_icon('book', 14, 2) ?> <strong><?= e($sesi_det['nama_kelas']) ?></strong></span>
+                        <span class="lapor-meta-item"><?= svg_icon('calendar', 14, 2) ?> <strong><?= date('d M Y', strtotime($sesi_det['tanggal'])) ?></strong></span>
+                        <span class="lapor-meta-item"><?= svg_icon('clock', 14, 2) ?> <strong><?= substr($sesi_det['jam_mulai'],0,5) ?> - <?= substr($sesi_det['jam_selesai'],0,5) ?> WIB</strong></span>
+                    </div>
+                    <div class="lapor-hero-actions">
+                        <a href="guru.php?page=absensi" class="lapor-hero-ghost"><?= svg_icon('arrow-left', 16, 2) ?> Kembali ke Sesi Absensi</a>
+                    </div>
                 </div>
             </div>
 
@@ -3254,18 +3425,37 @@ span.profile-avatar-lg { display: flex; align-items: center; justify-content: ce
             }
             ?>
 
-            <div style="display:flex; gap:12px; flex-wrap:wrap; margin-bottom:24px;">
-                <span class="badge-status badge-hijau" style="font-size:13px; padding:8px 16px;">Hadir: <?= $rekap_st['hadir'] ?></span>
-                <span class="badge-status badge-kuning" style="font-size:13px; padding:8px 16px;">Izin: <?= $rekap_st['izin'] ?></span>
-                <span class="badge-status badge-biru" style="font-size:13px; padding:8px 16px;">Sakit: <?= $rekap_st['sakit'] ?></span>
-                <span class="badge-status badge-merah" style="font-size:13px; padding:8px 16px;">Alpa: <?= $rekap_st['alpa'] ?></span>
-                <span class="badge-status badge-abu" style="font-size:13px; padding:8px 16px;">Belum Absen: <?= $rekap_st['belum_absen'] ?></span>
+            <div class="lapor-stats">
+                <div class="lapor-stat">
+                    <div class="lapor-stat-icon green"><?= svg_icon('check-circle', 22, 2) ?></div>
+                    <div><h3><?= $rekap_st['hadir'] ?></h3><p>Hadir</p></div>
+                </div>
+                <div class="lapor-stat">
+                    <div class="lapor-stat-icon"><?= svg_icon('clock', 22, 2) ?></div>
+                    <div><h3><?= $rekap_st['izin'] ?></h3><p>Izin</p></div>
+                </div>
+                <div class="lapor-stat">
+                    <div class="lapor-stat-icon"><?= svg_icon('activity', 22, 2) ?></div>
+                    <div><h3><?= $rekap_st['sakit'] ?></h3><p>Sakit</p></div>
+                </div>
+                <div class="lapor-stat">
+                    <div class="lapor-stat-icon dark"><?= svg_icon('x-circle', 22, 2) ?></div>
+                    <div><h3><?= $rekap_st['alpa'] ?></h3><p>Alpa</p></div>
+                </div>
+                <div class="lapor-stat">
+                    <div class="lapor-stat-icon"><?= svg_icon('hourglass', 22, 2) ?></div>
+                    <div><h3><?= $rekap_st['belum_absen'] ?></h3><p>Belum Absen</p></div>
+                </div>
             </div>
 
-            <div class="task-section-box">
-                <div class="task-section-header">
-                    <h3 style="font-size:16px; font-weight:800; color:var(--sage-900);">Status Kehadiran Murid (Monitoring Read-Only)</h3>
-                    <span style="font-size:12px; color:var(--sage-600); font-weight:600; display:inline-flex; align-items:center; gap:6px;"><?= svg_icon('lock', 14, 2) ?> Guru tidak mengedit absen secara manual. Sistem mengunci otomatis sesuai batas waktu.</span>
+            <div class="lapor-panel">
+                <div class="lapor-panel-head">
+                    <div>
+                        <span class="lapor-eyebrow dark"><?= svg_icon('users', 14, 2) ?> Daftar Murid</span>
+                        <h2>Status Kehadiran Murid</h2>
+                        <p>Monitoring read-only. Guru tidak mengedit absen secara manual karena sistem mengunci otomatis sesuai batas waktu.</p>
+                    </div>
+                    <span class="lapor-count"><?= count($list_m_absen) ?> Murid</span>
                 </div>
                 <ul class="student-row-list">
                     <?php if(empty($list_m_absen)): ?>
@@ -3319,50 +3509,56 @@ span.profile-avatar-lg { display: flex; align-items: center; justify-content: ce
         }
         ?>
 
-        <div class="beranda-hero">
-          <div>
-            <h1>Kelola <span>Absensi Siswa</span> <?= svg_icon('calendar', 26, 2) ?></h1>
+        <div class="lapor-hero">
+          <div class="lapor-hero-mark"><?= svg_icon('calendar', 160, 1.2) ?></div>
+          <div class="lapor-hero-top">
+            <span class="lapor-eyebrow"><?= svg_icon('calendar', 14, 2) ?> Kehadiran Kelas</span>
+            <span class="lapor-status-chip">Sesi Absensi</span>
           </div>
-          <a href="#form-absen-section" onclick="document.querySelector('[name=judul_absensi]')?.focus();" class="btn-primary" style="background: #fff; color: var(--sage-900);">
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
-            Buka Sesi Baru
-          </a>
-        </div>
-
-        <div class="stats-grid">
-          <div class="stat-card">
-            <div class="stat-icon"><?= svg_icon('calendar', 24, 2) ?></div>
-            <div class="stat-info">
-              <h3><?= count($list_absen_sesi) ?></h3>
-              <p>Total Sesi Absensi</p>
+          <div class="lapor-hero-content">
+            <h1>Kelola Absensi Siswa</h1>
+            <p>Buka sesi absensi berbasis waktu, pantau kehadiran murid secara real-time, dan biarkan sistem mengunci status secara otomatis.</p>
+            <div class="lapor-hero-meta">
+              <span class="lapor-meta-item"><?= svg_icon('calendar', 14, 2) ?> <strong><?= count($list_absen_sesi) ?></strong> Total Sesi</span>
+              <span class="lapor-meta-item"><?= svg_icon('clock', 14, 2) ?> <strong><?= $sesi_hari_ini_count ?></strong> Hari Ini</span>
+              <span class="lapor-meta-item"><?= svg_icon('check-circle', 14, 2) ?> <strong><?= $sesi_aktif_count ?></strong> Berlangsung</span>
             </div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-icon" style="background: var(--sage-50); color: var(--sage-800);"><?= svg_icon('clock', 24, 2) ?></div>
-            <div class="stat-info">
-              <h3><?= $sesi_hari_ini_count ?></h3>
-              <p>Sesi Hari Ini</p>
-            </div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-icon" style="background: #E8F0E8; color: #2F402F;"><?= svg_icon('check-circle', 24, 2) ?></div>
-            <div class="stat-info">
-              <h3><?= $sesi_aktif_count ?></h3>
-              <p>Sesi Sedang Berlangsung</p>
-            </div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-icon" style="background: var(--nav-yellow); color: var(--sage-800);"><?= svg_icon('lock', 24, 2) ?></div>
-            <div class="stat-info">
-              <h3>Auto-Alpha</h3>
-              <p>Sistem Kunci Otomatis</p>
+            <div class="lapor-hero-actions">
+              <a href="#form-absen-section" onclick="document.querySelector('[name=judul_absensi]')?.focus();" class="btn-primary"><?= svg_icon('plus', 18, 2) ?> Buka Sesi Baru</a>
+              <a href="guru.php?page=rekap_absensi" class="lapor-hero-ghost"><?= svg_icon('file-text', 18, 2) ?> Lihat Rekap</a>
             </div>
           </div>
         </div>
 
-        <div class="card-manage" id="form-absen-section">
-          <h2>Buka Sesi Absensi Berbasis Waktu</h2>
-          <form action="guru.php?page=absensi" method="POST" style="margin-top: 24px;">
+        <div class="lapor-stats">
+          <div class="lapor-stat">
+            <div class="lapor-stat-icon dark"><?= svg_icon('calendar', 22, 2) ?></div>
+            <div><h3><?= count($list_absen_sesi) ?></h3><p>Total Sesi Absensi</p></div>
+          </div>
+          <div class="lapor-stat">
+            <div class="lapor-stat-icon"><?= svg_icon('clock', 22, 2) ?></div>
+            <div><h3><?= $sesi_hari_ini_count ?></h3><p>Sesi Hari Ini</p></div>
+          </div>
+          <div class="lapor-stat">
+            <div class="lapor-stat-icon green"><?= svg_icon('check-circle', 22, 2) ?></div>
+            <div><h3><?= $sesi_aktif_count ?></h3><p>Sedang Berlangsung</p></div>
+          </div>
+          <div class="lapor-stat">
+            <div class="lapor-stat-icon"><?= svg_icon('lock', 22, 2) ?></div>
+            <div><h3>Auto</h3><p>Alpha Terkunci Otomatis</p></div>
+          </div>
+        </div>
+
+        <div class="lapor-panel" id="form-absen-section">
+          <div class="lapor-panel-head">
+            <div>
+              <span class="lapor-eyebrow dark"><?= svg_icon('plus', 14, 2) ?> Sesi Baru</span>
+              <h2>Buka Sesi Absensi Berbasis Waktu</h2>
+              <p>Tentukan kelas, tanggal, dan rentang jam. Murid hanya bisa absen selama sesi berlangsung.</p>
+            </div>
+            <span class="lapor-count"><?= count($list_kelas) ?> Kelas Tersedia</span>
+          </div>
+          <form action="guru.php?page=absensi" method="POST" style="margin-top: 4px;">
             <input type="hidden" name="aksi" value="buat_absen">
             <div class="form-grid">
               <div>
@@ -3399,47 +3595,64 @@ span.profile-avatar-lg { display: flex; align-items: center; justify-content: ce
           </form>
         </div>
 
-        <h3 class="section-title">Riwayat Sesi Absensi Aktif (<?= count($list_absen_sesi) ?>)</h3>
-        
+        <div class="lapor-panel">
+          <div class="lapor-panel-head">
+            <div>
+              <span class="lapor-eyebrow dark"><?= svg_icon('clock', 14, 2) ?> Riwayat</span>
+              <h2>Riwayat Sesi Absensi</h2>
+              <p>Semua sesi absensi yang pernah Anda buka beserta status dan rekap kehadirannya.</p>
+            </div>
+            <span class="lapor-count"><?= count($list_absen_sesi) ?> Sesi</span>
+          </div>
+
         <?php if(empty($list_absen_sesi)): ?>
-          <div class="empty-state"><p>Belum ada sesi absensi yang dibuka.</p></div>
+          <div class="lapor-empty">
+            <?= svg_icon('calendar', 42, 1.5) ?>
+            <p>Belum ada sesi absensi yang dibuka.</p>
+          </div>
         <?php else: ?>
-          <div class="class-grid">
+          <div class="lapor-history">
             <?php foreach ($list_absen_sesi as $ab): 
               $is_today = ($ab['tanggal'] === $tgl_hari_ini);
               $is_active = ($is_today && $now_time >= $ab['jam_mulai'] && $now_time <= $ab['jam_selesai']);
               $is_expired = ($ab['tanggal'] < $tgl_hari_ini || ($is_today && $now_time > $ab['jam_selesai']));
             ?>
-            <div class="class-card">
-              <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; margin-bottom:12px;">
-                <h4 style="font-size:16px; font-weight:800; color:var(--sage-800); line-height:1.3;"><?= e($ab['judul_absensi']) ?></h4>
-                <?php if ($is_active): ?>
-                  <span class="badge-status badge-hijau" style="font-size:10.5px; padding:2px 8px; flex-shrink:0;">SEDANG BERLANGSUNG</span>
-                <?php elseif ($is_expired): ?>
-                  <span class="badge-status badge-abu" style="font-size:10.5px; padding:2px 8px; flex-shrink:0;">SELESAI / TERKUNCI</span>
-                <?php else: ?>
-                  <span class="badge-status badge-kuning" style="font-size:10.5px; padding:2px 8px; flex-shrink:0;">BELUM DIMULAI</span>
-                <?php endif; ?>
+            <article class="lapor-history-item">
+              <div class="lapor-history-main">
+                <h3 class="lapor-history-title">
+                  <span class="lapor-history-icon"><?= svg_icon('calendar', 17, 2) ?></span>
+                  <?= e($ab['judul_absensi']) ?>
+                </h3>
+                <div class="lapor-fact-row">
+                  <span class="lapor-fact"><?= svg_icon('book', 13, 2) ?> <?= e($ab['nama_kelas']) ?></span>
+                  <span class="lapor-fact"><?= svg_icon('calendar', 13, 2) ?> <?= date('d M Y', strtotime($ab['tanggal'])) ?></span>
+                  <span class="lapor-fact"><?= svg_icon('clock', 13, 2) ?> <?= substr($ab['jam_mulai'],0,5) ?> - <?= substr($ab['jam_selesai'],0,5) ?> WIB</span>
+                  <span class="lapor-fact"><?= svg_icon('users', 13, 2) ?> Hadir <strong><?= (int)$ab['total_hadir'] ?>/<?= (int)$ab['total_murid'] ?></strong></span>
+                  <?php if ($is_active): ?>
+                    <span class="badge-status badge-hijau">Sedang Berlangsung</span>
+                  <?php elseif ($is_expired): ?>
+                    <span class="badge-status badge-abu">Selesai / Terkunci</span>
+                  <?php else: ?>
+                    <span class="badge-status badge-kuning">Belum Dimulai</span>
+                  <?php endif; ?>
+                </div>
               </div>
 
-              <p style="display:flex; align-items:center; gap:6px; font-size:13.5px; color:var(--sage-600); font-weight:600; margin-bottom:4px;"><?= svg_icon('map-pin', 14, 2) ?> Kelas: <?= e($ab['nama_kelas']) ?></p>
-              <p style="display:flex; align-items:center; gap:6px; font-size:13px; color:var(--sage-600); font-weight:600; margin-bottom:4px;"><?= svg_icon('calendar', 14, 2) ?> Tanggal: <?= date('d M Y', strtotime($ab['tanggal'])) ?></p>
-              <p style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; font-size:13px; color:var(--sage-600); font-weight:600; margin-bottom:20px;"><?= svg_icon('clock', 14, 2) ?> Jam: <?= substr($ab['jam_mulai'],0,5) ?> - <?= substr($ab['jam_selesai'],0,5) ?> WIB &nbsp;|&nbsp; <?= svg_icon('users', 14, 2) ?> Hadir: <strong><?= (int)$ab['total_hadir'] ?>/<?= (int)$ab['total_murid'] ?></strong></p>
-              
-              <div style="display:flex; flex-direction:column; gap:8px; margin-top:auto;">
-                  <a href="guru.php?page=absensi&detail=<?= (int)$ab['id'] ?>" class="btn-primary" style="font-size:12px; padding:10px 14px; text-decoration:none;">
-                      <?= svg_icon('search', 15, 2) ?> Pantau Kehadiran (Read-Only)
-                  </a>
-                  <form method="POST" onsubmit="return confirm('Apakah Anda yakin ingin menghapus sesi absensi ini?')">
-                    <input type="hidden" name="aksi" value="hapus_absen">
-                    <input type="hidden" name="absen_id" value="<?= (int)$ab['id'] ?>">
-                    <button type="submit" class="btn-hapus" style="width:100%;">Hapus Sesi Absensi</button>
-                  </form>
+              <div class="lapor-history-actions">
+                <a href="guru.php?page=absensi&detail=<?= (int)$ab['id'] ?>" class="lapor-item-btn">
+                  <?= svg_icon('search', 15, 2) ?> Pantau Kehadiran
+                </a>
+                <form method="POST" onsubmit="return confirm('Apakah Anda yakin ingin menghapus sesi absensi ini?')">
+                  <input type="hidden" name="aksi" value="hapus_absen">
+                  <input type="hidden" name="absen_id" value="<?= (int)$ab['id'] ?>">
+                  <button type="submit" class="btn-hapus"><?= svg_icon('trash', 14, 2) ?> Hapus Sesi</button>
+                </form>
               </div>
-            </div>
+            </article>
             <?php endforeach; ?>
           </div>
         <?php endif; ?>
+        </div>
     <?php endif; ?>
 
   <!-- ================= HALAMAN REKAP ABSENSI (DESAIN DISESUAIKAN) ================= -->
@@ -3462,51 +3675,57 @@ span.profile-avatar-lg { display: flex; align-items: center; justify-content: ce
       $avg_persen_rekap = $total_murid_rekap > 0 ? round($total_persen_rekap / $total_murid_rekap, 1) : 0;
     ?>
 
-    <div class="beranda-hero">
-      <div>
-        <h1>Rekap <span>Kehadiran Siswa</span> <?= svg_icon('file-text', 26, 2) ?></h1>
+    <div class="lapor-hero">
+      <div class="lapor-hero-mark"><?= svg_icon('file-text', 160, 1.2) ?></div>
+      <div class="lapor-hero-top">
+        <span class="lapor-eyebrow"><?= svg_icon('file-text', 14, 2) ?> Laporan Kehadiran</span>
+        <span class="lapor-status-chip">Rekap Absensi</span>
       </div>
-      <a href="#form-filter-rekap" onclick="document.querySelector('[name=kelas_id]')?.focus();" class="btn-primary" style="background: #fff; color: var(--sage-900);">
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
-        Filter Rekap
-      </a>
-    </div>
-
-    <div class="stats-grid">
-      <div class="stat-card">
-        <div class="stat-icon"><?= svg_icon('calendar', 24, 2) ?></div>
-        <div class="stat-info">
-          <h3><?= (int)$jumlah_sesi_rekap ?></h3>
-          <p>Total Sesi Rekap</p>
+      <div class="lapor-hero-content">
+        <h1>Rekap Kehadiran Siswa</h1>
+        <p>Lihat ringkasan kehadiran per kelas dalam periode mingguan atau bulanan, lalu ekspor datanya untuk arsip dan evaluasi.</p>
+        <div class="lapor-hero-meta">
+          <span class="lapor-meta-item"><?= svg_icon('calendar', 14, 2) ?> <strong><?= (int)$jumlah_sesi_rekap ?></strong> Sesi</span>
+          <span class="lapor-meta-item"><?= svg_icon('users', 14, 2) ?> <strong><?= $total_murid_rekap ?></strong> Murid</span>
+          <span class="lapor-meta-item"><?= svg_icon('activity', 14, 2) ?> <strong><?= $avg_persen_rekap ?>%</strong> Rata-rata Hadir</span>
         </div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-icon" style="background: var(--sage-50); color: var(--sage-800);"><?= svg_icon('users', 24, 2) ?></div>
-        <div class="stat-info">
-          <h3><?= $total_murid_rekap ?></h3>
-          <p>Siswa Di-rekap</p>
-        </div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-icon" style="background: #E8F0E8; color: #2F402F;"><?= svg_icon('activity', 24, 2) ?></div>
-        <div class="stat-info">
-          <h3><?= $avg_persen_rekap ?>%</h3>
-          <p>Rata-rata Hadir Kelas</p>
-        </div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-icon" style="background: var(--nav-yellow); color: var(--sage-800);"><?= svg_icon('clock', 24, 2) ?></div>
-        <div class="stat-info">
-          <h3><?= ucfirst($periode_rekap) ?></h3>
-          <p>Periode Waktu</p>
+        <div class="lapor-hero-actions">
+          <a href="#form-filter-rekap" onclick="document.querySelector('[name=kelas_id]')?.focus();" class="btn-primary"><?= svg_icon('search', 18, 2) ?> Filter Rekap</a>
+          <a href="guru.php?page=absensi" class="lapor-hero-ghost"><?= svg_icon('calendar', 18, 2) ?> Sesi Absensi</a>
         </div>
       </div>
     </div>
 
-    <div class="card-manage" id="form-filter-rekap">
-      <h2>Filter Data &amp; Periode Rekap Absensi</h2>
+    <div class="lapor-stats">
+      <div class="lapor-stat">
+        <div class="lapor-stat-icon dark"><?= svg_icon('calendar', 22, 2) ?></div>
+        <div><h3><?= (int)$jumlah_sesi_rekap ?></h3><p>Total Sesi Rekap</p></div>
+      </div>
+      <div class="lapor-stat">
+        <div class="lapor-stat-icon"><?= svg_icon('users', 22, 2) ?></div>
+        <div><h3><?= $total_murid_rekap ?></h3><p>Murid Direkap</p></div>
+      </div>
+      <div class="lapor-stat">
+        <div class="lapor-stat-icon green"><?= svg_icon('activity', 22, 2) ?></div>
+        <div><h3><?= $avg_persen_rekap ?>%</h3><p>Rata-rata Hadir</p></div>
+      </div>
+      <div class="lapor-stat">
+        <div class="lapor-stat-icon"><?= svg_icon('clock', 22, 2) ?></div>
+        <div><h3><?= ucfirst($periode_rekap) ?></h3><p>Periode Waktu</p></div>
+      </div>
+    </div>
+
+    <div class="lapor-panel" id="form-filter-rekap">
+      <div class="lapor-panel-head">
+        <div>
+          <span class="lapor-eyebrow dark"><?= svg_icon('search', 14, 2) ?> Filter Data</span>
+          <h2>Filter Data &amp; Periode Rekap</h2>
+          <p>Pilih kelas, periode, dan tanggal acuan untuk menampilkan rekap kehadiran yang diinginkan.</p>
+        </div>
+        <span class="lapor-count"><?= count($list_kelas) ?> Kelas</span>
+      </div>
       
-      <form method="GET" action="guru.php" style="margin-top:24px;">
+      <form method="GET" action="guru.php" style="margin-top:4px;">
         <input type="hidden" name="page" value="rekap_absensi">
         <div class="form-grid">
           <div>
@@ -3541,45 +3760,70 @@ span.profile-avatar-lg { display: flex; align-items: center; justify-content: ce
     </div>
 
     <?php if (empty($list_kelas)): ?>
-      <div class="empty-state"><p>Belum Ada Kelas. Buat Kelas Terlebih Dahulu Untuk Merekap Absensi.</p></div>
+      <div class="lapor-panel">
+        <div class="lapor-empty">
+          <?= svg_icon('book', 42, 1.5) ?>
+          <p>Belum ada kelas. Buat kelas terlebih dahulu untuk merekap absensi.</p>
+        </div>
+      </div>
     <?php elseif (!$kelas_rekap): ?>
-      <div class="empty-state"><p>Kelas tidak ditemukan atau bukan milik akun guru ini.</p></div>
+      <div class="lapor-panel">
+        <div class="lapor-empty">
+          <?= svg_icon('inbox', 42, 1.5) ?>
+          <p>Kelas tidak ditemukan atau bukan milik akun guru ini.</p>
+        </div>
+      </div>
     <?php else: ?>
-      <div class="card-manage" style="padding:28px">
-        <div style="display:flex;justify-content:space-between;gap:16px;align-items:flex-start;flex-wrap:wrap">
+      <div class="lapor-panel">
+        <div class="lapor-panel-head">
           <div>
-            <h2 style="font-size:22px; margin-bottom:6px;"><?= e($kelas_rekap['nama_kelas']) ?></h2>
-            <p style="font-size:14px; color:var(--sage-600);">
-              <?= $periode_rekap==='mingguan'?'Rekap Mingguan':'Rekap Bulanan' ?>: <strong style="color:var(--sage-800);"><?= date('d M Y', strtotime($mulai_rekap)) ?></strong> s.d. <strong style="color:var(--sage-800);"><?= date('d M Y', strtotime($akhir_rekap)) ?></strong>
-            </p>
-            <p style="margin-top:6px; font-size:13px; color:var(--sage-600);">Total Sesi Dilaksanakan: <strong style="color:var(--sage-900);"><?= (int)$jumlah_sesi_rekap ?> Sesi</strong></p>
+            <span class="lapor-eyebrow dark"><?= svg_icon('book', 14, 2) ?> Ringkasan Kelas</span>
+            <h2><?= e($kelas_rekap['nama_kelas']) ?></h2>
+            <p><?= $periode_rekap==='mingguan'?'Rekap Mingguan':'Rekap Bulanan' ?>: <strong><?= date('d M Y', strtotime($mulai_rekap)) ?></strong> s.d. <strong><?= date('d M Y', strtotime($akhir_rekap)) ?></strong> · Total <strong><?= (int)$jumlah_sesi_rekap ?> sesi</strong></p>
           </div>
 
-          <div style="display:flex;gap:10px;flex-wrap:wrap">
-            <a class="btn-primary" href="<?= e($query_rekap_base.'&ekspor_rekap=xlsx') ?>" style="background:var(--sage-800);">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-              Export Excel (.xlsx)
+          <div class="lapor-panel-actions">
+            <a class="lapor-item-btn" href="<?= e($query_rekap_base.'&ekspor_rekap=xlsx') ?>">
+              <?= svg_icon('download', 15, 2) ?> Export Excel
             </a>
-            <a class="btn-primary" style="background:#fff;color:var(--sage-800);border:1px solid var(--sage-100);box-shadow:none" href="<?= e($query_rekap_base.'&ekspor_rekap=csv') ?>">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-              Export CSV
+            <a class="lapor-outline-btn" href="<?= e($query_rekap_base.'&ekspor_rekap=csv') ?>">
+              <?= svg_icon('download', 15, 2) ?> Export CSV
             </a>
           </div>
         </div>
 
-        <div style="margin-top:16px; padding:12px 16px; background:var(--sage-50); border-radius:var(--radius-sm); border:1px solid var(--sage-100); font-size:12.5px; color:var(--sage-800); display:flex; align-items:center; gap:8px;">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
-          <span>Sesi absensi yang telah melewati waktu jam selesai dan belum diisi oleh murid akan secara otomatis dihitung sebagai status <strong>Alpa</strong>.</span>
+        <div class="lapor-note">
+          <?= svg_icon('info', 16, 2) ?>
+          <span>Sesi absensi yang telah melewati jam selesai dan belum diisi oleh murid akan secara otomatis dihitung sebagai status <strong>Alpa</strong>.</span>
         </div>
       </div>
 
       <?php if ($jumlah_sesi_rekap === 0): ?>
-        <div class="empty-state"><p>Tidak ada sesi absensi untuk kelas dan rentang tanggal tersebut.</p></div>
+        <div class="lapor-panel">
+          <div class="lapor-empty">
+            <?= svg_icon('calendar', 42, 1.5) ?>
+            <p>Tidak ada sesi absensi untuk kelas dan rentang tanggal tersebut.</p>
+          </div>
+        </div>
       <?php elseif (empty($data_rekap)): ?>
-        <div class="empty-state"><p>Belum ada murid yang bergabung di kelas ini.</p></div>
+        <div class="lapor-panel">
+          <div class="lapor-empty">
+            <?= svg_icon('users', 42, 1.5) ?>
+            <p>Belum ada murid yang bergabung di kelas ini.</p>
+          </div>
+        </div>
       <?php else: ?>
-        <div style="overflow-x:auto;background:#fff;border:1px solid var(--sage-100);border-radius:var(--radius-lg);box-shadow:var(--shadow-sm); margin-top:24px;">
-          <table class="table-rekap" style="width:100%">
+        <div class="lapor-panel">
+          <div class="lapor-panel-head">
+            <div>
+              <span class="lapor-eyebrow dark"><?= svg_icon('users', 14, 2) ?> Detail Kehadiran</span>
+              <h2>Rekap per Murid</h2>
+              <p>Jumlah kehadiran tiap murid beserta persentase kehadiran pada periode ini.</p>
+            </div>
+            <span class="lapor-count"><?= count($data_rekap) ?> Murid</span>
+          </div>
+          <div style="overflow-x:auto;">
+            <table class="table-rekap" style="width:100%">
             <thead>
               <tr style="background:var(--sage-50);color:var(--sage-800);text-align:left; border-bottom: 2px solid var(--sage-100);">
                 <th style="font-weight:800;">Nama Murid</th>
@@ -3621,6 +3865,7 @@ span.profile-avatar-lg { display: flex; align-items: center; justify-content: ce
               <?php endforeach; ?>
             </tbody>
           </table>
+          </div>
         </div>
       <?php endif; ?>
     <?php endif; ?>
@@ -3645,51 +3890,57 @@ span.profile-avatar-lg { display: flex; align-items: center; justify-content: ce
     $total_perlu_dinilai = count($notif_tugas_belum_dinilai);
     ?>
 
-    <div class="beranda-hero">
-      <div>
-        <h1>Manajemen <span>Tugas Siswa</span> <?= svg_icon('file-text', 26, 2) ?></h1>
+    <div class="lapor-hero">
+      <div class="lapor-hero-mark"><?= svg_icon('file-text', 160, 1.2) ?></div>
+      <div class="lapor-hero-top">
+        <span class="lapor-eyebrow"><?= svg_icon('file-text', 14, 2) ?> Tugas Kelas</span>
+        <span class="lapor-status-chip">Manajemen Tugas</span>
       </div>
-      <a href="#form-tugas-section" onclick="document.querySelector('[name=judul_tugas]')?.focus();" class="btn-primary" style="background: #fff; color: var(--sage-900);">
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
-        Buat Tugas Baru
-      </a>
-    </div>
-
-    <div class="stats-grid">
-      <div class="stat-card">
-        <div class="stat-icon"><?= svg_icon('file-text', 24, 2) ?></div>
-        <div class="stat-info">
-          <h3><?= $total_tugas ?></h3>
-          <p>Total Tugas Dipublikasi</p>
+      <div class="lapor-hero-content">
+        <h1>Manajemen Tugas Siswa</h1>
+        <p>Buat tugas, tetapkan deadline, dan pantau progres pengumpulan serta penilaian seluruh kelas dalam satu tempat.</p>
+        <div class="lapor-hero-meta">
+          <span class="lapor-meta-item"><?= svg_icon('file-text', 14, 2) ?> <strong><?= $total_tugas ?></strong> Tugas</span>
+          <span class="lapor-meta-item"><?= svg_icon('upload', 14, 2) ?> <strong><?= $total_pengumpulan ?></strong> Dikumpulkan</span>
+          <span class="lapor-meta-item"><?= svg_icon('bell', 14, 2) ?> <strong><?= $total_perlu_dinilai ?></strong> Perlu Dinilai</span>
         </div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-icon" style="background: var(--sage-50); color: var(--sage-800);"><?= svg_icon('upload', 24, 2) ?></div>
-        <div class="stat-info">
-          <h3><?= $total_pengumpulan ?></h3>
-          <p>Total Tugas Dikumpulkan</p>
-        </div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-icon" style="background: #fff0f0; color: #b42318;"><?= svg_icon('bell', 24, 2) ?></div>
-        <div class="stat-info">
-          <h3><?= $total_perlu_dinilai ?></h3>
-          <p>Tugas Perlu Dinilai</p>
-        </div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-icon" style="background: var(--nav-yellow); color: var(--sage-800);"><?= svg_icon('users', 24, 2) ?></div>
-        <div class="stat-info">
-          <h3><?= $total_target_murid ?></h3>
-          <p>Target Siswa</p>
+        <div class="lapor-hero-actions">
+          <a href="#form-tugas-section" onclick="document.querySelector('[name=judul_tugas]')?.focus();" class="btn-primary"><?= svg_icon('plus', 18, 2) ?> Buat Tugas Baru</a>
+          <a href="guru.php?page=kelas" class="lapor-hero-ghost"><?= svg_icon('book', 18, 2) ?> Ruang Kelas</a>
         </div>
       </div>
     </div>
 
-    <div class="card-manage" id="form-tugas-section">
-      <h2>Buat & Publikasikan Tugas Baru</h2>
+    <div class="lapor-stats">
+      <div class="lapor-stat">
+        <div class="lapor-stat-icon dark"><?= svg_icon('file-text', 22, 2) ?></div>
+        <div><h3><?= $total_tugas ?></h3><p>Total Tugas</p></div>
+      </div>
+      <div class="lapor-stat">
+        <div class="lapor-stat-icon"><?= svg_icon('upload', 22, 2) ?></div>
+        <div><h3><?= $total_pengumpulan ?></h3><p>Tugas Dikumpulkan</p></div>
+      </div>
+      <div class="lapor-stat">
+        <div class="lapor-stat-icon green"><?= svg_icon('bell', 22, 2) ?></div>
+        <div><h3><?= $total_perlu_dinilai ?></h3><p>Perlu Dinilai</p></div>
+      </div>
+      <div class="lapor-stat">
+        <div class="lapor-stat-icon"><?= svg_icon('users', 22, 2) ?></div>
+        <div><h3><?= $total_target_murid ?></h3><p>Target Murid</p></div>
+      </div>
+    </div>
+
+    <div class="lapor-panel" id="form-tugas-section">
+      <div class="lapor-panel-head">
+        <div>
+          <span class="lapor-eyebrow dark"><?= svg_icon('plus', 14, 2) ?> Tugas Baru</span>
+          <h2>Buat &amp; Publikasikan Tugas</h2>
+          <p>Lengkapi detail tugas, tentukan kelas tujuan, dan atur batas waktu pengumpulan.</p>
+        </div>
+        <span class="lapor-count"><?= count($list_kelas) ?> Kelas Tersedia</span>
+      </div>
       
-      <form action="guru.php?page=tugas" method="POST" enctype="multipart/form-data" style="margin-top: 24px;">
+      <form action="guru.php?page=tugas" method="POST" enctype="multipart/form-data" style="margin-top: 4px;">
         <input type="hidden" name="aksi" value="tambah_tugas">
         <div class="form-grid">
           <div>
@@ -3727,31 +3978,54 @@ span.profile-avatar-lg { display: flex; align-items: center; justify-content: ce
       </form>
     </div>
 
-    <h3 class="section-title">Daftar Tugas Terkirim (<?= $total_tugas ?>)</h3>
+    <div class="lapor-panel">
+      <div class="lapor-panel-head">
+        <div>
+          <span class="lapor-eyebrow dark"><?= svg_icon('list', 14, 2) ?> Daftar Tugas</span>
+          <h2>Tugas Terkirim</h2>
+          <p>Semua tugas yang telah dipublikasikan beserta progres pengumpulan murid.</p>
+        </div>
+        <span class="lapor-count"><?= $total_tugas ?> Tugas</span>
+      </div>
+
     <?php if (empty($list_tugas)): ?>
-      <div class="empty-state"><p>Belum ada tugas yang dipublikasikan.</p></div>
+      <div class="lapor-empty">
+        <?= svg_icon('file-text', 42, 1.5) ?>
+        <p>Belum ada tugas yang dipublikasikan.</p>
+      </div>
     <?php else: ?>
-      <div class="class-grid">
+      <div class="lapor-history">
         <?php foreach ($list_tugas as $tg): ?>
-        <div class="class-card">
-          <h4 style="font-size:16px; font-weight:800; color:var(--sage-800); margin-bottom:6px;"><?= e($tg['judul']) ?></h4>
-          <p style="display:flex; align-items:center; gap:6px; font-size:13px; color:var(--sage-600); font-weight:600; margin-bottom:4px;"><?= svg_icon('map-pin', 14, 2) ?> Kelas: <?= e($tg['kelas']) ?></p>
-          <p style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; font-size:13px; color:var(--sage-600); font-weight:600; margin-bottom:20px;"><?= svg_icon('clock', 14, 2) ?> Deadline: <?= e($tg['deadline'] ?: 'Tanpa Batas') ?> &nbsp;|&nbsp; <?= svg_icon('upload', 14, 2) ?> Kumpul: <strong><?= (int)$tg['jml_kumpul'] ?>/<?= (int)$tg['jml_target'] ?></strong></p>
-          
-          <div style="display:flex; gap:8px; margin-top:auto;">
-            <a href="guru.php?page=detail_kelas&id=<?= (int)$tg['kelas_id'] ?>&tab=tugas" class="btn-masuk-kelas" style="font-size:12px; padding:10px 14px; text-decoration:none;">
-              Buka &amp; Nilai
+        <article class="lapor-history-item">
+          <div class="lapor-history-main">
+            <h3 class="lapor-history-title">
+              <span class="lapor-history-icon"><?= svg_icon('file-text', 17, 2) ?></span>
+              <?= e($tg['judul']) ?>
+            </h3>
+            <div class="lapor-fact-row">
+              <span class="lapor-fact"><?= svg_icon('book', 13, 2) ?> <?= e($tg['kelas']) ?></span>
+              <span class="lapor-fact"><?= svg_icon('clock', 13, 2) ?> Deadline: <strong><?= $tg['deadline'] ? date('d M Y, H:i', strtotime($tg['deadline'])) : 'Tanpa Batas' ?></strong></span>
+              <span class="lapor-fact"><?= svg_icon('upload', 13, 2) ?> Terkumpul <strong><?= (int)$tg['jml_kumpul'] ?>/<?= (int)$tg['jml_target'] ?></strong></span>
+              <?php $persen_tugas = (int)$tg['jml_target'] > 0 ? round(((int)$tg['jml_kumpul'] / (int)$tg['jml_target']) * 100) : 0; ?>
+              <span class="badge-status <?= $persen_tugas >= 100 ? 'badge-hijau' : ($persen_tugas > 0 ? 'badge-kuning' : 'badge-abu') ?>"><?= $persen_tugas ?>% Terkumpul</span>
+            </div>
+          </div>
+
+          <div class="lapor-history-actions">
+            <a href="guru.php?page=detail_kelas&id=<?= (int)$tg['kelas_id'] ?>&tab=tugas" class="lapor-item-btn">
+              <?= svg_icon('edit', 15, 2) ?> Buka &amp; Nilai
             </a>
-            <form method="POST" onsubmit="return confirm('Apakah Anda yakin ingin menghapus tugas ini?')" style="display:inline;">
+            <form method="POST" onsubmit="return confirm('Apakah Anda yakin ingin menghapus tugas ini?')">
               <input type="hidden" name="aksi" value="hapus_tugas">
               <input type="hidden" name="tugas_id" value="<?= (int)$tg['id'] ?>">
-              <button type="submit" class="btn-hapus">Hapus</button>
+              <button type="submit" class="btn-hapus"><?= svg_icon('trash', 14, 2) ?> Hapus Tugas</button>
             </form>
           </div>
-        </div>
+        </article>
         <?php endforeach; ?>
       </div>
     <?php endif; ?>
+    </div>
 
   <!-- ================= HALAMAN PROFIL ================= -->
   <?php elseif ($page === 'profil'): ?>
@@ -3815,24 +4089,55 @@ span.profile-avatar-lg { display: flex; align-items: center; justify-content: ce
     ?>
     <div class="quiz-page" data-server-now="<?= (int)$serverNowQuiz ?>">
       <?php if (!$quizKelola): ?>
-        <section class="qz-hero">
-          <div class="qz-hero-copy">
-            <span class="qz-kicker">MODUL QUIZIZ</span>
-            <h2>Kuis yang hidup, serentak, dan fleksibel.</h2>
+        <div class="lapor-hero">
+          <div class="lapor-hero-mark"><?= svg_icon('award', 160, 1.2) ?></div>
+          <div class="lapor-hero-top">
+            <span class="lapor-eyebrow"><?= svg_icon('award', 14, 2) ?> Modul Quiziz</span>
+            <span class="lapor-status-chip">Kuis Interaktif</span>
+          </div>
+          <div class="lapor-hero-content">
+            <h1>Kuis yang Hidup &amp; Fleksibel</h1>
             <p>Atur durasi per soal dan durasi total, impor soal dari Word/Quizizz, lalu jalankan mode live agar seluruh kelas mengerjakan pada waktu yang sama.</p>
+            <div class="lapor-hero-meta">
+              <span class="lapor-meta-item"><?= svg_icon('file-text', 14, 2) ?> <strong><?= (int)$totalQuiz ?></strong> Total Quiz</span>
+              <span class="lapor-meta-item"><?= svg_icon('activity', 14, 2) ?> <strong><?= (int)$totalLive ?></strong> Sedang Live</span>
+              <span class="lapor-meta-item"><?= svg_icon('edit', 14, 2) ?> <strong><?= (int)$totalDraft ?></strong> Draft</span>
+              <span class="lapor-meta-item"><?= svg_icon('users', 14, 2) ?> <strong><?= (int)$totalPeserta ?></strong> Peserta</span>
+            </div>
+            <div class="lapor-hero-actions">
+              <a href="#form-quiz-baru" onclick="document.querySelector('[name=judul_quiz]')?.focus();" class="btn-primary"><?= svg_icon('plus', 18, 2) ?> Buat Quiz Baru</a>
+              <a href="#daftar-quiz" class="lapor-hero-ghost"><?= svg_icon('list', 18, 2) ?> Lihat Daftar Quiz</a>
+            </div>
           </div>
-          <div class="qz-hero-stats">
-            <div><strong><?= (int)$totalQuiz ?></strong><span>Total quiz</span></div>
-            <div><strong><?= (int)$totalLive ?></strong><span>Sedang live</span></div>
-            <div><strong><?= (int)$totalDraft ?></strong><span>Draft</span></div>
-            <div><strong><?= (int)$totalPeserta ?></strong><span>Peserta</span></div>
-          </div>
-        </section>
+        </div>
 
-        <section class="qz-panel">
-          <div class="qz-panel-head">
-            <div><h3>Buat Quiz Baru</h3><p>Isi detail dasar dulu — pengaturan durasi dan mode bisa diubah kapan saja.</p></div>
-            <span class="qz-soft-badge">Langkah 1</span>
+        <div class="lapor-stats">
+          <div class="lapor-stat">
+            <div class="lapor-stat-icon dark"><?= svg_icon('file-text', 22, 2) ?></div>
+            <div><h3><?= (int)$totalQuiz ?></h3><p>Total Quiz</p></div>
+          </div>
+          <div class="lapor-stat">
+            <div class="lapor-stat-icon green"><?= svg_icon('activity', 22, 2) ?></div>
+            <div><h3><?= (int)$totalLive ?></h3><p>Sedang Live</p></div>
+          </div>
+          <div class="lapor-stat">
+            <div class="lapor-stat-icon"><?= svg_icon('edit', 22, 2) ?></div>
+            <div><h3><?= (int)$totalDraft ?></h3><p>Draft</p></div>
+          </div>
+          <div class="lapor-stat">
+            <div class="lapor-stat-icon"><?= svg_icon('users', 22, 2) ?></div>
+            <div><h3><?= (int)$totalPeserta ?></h3><p>Total Peserta</p></div>
+          </div>
+        </div>
+
+        <section class="lapor-panel" id="form-quiz-baru">
+          <div class="lapor-panel-head">
+            <div>
+              <span class="lapor-eyebrow dark"><?= svg_icon('plus', 14, 2) ?> Quiz Baru</span>
+              <h2>Buat Quiz Baru</h2>
+              <p>Isi detail dasar dulu — pengaturan durasi dan mode bisa diubah kapan saja.</p>
+            </div>
+            <span class="lapor-count">Langkah 1</span>
           </div>
           <form method="post" action="guru.php?page=quiz">
             <input type="hidden" name="aksi" value="buat_quiz">
@@ -3849,13 +4154,20 @@ span.profile-avatar-lg { display: flex; align-items: center; justify-content: ce
           </form>
         </section>
 
-        <section class="qz-panel">
-          <div class="qz-panel-head">
-            <div><h3>Daftar Quiz</h3><p>Kelola soal, atur live, atau lihat pratinjau sebelum dibagikan.</p></div>
-            <span class="qz-soft-badge"><?= (int)$totalQuiz ?> quiz</span>
+        <section class="lapor-panel" id="daftar-quiz">
+          <div class="lapor-panel-head">
+            <div>
+              <span class="lapor-eyebrow dark"><?= svg_icon('list', 14, 2) ?> Daftar</span>
+              <h2>Daftar Quiz</h2>
+              <p>Kelola soal, atur live, atau lihat pratinjau sebelum dibagikan.</p>
+            </div>
+            <span class="lapor-count"><?= (int)$totalQuiz ?> Quiz</span>
           </div>
           <?php if (!$daftarQuiz): ?>
-            <div class="empty-state"><p>Belum ada quiz. Buat quiz pertamamu di atas.</p></div>
+            <div class="lapor-empty">
+              <?= svg_icon('award', 42, 1.5) ?>
+              <p>Belum ada quiz. Buat quiz pertamamu di atas.</p>
+            </div>
           <?php else: ?>
             <div class="qz-list">
               <?php foreach($daftarQuiz as $qz):
