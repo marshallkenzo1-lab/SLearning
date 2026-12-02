@@ -117,6 +117,12 @@ $__schema = [
         judul VARCHAR(180) NOT NULL,
         deskripsi TEXT NULL,
         durasi_menit INT NOT NULL DEFAULT 30,
+        durasi_soal INT NOT NULL DEFAULT 0,
+        mode ENUM('mandiri','live') NOT NULL DEFAULT 'mandiri',
+        acak_soal TINYINT(1) NOT NULL DEFAULT 0,
+        live_status ENUM('off','live','ended') NOT NULL DEFAULT 'off',
+        live_mulai DATETIME NULL DEFAULT NULL,
+        live_selesai DATETIME NULL DEFAULT NULL,
         published_at DATETIME NULL DEFAULT NULL,
         created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
         KEY guru_id (guru_id),
@@ -142,6 +148,7 @@ $__schema = [
         total INT NOT NULL DEFAULT 0,
         skor INT NOT NULL DEFAULT 0,
         jawaban TEXT NULL,
+        durasi_detik INT NULL DEFAULT NULL,
         dikerjakan_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
         UNIQUE KEY uniq_quiz_user (quiz_id, user_id),
         KEY user_id (user_id)
@@ -222,6 +229,12 @@ $__kolom = [
     ],
     'quiz' => [
         'durasi_menit' => "INT NOT NULL DEFAULT 30",
+        'durasi_soal'  => "INT NOT NULL DEFAULT 0",
+        'mode'         => "ENUM('mandiri','live') NOT NULL DEFAULT 'mandiri'",
+        'acak_soal'    => "TINYINT(1) NOT NULL DEFAULT 0",
+        'live_status'  => "ENUM('off','live','ended') NOT NULL DEFAULT 'off'",
+        'live_mulai'   => "DATETIME NULL DEFAULT NULL",
+        'live_selesai' => "DATETIME NULL DEFAULT NULL",
         'deskripsi'    => "TEXT NULL",
         'published_at' => "DATETIME NULL DEFAULT NULL",
     ],
@@ -229,7 +242,8 @@ $__kolom = [
         'gambar' => "VARCHAR(255) NULL",
     ],
     'quiz_hasil' => [
-        'jawaban' => "TEXT NULL",
+        'jawaban'      => "TEXT NULL",
+        'durasi_detik' => "INT NULL DEFAULT NULL",
     ],
 ];
 foreach ($__kolom as $__tabel => $__definisi) {

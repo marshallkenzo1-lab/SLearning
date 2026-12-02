@@ -39,10 +39,7 @@ if (isset($_SESSION["user_id"], $_SESSION["jenis"])) {
         $dest = $dashboardFiles[$roleNow];
         // admin.php belum ada di proyek; waka.php adalah dashboard Waka/Superadmin.
         if ($roleNow === "admin" && is_file(__DIR__ . "/waka.php")) $dest = "waka.php";
-        if (is_file(__DIR__ . "/" . $dest)) {
-            if ($roleNow === 'murid' && !empty($_SESSION['kode_gabung_pending'])) $dest .= '?page=kelas';
-            header("Location: " . $dest); exit;
-        }
+        if (is_file(__DIR__ . "/" . $dest)) { header("Location: " . $dest); exit; }
         $dashboardMissing = $dest;
     } else {
         session_unset(); session_destroy(); session_start();
@@ -190,7 +187,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         $loginType = $_POST["login_type"] ?? "murid";
         if (!in_array($loginType, ["murid", "guru", "waka", "admin"], true)) $loginType = "murid";
         $loginJenis = $loginType;
-        $loginNama = trim($_POST["login_nama"] ?? "");
+        // Kolom "Username" dipakai semua peran; untuk murid isinya NIS atau nama lengkap.
+        $loginNama = trim($_POST["login_nama"] ?? ($_POST["username"] ?? ""));
         $loginNis = trim($_POST["login_nis"] ?? "");
         if ($password === "") {
             $error = "Password wajib diisi!";
@@ -208,12 +206,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 if ($user && ($user["level"] ?? "") === "user" && ($user["status_persetujuan"] ?? "approved") === "approved") {
                     startUserSession($user);
                     $dest = $dashboardFiles["murid"];
-                    if (!is_file(__DIR__ . "/" . $dest)) {
-                        $dashboardMissing = $dest;
-                    } else {
-                        if (!empty($_SESSION['kode_gabung_pending'])) $dest .= '?page=kelas';
-                        header("Location: " . $dest); exit;
-                    }
+                    if (is_file(__DIR__ . "/" . $dest)) { header("Location: " . $dest); exit; }
+                    $dashboardMissing = $dest;
                 } else $error = "Nama/NIS atau password murid salah, atau akun belum disetujui.";
             }
         } else {
@@ -276,122 +270,167 @@ if (!in_array($initRole, ["murid", "guru", "waka", "admin"], true) || $initRole 
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SLearning | Masuk &amp; Daftar</title>
+<title>SLearning | Masuk & Daftar</title>
 <link rel="icon" type="image/png" href="assets/img/logo-slearning.png">
+
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
 <style>
 :root {
-    --nav-yellow:#fff8d6; --nav-yellow-dark:#f2e7b5;
-    --sage-body:#f4f7f5; --sage-50:#e8f0e8; --sage-100:#d1e0d1; --sage-300:#9fba9f;
-    --sage-500:#6d8c6d; --sage-600:#577357; --sage-800:#2f402f; --sage-900:#1d261d;
-    --ink:#1d261d; --muted:#6D8C6D;
-    --radius-sm:12px; --radius-md:16px; --radius-lg:24px;
-    --shadow-sm:0 4px 12px rgba(109,140,109,.05);
-    --shadow-md:0 8px 24px rgba(109,140,109,.08);
-    --shadow-lg:0 16px 40px rgba(109,140,109,.12);
+    --nav-yellow: #FFF8D6;
+    --nav-yellow-dark: #F2E7B5;
+    --bg: #F4F7F5;
+    --sage-50: #E8F0E8;
+    --sage-100: #D1E0D1;
+    --sage-300: #9FBA9F;
+    --sage-500: #6D8C6D;
+    --sage-600: #577357;
+    --sage-800: #2F402F;
+    --sage-900: #1D261D;
+    --line: #DCE7DC;
+    --muted: #687968;
+    --hl: #F6E9A8;
+    --radius-sm: 14px;
+    --radius-md: 20px;
+    --radius-lg: 28px;
 }
-* { margin:0; padding:0; box-sizing:border-box; font-family:'Plus Jakarta Sans','Segoe UI',system-ui,Arial,sans-serif; }
-body { min-height:100vh; color:var(--ink); background:var(--sage-body); -webkit-font-smoothing:antialiased; }
-body::before { content:''; position:fixed; top:-10%; left:-5%; width:50vw; height:50vw; background:radial-gradient(circle,rgba(255,248,214,.8) 0%,rgba(255,248,214,0) 70%); border-radius:50%; pointer-events:none; z-index:-1; }
-button,input,select { font:inherit; }
-a { color:inherit; text-decoration:none; }
-:focus-visible { outline:3px solid var(--sage-500); outline-offset:2px; }
-
-/* ===== NAVBAR (kuning lembut, sama seperti beranda & dashboard) ===== */
-.navbar { position:sticky; top:0; z-index:50; background:linear-gradient(180deg,var(--nav-yellow) 0%,#FFF8D6 100%); border-bottom:1px solid var(--nav-yellow-dark); box-shadow:var(--shadow-sm); }
-.nav-inner { max-width:1200px; margin:0 auto; padding:12px 24px; display:flex; align-items:center; justify-content:space-between; gap:20px; }
-.brand { display:flex; align-items:center; gap:12px; min-height:44px; }
-.brand img { width:44px; height:44px; object-fit:contain; }
-.brand .brand-mark { display:flex; align-items:center; flex-shrink:0; }
-.brand .brand-mark img { width:40px; height:40px; object-fit:contain; }
-.brand-text strong { font-size:20px; font-weight:800; letter-spacing:-.5px; display:block; color:var(--sage-800); }
-.brand-text span { font-size:11px; font-weight:600; color:var(--sage-600); }
-.nav-actions { display:flex; gap:10px; }
-.btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; font-weight:800; font-size:13px; padding:11px 20px; border-radius:50px; min-height:44px; cursor:pointer; border:1px solid transparent; transition:.25s; }
-.btn:active { transform:scale(.98); }
-.btn-ghost { background:#fff; border-color:var(--sage-100); color:var(--sage-800); }
-.btn-ghost:hover { border-color:var(--sage-300); box-shadow:var(--shadow-sm); }
-
-/* ===== MAIN ===== */
-.main { max-width:1200px; margin:0 auto; padding:clamp(28px,5vw,60px) 24px; display:grid; grid-template-columns:minmax(0,1fr) minmax(360px,540px); align-items:center; gap:clamp(32px,5vw,64px); }
-
-/* HERO */
-.hero { max-width:520px; }
-.badge { display:inline-flex; align-items:center; gap:8px; background:var(--sage-50); border:1px solid var(--sage-100); color:var(--sage-600); font-size:12px; font-weight:800; letter-spacing:.4px; padding:8px 14px; border-radius:50px; margin-bottom:18px; }
-.badge-dot { width:8px; height:8px; border-radius:50%; background:var(--sage-500); }
-.hero h1 { font-size:clamp(32px,4vw,48px); line-height:1.15; font-weight:800; letter-spacing:-.02em; margin-bottom:14px; color:var(--sage-800); }
-.hero h1 .hl { color:var(--sage-500); }
-.hero p.lead { color:var(--sage-600); font-size:15px; font-weight:500; line-height:1.6; max-width:420px; }
-
-/* AUTH CARD */
-.auth-card { width:100%; max-width:540px; justify-self:end; padding:clamp(22px,3vw,34px); background:#ffffff; border:1px solid var(--sage-50); border-radius:var(--radius-lg); box-shadow:var(--shadow-lg); }
-.auth-header h2 { letter-spacing:-.02em; font-weight:800; font-size:clamp(22px,2.5vw,27px); color:var(--sage-800); margin-bottom:6px; }
-.auth-header p { color:var(--muted); font-size:13.5px; line-height:1.6; margin-bottom:20px; }
-
-.alert { display:flex; gap:10px; align-items:flex-start; padding:12px 14px; margin-bottom:16px; border-radius:12px; font-size:13px; line-height:1.55; }
-.alert svg { flex-shrink:0; margin-top:2px; }
-.alert.error { background:#fff0f0; color:#b42318; border:1px solid #f5c2c0; }
-.alert.success { background:#E8F0E8; color:#2F402F; border:1px solid #D1E0D1; }
-
-/* TAB */
-.tabs { display:grid; grid-template-columns:1fr 1fr; gap:6px; padding:5px; margin-bottom:14px; background:var(--sage-50); border:1px solid var(--sage-100); border-radius:13px; }
-.tab { min-height:44px; padding:10px; border:0; border-radius:10px; background:transparent; color:var(--sage-600); font-size:14px; font-weight:700; cursor:pointer; transition:.2s; }
-.tab:hover { color:var(--sage-800); }
-.tab.active { background:#fff; color:var(--sage-900); box-shadow:0 2px 8px rgba(109,140,109,.12); }
-.tabs.role-tabs { grid-template-columns:repeat(var(--cols,3),1fr); margin-bottom:22px; }
-.role-tab { font-size:13px; }
-
-/* FORM */
-.form-group { margin-bottom:15px; }
-.form-group label { display:block; margin-bottom:7px; font-size:13px; font-weight:700; color:var(--sage-800); }
-.input-box { min-height:52px; display:flex; align-items:center; padding:0 14px; border:1.5px solid var(--sage-100); border-radius:var(--radius-sm); background:var(--sage-body); transition:.2s; }
-.input-box:focus-within { border-color:var(--sage-500); background:#fff; box-shadow:0 0 0 3px rgba(109,140,109,.13); }
-.input-box > svg { color:var(--sage-300); margin-right:11px; flex-shrink:0; transition:.2s; }
-.input-box:focus-within > svg { color:var(--sage-600); }
-.input-box input { width:100%; min-width:0; height:50px; border:0; outline:0; background:transparent; color:var(--ink); font-size:14px; font-weight:500; }
-.input-box input::placeholder { color:var(--sage-300); font-weight:500; }
-.select-box { width:100%; min-height:52px; padding:0 14px; border:1.5px solid var(--sage-100); border-radius:var(--radius-sm); background:var(--sage-body); color:var(--ink); font-size:14px; font-weight:500; outline:0; cursor:pointer; transition:.2s; }
-.select-box:focus { border-color:var(--sage-500); background:#fff; box-shadow:0 0 0 3px rgba(109,140,109,.13); }
-.password-toggle { flex-shrink:0; margin-left:8px; padding:6px; border:0; background:transparent; color:var(--sage-300); cursor:pointer; display:inline-flex; border-radius:8px; }
-.password-toggle:hover { color:var(--sage-600); background:var(--sage-50); }
-.password-toggle .ic-off { display:none; }
-.password-toggle.showing .ic-eye { display:none; }
-.password-toggle.showing .ic-off { display:block; }
-
-.form-options { display:flex; justify-content:space-between; align-items:center; gap:12px; margin:2px 0 20px; font-size:13px; }
-.remember { display:flex; align-items:center; gap:8px; color:var(--muted); font-weight:600; cursor:pointer; }
-.remember input { width:16px; height:16px; accent-color:var(--sage-500); cursor:pointer; }
-.forgot { color:var(--sage-600); font-weight:700; }
-.forgot:hover { color:var(--sage-800); }
-
-.submit-btn { width:100%; min-height:52px; border:0; border-radius:50px; background:var(--sage-500); color:#fff; font-size:15px; font-weight:800; cursor:pointer; transition:.25s; box-shadow:0 4px 14px rgba(109,140,109,.35); }
-.submit-btn:hover { background:var(--sage-600); transform:translateY(-1px); box-shadow:0 8px 20px rgba(109,140,109,.4); }
-.submit-btn:active { transform:scale(.98); }
-
-.auth-footer { text-align:center; margin:20px 0; color:var(--muted); font-size:13px; font-weight:500; }
-.auth-footer button { border:0; background:transparent; color:var(--sage-600); font-weight:800; cursor:pointer; font-size:13px; margin-left:4px; }
-.auth-footer button:hover { color:var(--sage-800); }
-
-@media(max-width:950px) {
-    .main { grid-template-columns:1fr; gap:28px; padding-top:32px; }
-    .hero { max-width:620px; margin:0 auto; }
-    .auth-card { justify-self:center; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+    min-height: 100vh;
+    color: var(--sage-900);
+    font-family: 'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    background:
+        radial-gradient(circle at 12% 8%, rgba(255, 248, 214, .75), transparent 34%),
+        radial-gradient(circle at 92% 92%, rgba(209, 224, 209, .55), transparent 36%),
+        var(--bg);
 }
-@media(max-width:520px) {
-    .navbar { padding:0; }
-    .nav-inner { padding:10px 16px; }
-    .brand img { width:38px; height:38px; }
-    .brand-text strong { font-size:17px; }
-    .main { padding:28px 16px; }
-    .tabs.role-tabs { grid-template-columns:repeat(2,1fr) !important; }
-    .auth-card { padding:22px 18px; border-radius:20px; }
-    .form-options { flex-direction:column; align-items:flex-start; gap:10px; }
+button, input, select { font: inherit; }
+a { color: inherit; text-decoration: none; }
+svg { display: block; }
+
+/* ================= NAVBAR ================= */
+.navbar {
+    position: sticky; top: 0; z-index: 20;
+    background: linear-gradient(180deg, var(--nav-yellow) 0%, #FFFDF6 100%);
+    border-bottom: 1px solid var(--nav-yellow-dark);
+    box-shadow: 0 2px 12px rgba(0, 0, 0, .03);
+}
+.nav-inner { max-width: 1200px; margin: 0 auto; padding: 14px 32px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+.logo { display: flex; align-items: center; gap: 12px; }
+.logo img { width: 52px; height: 52px; object-fit: contain; }
+.logo-text strong { display: block; font-size: 22px; font-weight: 800; letter-spacing: -.04em; color: var(--sage-800); line-height: 1.1; }
+.logo-text span { display: block; margin-top: 3px; font-size: 12px; font-weight: 500; color: var(--sage-600); }
+.nav-links { display: flex; align-items: center; gap: 30px; }
+.nav-links a.link { font-size: 14px; font-weight: 600; color: var(--sage-600); transition: color .2s; }
+.nav-links a.link:hover { color: var(--sage-900); }
+.nav-actions { display: flex; align-items: center; gap: 12px; margin-left: 6px; }
+.pill { white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; gap: 8px; border-radius: 999px; font-weight: 700; font-size: 14px; cursor: pointer; transition: transform .2s, box-shadow .2s, background .2s; border: 0; }
+.pill:hover { transform: translateY(-1px); }
+.pill-outline { padding: 11px 28px; background: #fff; color: var(--sage-900); border: 2px solid var(--sage-600); box-shadow: 0 0 0 3px rgba(255, 255, 255, .8); }
+.pill-fill { padding: 13px 26px; background: var(--sage-500); color: #fff; box-shadow: 0 8px 18px rgba(87, 115, 87, .25); }
+.pill-fill:hover { background: var(--sage-600); }
+.pill-light { padding: 13px 26px; background: #fff; color: var(--sage-900); border: 1px solid var(--line); }
+.pill svg { width: 16px; height: 16px; }
+
+/* ================= HERO ================= */
+.main { max-width: 1200px; margin: 0 auto; padding: 56px 32px 72px; }
+.hero-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: 56px; align-items: start; }
+.hero { padding-top: 36px; }
+.badge { display: inline-flex; align-items: center; gap: 10px; padding: 10px 18px; background: var(--sage-50); border: 1px solid var(--sage-100); border-radius: 999px; font-size: 12px; font-weight: 800; letter-spacing: .07em; color: var(--sage-800); }
+.badge i { width: 14px; height: 14px; border-radius: 50%; background: var(--sage-500); box-shadow: 0 0 0 4px var(--sage-100); }
+.hero h1 { margin: 26px 0 22px; font-size: clamp(34px, 4.3vw, 56px); line-height: 1.07; font-weight: 800; letter-spacing: -.045em; color: var(--sage-800); }
+.hero h1 mark { white-space: nowrap; background: linear-gradient(transparent 62%, var(--hl) 62%); color: inherit; padding: 0 6px; margin: 0 -6px; }
+.hero p.lead { max-width: 520px; font-size: 18px; line-height: 1.7; color: var(--sage-600); }
+.hero p.lead strong { color: var(--sage-800); font-weight: 700; }
+.hero-cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+.checks { display: flex; flex-wrap: wrap; gap: 12px 22px; margin-top: 26px; font-size: 13px; font-weight: 500; color: var(--sage-600); }
+.checks span { display: inline-flex; align-items: center; gap: 8px; }
+.checks svg { width: 16px; height: 16px; color: var(--sage-500); }
+
+/* ================= AUTH CARD (gaya window) ================= */
+.auth-card { width: 100%; max-width: 520px; justify-self: end; background: #fff; border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: 0 28px 60px rgba(87, 115, 87, .16); overflow: hidden; }
+.auth-bar { display: flex; align-items: center; gap: 8px; padding: 16px 22px; background: linear-gradient(180deg, var(--nav-yellow), #FFFBEA); border-bottom: 1px solid var(--nav-yellow-dark); }
+.auth-bar i { width: 12px; height: 12px; border-radius: 50%; }
+.auth-bar i:nth-child(1) { background: #FF5F57; }
+.auth-bar i:nth-child(2) { background: #FEBC2E; }
+.auth-bar i:nth-child(3) { background: #28C840; }
+.auth-bar span { margin-left: 8px; font-size: 13px; font-weight: 600; color: var(--sage-800); }
+.auth-body { padding: 30px 30px 24px; }
+.auth-header h2 { font-size: 26px; font-weight: 800; letter-spacing: -.035em; color: var(--sage-800); margin-bottom: 6px; }
+.auth-header p { font-size: 14px; line-height: 1.6; color: var(--muted); margin-bottom: 22px; }
+
+.alert { padding: 12px 14px; margin-bottom: 16px; border-radius: 12px; font-size: 13px; line-height: 1.5; font-weight: 500; }
+.alert.error { background: #FFF0ED; color: #A43B30; border: 1px solid #EFC5BE; }
+.alert.success { background: #EAF6E8; color: #2F6B34; border: 1px solid #BFDDBA; }
+
+.form-group { margin-bottom: 16px; }
+.form-group label { display: block; margin-bottom: 8px; font-size: 13px; font-weight: 700; color: var(--sage-800); }
+.field { position: relative; }
+.field .ico { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); width: 18px; height: 18px; color: var(--sage-500); pointer-events: none; }
+.field input, .field select {
+    width: 100%; height: 52px; padding: 0 16px 0 46px;
+    border: 1.5px solid var(--line); border-radius: var(--radius-sm);
+    background: #F9FBF9; color: var(--sage-900); font-size: 14px; font-weight: 500; outline: 0; transition: border-color .2s, box-shadow .2s, background .2s;
+}
+.field input::placeholder { color: #9AAB9A; font-weight: 400; }
+.field input:focus, .field select:focus { border-color: var(--sage-500); background: #fff; box-shadow: 0 0 0 4px rgba(109, 140, 109, .14); }
+.field select { appearance: none; -webkit-appearance: none; cursor: pointer; padding-right: 44px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23577357' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 16px center; background-size: 16px; }
+.field.has-toggle input { padding-right: 48px; }
+.toggle { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); width: 36px; height: 36px; display: grid; place-items: center; border: 0; background: transparent; color: var(--sage-500); border-radius: 10px; cursor: pointer; transition: background .2s, color .2s; }
+.toggle:hover { background: var(--sage-50); color: var(--sage-800); }
+.toggle svg { width: 18px; height: 18px; }
+
+.form-options { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 4px 0 20px; font-size: 13px; }
+.remember { display: flex; align-items: center; gap: 8px; color: var(--muted); font-weight: 500; cursor: pointer; }
+.remember input { width: 16px; height: 16px; accent-color: var(--sage-600); }
+.forgot { color: var(--sage-600); font-weight: 700; }
+.forgot:hover { color: var(--sage-900); }
+.submit-btn { width: 100%; height: 54px; border: 0; border-radius: 999px; background: var(--sage-500); color: #fff; font-size: 15px; font-weight: 800; cursor: pointer; transition: transform .2s, background .2s, box-shadow .2s; box-shadow: 0 10px 22px rgba(87, 115, 87, .26); }
+.submit-btn:hover { background: var(--sage-600); transform: translateY(-1px); }
+.auth-footer { text-align: center; margin: 22px 0 0; font-size: 13px; color: var(--muted); font-weight: 500; }
+.auth-footer button { border: 0; background: transparent; color: var(--sage-600); font-weight: 800; cursor: pointer; font-size: 13px; margin-left: 4px; }
+.auth-footer button:hover { color: var(--sage-900); }
+.security { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--line); font-size: 12px; font-weight: 500; color: var(--muted); }
+.security svg { width: 15px; height: 15px; color: var(--sage-500); }
+
+/* ================= STATS ================= */
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px; margin-top: 64px; }
+.stat { padding: 30px 16px; text-align: center; background: #fff; border: 1px solid var(--line); border-radius: var(--radius-md); box-shadow: 0 8px 24px rgba(109, 140, 109, .07); }
+.stat strong { display: block; font-size: 38px; font-weight: 800; letter-spacing: -.04em; color: var(--sage-800); }
+.stat span { display: block; margin-top: 6px; font-size: 14px; font-weight: 500; color: var(--sage-600); }
+
+/* ================= RESPONSIVE ================= */
+@media (max-width: 1020px) {
+    .hero-grid { grid-template-columns: 1fr; gap: 40px; }
+    .auth-card { justify-self: center; }
+    .stats { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 860px) {
+    .nav-links a.link { display: none; }
+}
+@media (max-width: 560px) {
+    .nav-inner { padding: 12px 16px; gap: 10px; }
+    .logo { gap: 8px; }
+    .logo img { width: 38px; height: 38px; }
+    .logo-text strong { font-size: 18px; }
+    .nav-links { gap: 0; }
+    .logo-text span { display: none; }
+    .pill-outline { padding: 8px 14px; }
+    .nav-actions { gap: 8px; margin-left: 0; }
+    .nav-actions .pill { font-size: 13px; }
+    .nav-actions .pill-fill { padding: 10px 14px; }
+    .hero { padding-top: 0; }
+    .main { padding: 36px 18px 56px; }
+    .auth-body { padding: 24px 20px 20px; }
+    .hero p.lead { font-size: 16px; }
+    .stats { gap: 14px; margin-top: 44px; }
+    .stat strong { font-size: 30px; }
 }
 </style>
-<link rel="stylesheet" href="assets/css/slearning-responsive.css">
 </head>
 
 <body>
@@ -399,271 +438,277 @@ a { color:inherit; text-decoration:none; }
 <!-- NAVBAR -->
 
 <header class="navbar">
-  <div class="nav-inner">
-    <a class="brand" href="index.php" aria-label="SLearning Beranda">
-      <span class="brand-mark">
-        <img src="assets/img/logo-slearning.png" alt="Logo SLearning" width="40" height="40">
-      </span>
-      <span class="brand-text"><strong>SLearning</strong><span>SMKN 7 Batam</span></span>
-    </a>
-    <div class="nav-actions">
-      <a class="btn btn-ghost" href="index.php">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg>
-        Beranda
-      </a>
+    <div class="nav-inner">
+
+        <a href="index.php" class="logo">
+            <img src="assets/img/logo-slearning.png" alt="Logo SLearning">
+            <div class="logo-text">
+                <strong>SLearning</strong>
+                <span>SKAJU Learning • SMKN 7</span>
+            </div>
+        </a>
+
+        <nav class="nav-links">
+            <a class="link" href="index.php#fitur">Fitur</a>
+            <a class="link" href="index.php#jurusan">Jurusan</a>
+            <a class="link" href="index.php#cara-kerja">Cara Kerja</a>
+            <a class="link" href="index.php#kontak">Kontak</a>
+
+            <div class="nav-actions">
+                <a href="#auth" class="pill pill-outline" onclick="setMode('login')">Masuk</a>
+                <a href="#auth" class="pill pill-fill" onclick="setMode('register')">Daftar Gratis</a>
+            </div>
+        </nav>
+
     </div>
-  </div>
 </header>
 
 <!-- MAIN -->
 
 <main class="main">
 
-    <!-- HERO -->
+    <div class="hero-grid">
 
-    <section class="hero">
+        <!-- HERO -->
 
-        <div class="badge">
-            <span class="badge-dot"></span>
-            SMKN 7 BATAM
-        </div>
+        <section class="hero">
 
-        <h1>SLearning <span class="hl">untuk belajar sehari-hari.</span></h1>
+            <div class="badge"><i></i> SKAJU LEARNING • SMK NEGERI 7 BATAM</div>
 
-        <p class="lead">Tugas, quiz, dan kehadiran kelas dalam satu tempat.</p>
+            <h1>Belajar lebih cepat.<br>Kumpul <mark>tepat waktu.</mark></h1>
 
-    </section>
+            <p class="lead">
+                SLearning menyatukan <strong>Quiziz</strong> dan <strong>pengumpulan tugas</strong>
+                dalam satu tempat. Tanpa grup chat tercecer, tanpa deadline terlewat.
+            </p>
 
-    <!-- AUTH CARD -->
-
-    <section class="auth-card" id="auth">
-
-        <div class="auth-header">
-            <h2 id="formTitle">Masuk ke SLearning</h2>
-            <p id="formSubtitle">Gunakan akun sekolahmu.</p>
-        </div>
-
-        <?php if ($error): ?>
-            <div class="alert error">
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg>
-                <span><?= htmlspecialchars($error) ?></span>
+            <div class="hero-cta">
+                <a href="#auth" class="pill pill-fill" onclick="setMode('register')">
+                    Mulai Belajar
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                </a>
+                <a href="index.php#fitur" class="pill pill-light">Lihat Fitur</a>
             </div>
-        <?php endif; ?>
 
-        <?php if ($success): ?>
-            <div class="alert success">
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.5 2.5 2.5 5-5.5"/></svg>
-                <span><?= htmlspecialchars($success) ?></span>
+            <div class="checks">
+                <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg>1.280 siswa aktif</span>
+                <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg>6 program keahlian</span>
+                <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg>Gratis untuk warga sekolah</span>
             </div>
-        <?php endif; ?>
 
-        <?php if ($dashboardMissing): ?>
-            <div class="alert error">
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg>
-                <span>Login berhasil, tetapi halaman <b><?= htmlspecialchars($dashboardMissing) ?></b> belum ada di folder proyek.
-                <a href="login.php?logout=1" style="text-decoration:underline;font-weight:700;">Keluar</a></span>
+        </section>
+
+        <!-- AUTHENTICATION CARD -->
+
+        <section class="auth-card" id="auth">
+
+            <div class="auth-bar">
+                <i></i><i></i><i></i>
+                <span>slearning.smkn7 — masuk</span>
             </div>
-        <?php endif; ?>
 
-        <!-- TAB PERAN -->
+            <div class="auth-body">
 
-        <div class="tabs role-tabs" id="roleTabs">
-            <button type="button" class="tab role-tab" data-role="murid" onclick="setRole('murid')">Siswa</button>
-            <button type="button" class="tab role-tab" data-role="guru" onclick="setRole('guru')">Guru</button>
-            <button type="button" class="tab role-tab" data-role="waka" onclick="setRole('waka')">Waka</button>
-        </div>
+                <div class="auth-header">
+                    <h2 id="formTitle">Masuk ke SLearning</h2>
+                    <p id="formSubtitle">Masukkan username dan password, lalu pilih peran login.</p>
+                </div>
 
-        <!-- FORM -->
+                <?php if ($error): ?>
+                    <div class="alert error"><?= htmlspecialchars($error) ?></div>
+                <?php endif; ?>
 
-        <form method="POST" action="" id="authForm">
+                <?php if ($success): ?>
+                    <div class="alert success"><?= htmlspecialchars($success) ?></div>
+                <?php endif; ?>
 
-            <input
-                type="hidden"
-                name="mode"
-                id="mode"
-                value="<?= htmlspecialchars($mode) ?>">
+                <?php if ($dashboardMissing): ?>
+                    <div class="alert error">
+                        Login berhasil, tetapi halaman <b><?= htmlspecialchars($dashboardMissing) ?></b> belum ada di folder proyek.
+                        <a href="login.php?logout=1" style="text-decoration:underline;font-weight:700;">Keluar</a>
+                    </div>
+                <?php endif; ?>
 
-            <!-- REGISTER FIELDS -->
+                <!-- FORM -->
 
-            <div id="registerFields">
+                <form method="POST" action="" id="authForm">
 
-                <input type="hidden" name="jenis" id="jenis" value="<?= htmlspecialchars($initRole) ?>">
+                    <input type="hidden" name="mode" id="mode" value="<?= htmlspecialchars($mode) ?>">
 
-                <!-- NAMA -->
+                    <!-- REGISTER FIELDS -->
 
-                <div class="form-group">
+                    <div id="registerFields">
 
-                    <label for="nama">Nama Lengkap</label>
+                        <input type="hidden" name="jenis" id="jenis" value="<?= htmlspecialchars($initRole) ?>">
 
-                    <div class="input-box">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4-6 8-6s6.5 2 8 6"/></svg>
+                        <!-- DAFTAR SEBAGAI -->
 
-                        <input
-                            type="text"
-                            name="nama"
-                            id="nama"
-                            placeholder="Nama lengkap"
-                            value="<?= htmlspecialchars($nama) ?>">
+                        <div class="form-group" id="registerRoleGroup">
+                            <label for="registerRoleSelect">Daftar sebagai</label>
+                            <div class="field">
+                                <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+                                <select id="registerRoleSelect" onchange="setRole(this.value)">
+                                    <option value="murid">Murid</option>
+                                    <option value="guru">Guru</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- NAMA -->
+
+                        <div class="form-group">
+                            <label for="nama">Nama Lengkap</label>
+                            <div class="field">
+                                <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+                                <input type="text" name="nama" id="nama" placeholder="Masukkan nama lengkap" value="<?= htmlspecialchars($nama) ?>">
+                            </div>
+                        </div>
+
+                        <!-- NIS -->
+
+                        <div class="form-group" id="nisRegisterGroup" style="display:none;">
+                            <label for="nis">NIS (Nomor Induk Siswa)</label>
+                            <div class="field">
+                                <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 10h4M7 14h6"/></svg>
+                                <input type="text" name="nis" id="nis" placeholder="Masukkan NIS (hanya angka)" value="<?= htmlspecialchars($nis) ?>" autocomplete="off" inputmode="numeric" pattern="[0-9]{3,30}" maxlength="30" title="NIS hanya boleh berisi angka" oninput="this.value=this.value.replace(/[^0-9]/g,'')">
+                            </div>
+                        </div>
+
+                        <!-- JURUSAN -->
+
+                        <div class="form-group" id="jurusanRegisterGroup" style="display:none;">
+                            <label for="jurusan">Jurusan</label>
+                            <div class="field">
+                                <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+                                <select name="jurusan" id="jurusan">
+                                    <option value="">-- Pilih jurusan --</option>
+                                    <?php foreach ($jurusanList as $j): ?>
+                                        <option value="<?= htmlspecialchars($j) ?>" <?= $jurusan === $j ? "selected" : "" ?>><?= htmlspecialchars($j) ?></option>
+                                    <?php endforeach; ?>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- USERNAME (guru) -->
+
+                        <div class="form-group" id="registerUsernameGroup">
+                            <label for="register_username">Username</label>
+                            <div class="field">
+                                <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+                                <input type="text" name="register_username" id="register_username" placeholder="Masukkan username" autocomplete="username" value="<?= htmlspecialchars($username) ?>">
+                            </div>
+                        </div>
+
+                        <!-- EMAIL (guru) -->
+
+                        <div class="form-group" id="emailGroup">
+                            <label for="email">Gmail / Email</label>
+                            <div class="field">
+                                <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+                                <input type="email" name="email" id="email" placeholder="nama@gmail.com" autocomplete="email" oninput="limitEmailCom(this)" value="<?= htmlspecialchars($email) ?>">
+                            </div>
+                        </div>
+
                     </div>
 
-                </div>
+                    <input type="hidden" name="login_type" id="login_type" value="<?= htmlspecialchars($initRole) ?>">
 
-                <!-- NIS -->
+                    <!-- USERNAME (masuk) -->
 
-                <div class="form-group" id="nisRegisterGroup" style="display:none;">
-                    <label for="nis">NIS</label>
-                    <div class="input-box">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 15h4"/><circle cx="9" cy="10" r="1.6"/><path d="M14 9.5h3.5M14 12.5H16"/></svg>
-                        <input type="text" name="nis" id="nis" placeholder="NIS (angka)" value="<?= htmlspecialchars($nis) ?>" autocomplete="off" inputmode="numeric" pattern="[0-9]{3,30}" maxlength="30" title="NIS hanya boleh berisi angka" oninput="this.value=this.value.replace(/[^0-9]/g,'')">
+                    <div class="form-group" id="loginUsernameGroup">
+                        <label for="login_username" id="usernameLabel">Username</label>
+                        <div class="field">
+                            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+                            <input type="text" name="username" id="login_username" placeholder="Masukkan username" autocomplete="username" value="<?= htmlspecialchars($mode === 'login' && $username === '' ? $loginNama : $username) ?>">
+                        </div>
+                    </div>
+
+                    <!-- PASSWORD -->
+
+                    <div class="form-group">
+                        <label for="password">Password</label>
+                        <div class="field has-toggle">
+                            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+                            <input type="password" name="password" id="password" placeholder="Masukkan password" required>
+                            <button type="button" class="toggle" onclick="togglePassword('password')" aria-label="Tampilkan password">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- CONFIRM PASSWORD -->
+
+                    <div class="form-group" id="confirmGroup">
+                        <label for="confirm_password">Konfirmasi Password</label>
+                        <div class="field has-toggle">
+                            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+                            <input type="password" name="confirm_password" id="confirm_password" placeholder="Ulangi password">
+                            <button type="button" class="toggle" onclick="togglePassword('confirm_password')" aria-label="Tampilkan konfirmasi password">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- LOGIN SEBAGAI -->
+
+                    <div class="form-group" id="loginRoleGroup">
+                        <label for="loginRoleSelect">Login sebagai</label>
+                        <div class="field">
+                            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+                            <select id="loginRoleSelect" onchange="setRole(this.value)">
+                                <option value="waka">Waka</option>
+                                <option value="guru">Guru</option>
+                                <option value="murid">Murid</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- LOGIN OPTIONS -->
+
+                    <div class="form-options" id="loginOptions">
+                        <label class="remember">
+                            <input type="checkbox" name="remember" value="1" <?= isset($_COOKIE["slearning_remember"]) ? "checked" : "" ?>>
+                            Ingat saya
+                        </label>
+                        <a href="#" class="forgot">Lupa password?</a>
+                    </div>
+
+                    <!-- SUBMIT -->
+
+                    <button type="submit" class="submit-btn" id="submitBtn">Masuk</button>
+
+                </form>
+
+                <!-- FOOTER -->
+
+                <div class="auth-footer">
+                    <div id="footerNormal">
+                        <span id="footerText">Belum punya akun?</span>
+                        <button type="button" id="footerButton" onclick="setMode(currentMode === 'register' ? 'login' : 'register')">Daftar gratis</button>
+                    </div>
+                    <div id="footerAdmin" style="display:none;">
+                        Akun Petugas/Admin dibuat oleh pengelola sistem, jadi tidak ada pendaftaran untuk peran ini.
                     </div>
                 </div>
 
-                <div class="form-group" id="jurusanRegisterGroup" style="display:none;">
-                    <label for="jurusan">Jurusan</label>
-                    <select name="jurusan" id="jurusan" class="select-box">
-                        <option value="">-- Pilih jurusan --</option>
-                        <?php foreach ($jurusanList as $j): ?>
-                            <option value="<?= htmlspecialchars($j) ?>" <?= $jurusan === $j ? "selected" : "" ?>><?= htmlspecialchars($j) ?></option>
-                        <?php endforeach; ?>
-                    </select>
-                </div>
-
-                <div class="form-group" id="registerUsernameGroup">
-                    <label for="register_username">Username</label>
-                    <div class="input-box">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8"/></svg>
-                        <input type="text" name="register_username" id="register_username" placeholder="Username" autocomplete="username" value="<?= htmlspecialchars($username) ?>">
-                    </div>
-                </div>
-
-                <div class="form-group" id="emailGroup">
-
-                    <label for="email">Email</label>
-
-                    <div class="input-box">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>
-
-                        <input
-                            type="email"
-                            name="email"
-                            id="email"
-                            placeholder="nama@gmail.com"
-                            autocomplete="email"
-                            oninput="limitEmailCom(this)"
-                            value="<?= htmlspecialchars($email) ?>">
-                    </div>
-
+                <div class="security">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 4.5 3.2 8 8 9 4.8-1 8-4.5 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg>
+                    Akses khusus warga SMK Negeri 7 Batam
                 </div>
 
             </div>
 
-            <input type="hidden" name="login_type" id="login_type" value="<?= htmlspecialchars($initRole) ?>">
+        </section>
 
-            <div class="form-group" id="loginNamaGroup">
-                <label for="login_nama">Nama / NIS</label>
-                <div class="input-box">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4-6 8-6s6.5 2 8 6"/></svg>
-                    <input type="text" name="login_nama" id="login_nama" placeholder="Nama lengkap atau NIS" value="<?= htmlspecialchars($loginNama) ?>" autocomplete="username" maxlength="100" oninput="this.value=this.value.replace(/[^A-Za-z0-9 \.\'\,\-]/g,'')">
-                </div>
-            </div>
+    </div>
 
-            <div class="form-group" id="loginUsernameGroup">
-                <label for="login_username" id="usernameLabel">Username</label>
-                <div class="input-box">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8"/></svg>
-                    <input type="text" name="username" id="login_username" placeholder="Username" autocomplete="username" value="<?= htmlspecialchars($username) ?>">
-                </div>
-            </div>
+    <!-- STATISTIK -->
 
-            <!-- PASSWORD -->
-
-            <div class="form-group">
-
-                <label for="password">Password</label>
-
-                <div class="input-box">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
-
-                    <input
-                        type="password"
-                        name="password"
-                        id="password"
-                        placeholder="Password"
-                        required>
-
-                    <button
-                        type="button"
-                        class="password-toggle"
-                        id="toggle_password"
-                        onclick="togglePassword('password')"
-                        aria-label="Tampilkan atau sembunyikan password">
-                        <svg class="ic-eye" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
-                        <svg class="ic-off" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.6 10.6 0 0 1 12 19c-6.5 0-10-7-10-7a17.6 17.6 0 0 1 4.06-4.94M9.9 5.1A10.4 10.4 0 0 1 12 5c6.5 0 10 7 10 7a17.7 17.7 0 0 1-2.16 3.19M9.9 9.9a3 3 0 0 0 4.2 4.2"/><path d="m2 2 20 20"/></svg>
-                    </button>
-                </div>
-
-            </div>
-
-            <!-- CONFIRM PASSWORD -->
-
-            <div class="form-group" id="confirmGroup">
-
-                <label for="confirm_password">Ulangi password</label>
-
-                <div class="input-box">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
-
-                    <input
-                        type="password"
-                        name="confirm_password"
-                        id="confirm_password"
-                        placeholder="Ulangi password">
-
-                    <button
-                        type="button"
-                        class="password-toggle"
-                        id="toggle_confirm_password"
-                        onclick="togglePassword('confirm_password')"
-                        aria-label="Tampilkan atau sembunyikan password">
-                        <svg class="ic-eye" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
-                        <svg class="ic-off" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.6 10.6 0 0 1 12 19c-6.5 0-10-7-10-7a17.6 17.6 0 0 1 4.06-4.94M9.9 5.1A10.4 10.4 0 0 1 12 5c6.5 0 10 7 10 7a17.7 17.7 0 0 1-2.16 3.19M9.9 9.9a3 3 0 0 0 4.2 4.2"/><path d="m2 2 20 20"/></svg>
-                    </button>
-                </div>
-
-            </div>
-
-            <!-- LOGIN OPTIONS -->
-
-            <div class="form-options" id="loginOptions">
-                <label class="remember">
-                    <input type="checkbox" name="remember" value="1" <?= isset($_COOKIE["slearning_remember"]) ? "checked" : "" ?>>
-                    Ingat saya
-                </label>
-            </div>
-
-            <!-- SUBMIT -->
-
-            <button
-                type="submit"
-                class="submit-btn"
-                id="submitBtn">
-
-                Masuk
-
-            </button>
-
-        </form>
-
-        <!-- FOOTER -->
-
-        <div class="auth-footer">
-            <div id="footerNormal">
-                <span id="footerText">Belum punya akun?</span>
-                <button type="button" id="footerButton" onclick="setMode(currentMode === 'register' ? 'login' : 'register')">Daftar gratis</button>
-            </div>
-            <div id="footerAdmin" style="display:none;">Akun dibuat oleh sekolah.</div>
-        </div>
-
+    <section class="stats">
+        <div class="stat"><strong>1.280</strong><span>Peserta Didik</span></div>
+        <div class="stat"><strong>6</strong><span>Program Keahlian</span></div>
+        <div class="stat"><strong>2</strong><span>Fitur Inti: Quiziz &amp; Tugas</span></div>
+        <div class="stat"><strong>100%</strong><span>Gratis Warga SKAJU</span></div>
     </section>
 
 </main>
@@ -677,11 +722,12 @@ function setRole(role) {
     currentRole = role;
     document.getElementById("jenis").value = role;
     document.getElementById("login_type").value = role;
-    document.querySelectorAll(".role-tab").forEach(btn => btn.classList.toggle("active", btn.dataset.role === role));
+    document.getElementById("loginRoleSelect").value = role;
+    document.getElementById("registerRoleSelect").value = role;
     const isAdmin = role === "admin";
     document.getElementById("footerNormal").style.display = isAdmin ? "none" : "block";
     document.getElementById("footerAdmin").style.display = isAdmin ? "block" : "none";
-    document.getElementById("login_username").placeholder = isAdmin ? "Username petugas / admin" : "Masukkan username";
+    document.getElementById("login_username").placeholder = role === "murid" ? "Username (murid: NIS atau nama lengkap)" : "Masukkan username";
     updateRegistrationFields();
     updateLoginFields();
 }
@@ -690,19 +736,18 @@ function setMode(mode) {
     currentMode = mode;
     const isRegister = mode === "register";
     document.getElementById("mode").value = mode;
-    document.getElementById("formTitle").textContent = isRegister ? "Buat Akun SLearning" : "Masuk ke SLearning";
-    document.getElementById("formSubtitle").textContent = isRegister ? "Isi data sesuai peranmu." : "Gunakan akun sekolahmu.";
+    document.getElementById("formTitle").textContent = isRegister ? "Buat akun SLearning" : "Masuk ke SLearning";
+    document.getElementById("formSubtitle").textContent = isRegister ? "Pilih jenis akun, lalu lengkapi data berikut." : "Masukkan username dan password, lalu pilih peran login.";
+    document.querySelector(".auth-bar span").textContent = isRegister ? "slearning.smkn7 — daftar" : "slearning.smkn7 — masuk";
     document.getElementById("registerFields").style.display = isRegister ? "block" : "none";
     document.getElementById("confirmGroup").style.display = isRegister ? "block" : "none";
     document.getElementById("loginOptions").style.display = isRegister ? "none" : "flex";
     document.getElementById("confirm_password").required = isRegister;
-    document.getElementById("submitBtn").textContent = isRegister ? "Buat Akun" : "Masuk";
+    document.getElementById("submitBtn").textContent = isRegister ? "Daftar Sekarang →" : "Masuk";
     document.getElementById("footerText").textContent = isRegister ? "Sudah punya akun?" : "Belum punya akun?";
     document.getElementById("footerButton").textContent = isRegister ? "Masuk di sini" : "Daftar gratis";
     document.getElementById("password").autocomplete = isRegister ? "new-password" : "current-password";
-    // Tab Petugas/Admin dihapus; tab Waka disembunyikan saat daftar.
-    document.querySelector('.role-tab[data-role="waka"]').style.display = isRegister ? "none" : "";
-    document.getElementById("roleTabs").style.setProperty("--cols", isRegister ? 2 : 3);
+    // Waka tidak bisa mendaftar lewat form (pilihan peran daftar hanya Murid/Guru).
     setRole(currentRole);
 }
 
@@ -720,12 +765,10 @@ function updateRegistrationFields() {
 }
 
 function updateLoginFields() {
-    const student = currentRole === "murid";
     const isLogin = currentMode === "login";
-    document.getElementById("loginNamaGroup").style.display = isLogin && student ? "block" : "none";
-    document.getElementById("loginUsernameGroup").style.display = isLogin && !student ? "block" : "none";
-    document.getElementById("login_nama").required = isLogin && student;
-    document.getElementById("login_username").required = isLogin && !student;
+    document.getElementById("loginUsernameGroup").style.display = isLogin ? "block" : "none";
+    document.getElementById("loginRoleGroup").style.display = isLogin ? "block" : "none";
+    document.getElementById("login_username").required = isLogin;
 }
 
 // Email berhenti bisa diketik setelah domain berakhir di ".com" (spasi juga dibuang).
@@ -738,13 +781,10 @@ function limitEmailCom(input) {
 
 function togglePassword(id) {
     const input = document.getElementById(id);
-    const btn = document.getElementById("toggle_" + id);
     input.type = input.type === "password" ? "text" : "password";
-    if (btn) btn.classList.toggle("showing", input.type === "text");
 }
 setMode(currentMode);
 </script>
 
-<script src="assets/js/sl-dialog.js"></script>
 </body>
 </html>

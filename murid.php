@@ -34,6 +34,9 @@ mysqli_set_charset($koneksi, 'utf8mb4');
 if (is_file(__DIR__ . '/config/helpers.php')) {
     require_once __DIR__ . '/config/helpers.php';
 }
+if (is_file(__DIR__ . '/config/quiz_lib.php')) {
+    require_once __DIR__ . '/config/quiz_lib.php';
+}
 
 if (!function_exists('e')) {
     function e($value): string {
@@ -327,11 +330,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if (isset($_POST['kirim_laporan'])) {
         $terlaporId = (int)($_POST['terlapor_id'] ?? 0);
+        $namaTerlapor = trim($_POST['nama_terlapor'] ?? '');
         $kategori = trim($_POST['kategori'] ?? '');
         $deskripsi = trim($_POST['deskripsi'] ?? '');
+        $kategoriValid = ['Perkataan Kasar / Bullying', 'Pelecehan / Tindak Kekerasan', 'Kecurangan / Menyontek', 'Sikap Tidak Profesional', 'Lainnya'];
 
-        if ($terlaporId <= 0 || $kategori === '' || $deskripsi === '') {
-            flash_murid('Semua kolom laporan wajib diisi.', 'error');
+        // Form murid memakai isian nama (bukan pilihan), jadi ID pengguna dicari dari nama yang diketik.
+        if ($terlaporId <= 0 && $namaTerlapor !== '') {
+            $cariTarget = stmt_row($koneksi, "SELECT id FROM login WHERE LOWER(nama) = LOWER(?) AND jenis IN ('guru','murid') AND id<>? LIMIT 1", 'si', [$namaTerlapor, $uid]);
+            if ($cariTarget) $terlaporId = (int)$cariTarget['id'];
+        }
+
+        if ($terlaporId <= 0) {
+            flash_murid($namaTerlapor !== '' ? 'Nama pengguna tidak ditemukan. Ketik nama sesuai saran yang muncul, lalu kirim lagi.' : 'Nama pengguna yang dilaporkan wajib diisi.', 'error');
+        } elseif (!in_array($kategori, $kategoriValid, true)) {
+            flash_murid('Pilih kategori masalah yang sesuai.', 'error');
+        } elseif ($deskripsi === '') {
+            flash_murid('Keterangan dan detail masalah wajib diisi.', 'error');
         } else {
             $target = stmt_row($koneksi, "SELECT id,jenis FROM login WHERE id=? AND jenis IN ('guru','murid') AND id<>? LIMIT 1", 'ii', [$terlaporId, $uid]);
             if (!$target) {
@@ -523,6 +538,42 @@ span.profile-chip-avatar { display: flex; align-items: center; justify-content: 
 span.profile-avatar-lg { display: flex; align-items: center; justify-content: center; font-size: 28px; font-weight: 800; color: var(--sage-800); background: var(--sage-100); }
 .profile-photo-field { flex: 1; min-width: 0; }
 .profile-photo-field input[type="file"] { max-width: 100%; background: #FFFFFF; }
+
+/* ================= HALAMAN QUIZ MURID ================= */
+.kelas-stat-icon.live { background: var(--red-bg); color: var(--red-tx); border-color: var(--red-bd); }
+.quiz-filter { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 12px 14px; margin-bottom: 18px; background: var(--sage-body); border: 1px solid var(--sage-50); border-radius: var(--radius-md); }
+.quiz-filter-label { margin-right: auto; font-size: 11px; font-weight: 800; letter-spacing: 0.7px; text-transform: uppercase; color: var(--sage-600); }
+.quiz-filter button { display: inline-flex; align-items: center; gap: 5px; border: 1px solid var(--sage-100); background: #fff; color: var(--sage-600); padding: 8px 14px; border-radius: 999px; font-size: 11.5px; font-weight: 800; font-family: inherit; cursor: pointer; transition: 0.2s ease; }
+.quiz-filter button:hover { border-color: var(--sage-300); color: var(--sage-800); }
+.quiz-filter button.active { background: var(--sage-800); border-color: var(--sage-800); color: #fff; }
+.quiz-filter button span { opacity: 0.7; margin-left: 2px; }
+.quiz-hero-desc { margin: 0 0 16px; max-width: 620px; font-size: 13px; line-height: 1.7; color: #D1E0D1; font-weight: 500; }
+.quiz-item { border-left-color: var(--sage-300); }
+.quiz-item.is-live { border-left-color: var(--red-tx); box-shadow: 0 0 0 3px rgba(180, 35, 24, 0.06); }
+.quiz-item.is-done { border-left-color: var(--sage-600); }
+.quiz-item.is-live .tugas-item-icon { background: var(--red-bg); color: var(--red-tx); border-color: var(--red-bd); }
+.quiz-item.is-done .tugas-item-icon { background: var(--sage-50); color: var(--sage-600); border-color: var(--sage-100); }
+.quiz-desc { margin: 12px 0 0; padding: 11px 14px; background: var(--sage-body); border-left: 3px solid var(--sage-100); border-radius: 10px; font-size: 13px; line-height: 1.6; color: var(--sage-800); font-weight: 500; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.quiz-live-strip { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 14px; padding: 10px 13px; border-radius: 10px; background: var(--red-bg); border: 1px solid var(--red-bd); color: var(--red-tx); font-size: 12px; font-weight: 700; }
+.quiz-live-strip b { font-variant-numeric: tabular-nums; font-size: 13px; }
+.quiz-note { display: flex; align-items: center; gap: 7px; margin-top: 14px; padding: 10px 13px; border-radius: 10px; background: #FFF8D6; border: 1px solid #F2E7B5; color: #577357; font-size: 12px; font-weight: 600; }
+.quiz-note.muted { background: var(--sage-body); border-color: var(--sage-100); color: var(--sage-600); }
+.quiz-card-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 16px; padding-top: 14px; border-top: 1px dashed var(--sage-100); }
+.quiz-help { font-size: 12px; font-weight: 700; color: var(--sage-600); }
+.quiz-btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 42px; padding: 0 20px; border-radius: 50px; background: var(--sage-600); color: #fff; font-size: 12.5px; font-weight: 800; text-decoration: none; border: 0; transition: 0.2s ease; white-space: nowrap; }
+.quiz-btn:hover { background: var(--sage-800); transform: translateY(-1px); }
+.quiz-btn.live { background: var(--red-tx); }
+.quiz-btn.live:hover { background: #951d14; }
+.quiz-btn.disabled { background: var(--sage-50); color: var(--sage-600); border: 1px solid var(--sage-100); cursor: not-allowed; }
+.quiz-btn.disabled:hover { transform: none; background: var(--sage-50); }
+.quiz-item .tugas-nilai { margin-top: 14px; margin-bottom: 0; }
+.quiz-live-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; flex-shrink: 0; animation: quizPulse 1.7s infinite; }
+@keyframes quizPulse { 70% { box-shadow: 0 0 0 7px rgba(180, 35, 24, 0); } 100% { box-shadow: 0 0 0 0 rgba(180, 35, 24, 0); } }
+@media (max-width: 768px) {
+    .quiz-filter { gap: 6px; padding: 10px; }
+    .quiz-filter-label { width: 100%; margin: 0 0 2px; }
+    .quiz-card-foot .quiz-btn { width: 100%; }
+}
 
 .logo { display: flex; align-items: center; gap: 10px; text-decoration: none; font-size: 22px; font-weight: 800; color: var(--sage-800); letter-spacing: -0.5px; }
 .logo .logo-mark { display:flex; align-items:center; flex-shrink:0; }
@@ -879,6 +930,83 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:12px;bor
 .tugas-upload-form .btn { padding: 10px 18px; white-space: nowrap; }
 .tugas-upload-note { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 10px 0 0; font-size: 11.5px; color: var(--sage-600); font-weight: 600; }
 .tugas-locked { display: inline-flex; align-items: center; gap: 6px; margin: 12px 0 0; font-size: 12px; font-weight: 700; color: var(--red-tx); background: var(--red-bg); border: 1px solid var(--red-bd); border-radius: 10px; padding: 10px 13px; }
+
+/* ================= HALAMAN LAPOR ================= */
+.lapor-hero { position: relative; overflow: hidden; background: linear-gradient(135deg, #1D261D 0%, #1D261D 48%, #2F402F 100%); border-radius: var(--radius-lg); padding: 34px 38px; color: #fff; margin-bottom: 22px; box-shadow: var(--shadow-lg); }
+.lapor-hero::before { content: ''; position: absolute; right: -6%; top: -55%; width: 340px; height: 340px; background: radial-gradient(circle, rgba(255, 248, 214, 0.18) 0%, transparent 68%); border-radius: 50%; }
+.lapor-hero::after { content: ''; position: absolute; left: -8%; bottom: -60%; width: 300px; height: 300px; background: radial-gradient(circle, rgba(109, 140, 109, 0.4) 0%, transparent 70%); border-radius: 50%; }
+.lapor-hero-mark { position: absolute; right: 26px; bottom: -26px; z-index: 1; color: rgba(255, 248, 214, 0.1); pointer-events: none; }
+.lapor-hero-top { position: relative; z-index: 2; display: flex; justify-content: space-between; align-items: center; gap: 14px; margin-bottom: 18px; }
+.lapor-eyebrow { display: inline-flex; align-items: center; gap: 7px; font-size: 11px; font-weight: 800; letter-spacing: 1.2px; text-transform: uppercase; color: var(--nav-yellow); }
+.lapor-eyebrow.dark { color: var(--red-tx); margin-bottom: 6px; }
+.lapor-status-chip { background: var(--nav-yellow); color: #577357; border: 1px solid var(--nav-yellow-dark); padding: 6px 13px; border-radius: 50px; font-size: 11px; font-weight: 800; letter-spacing: 0.4px; text-transform: uppercase; white-space: nowrap; }
+.lapor-hero-content { position: relative; z-index: 2; max-width: 700px; }
+.lapor-hero h1 { margin: 0 0 10px; font-size: 30px; line-height: 1.2; letter-spacing: -0.5px; color: #fff; font-weight: 800; }
+.lapor-hero p { margin: 0 0 16px; font-size: 13.5px; line-height: 1.65; color: #D1E0D1; font-weight: 500; }
+.lapor-hero-meta { display: flex; flex-wrap: wrap; gap: 10px; }
+.lapor-meta-item { display: inline-flex; align-items: center; gap: 7px; padding: 7px 12px; border-radius: 50px; background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.1); font-size: 12px; font-weight: 600; color: #D1E0D1; }
+.lapor-meta-item svg { color: var(--nav-yellow); flex-shrink: 0; }
+.lapor-meta-item strong { color: #fff; font-weight: 700; }
+
+.lapor-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 16px; margin-bottom: 22px; }
+.lapor-stat { background: #fff; border: 1px solid var(--sage-50); border-radius: var(--radius-md); padding: 18px 20px; display: flex; align-items: center; gap: 14px; min-width: 0; box-shadow: var(--shadow-sm); }
+.lapor-stat-icon { width: 46px; height: 46px; min-width: 46px; border-radius: 13px; display: flex; align-items: center; justify-content: center; background: var(--nav-yellow); color: #577357; border: 1px solid var(--nav-yellow-dark); }
+.lapor-stat-icon.dark { background: var(--red-tx); color: #fff; border-color: var(--red-tx); }
+.lapor-stat-icon.green { background: var(--sage-50); color: var(--sage-600); border-color: var(--sage-100); }
+.lapor-stat h3 { margin: 0 0 3px; font-size: 26px; line-height: 1; color: var(--sage-900); font-weight: 800; overflow-wrap: anywhere; }
+.lapor-stat p { margin: 0; font-size: 12px; font-weight: 700; color: var(--sage-600); overflow-wrap: anywhere; }
+
+.lapor-panel { background: #fff; border: 1px solid var(--sage-50); border-radius: var(--radius-lg); padding: 28px 30px; margin-bottom: 24px; box-shadow: var(--shadow-sm); }
+.lapor-panel-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 20px; flex-wrap: wrap; }
+.lapor-panel-head h2 { margin: 0 0 5px; font-size: 20px; color: var(--sage-900); font-weight: 800; letter-spacing: -0.3px; }
+.lapor-panel-head p { margin: 0; font-size: 13px; color: var(--sage-600); font-weight: 500; }
+.lapor-count { flex-shrink: 0; font-size: 11.5px; font-weight: 800; color: var(--red-tx); background: var(--red-bg); border: 1px solid var(--red-bd); padding: 7px 13px; border-radius: 50px; }
+
+.lapor-form { display: grid; gap: 18px; }
+.lapor-form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.lapor-field label { display: block; margin-bottom: 8px; font-size: 13px; font-weight: 700; color: var(--sage-800); }
+.lapor-input-wrap { position: relative; }
+.lapor-input-wrap > svg { position: absolute; left: 16px; top: 22px; transform: translateY(-50%); color: var(--sage-300); pointer-events: none; }
+.lapor-input-wrap input { padding-left: 46px; min-height: 48px; margin: 0; background: var(--sage-body); border: 1px solid var(--sage-100); border-radius: 10px; }
+.lapor-form select { min-height: 48px; margin: 0; background: var(--sage-body); border: 1px solid var(--sage-100); border-radius: 10px; cursor: pointer; }
+.lapor-form textarea { min-height: 140px; resize: vertical; line-height: 1.65; margin: 0; background: var(--sage-body); border: 1px solid var(--sage-100); border-radius: 10px; }
+.lapor-form input:focus, .lapor-form select:focus, .lapor-form textarea:focus { border-color: var(--sage); box-shadow: 0 0 0 4px rgba(109, 140, 109, 0.1); }
+.lapor-hint { margin: 8px 0 0; font-size: 12px; color: var(--sage-600); font-weight: 600; }
+.lapor-match { margin: 6px 0 0; font-size: 12px; font-weight: 700; min-height: 18px; }
+.lapor-match.is-ok { color: var(--green-tx); }
+.lapor-match.is-warn { color: var(--red-tx); }
+.lapor-note { display: flex; align-items: flex-start; gap: 9px; padding: 11px 14px; border-radius: 12px; background: var(--red-bg); border: 1px solid var(--red-bd); color: var(--red-tx); font-size: 12.5px; font-weight: 600; line-height: 1.55; }
+.lapor-note svg { flex-shrink: 0; margin-top: 1px; }
+.lapor-submit { display: inline-flex; align-items: center; gap: 8px; justify-content: center; width: 100%; min-height: 48px; background: var(--red-tx); color: #fff; border: 0; border-radius: 30px; padding: 0 20px; font-size: 13.5px; font-weight: 800; cursor: pointer; transition: 0.2s; box-shadow: 0 4px 12px rgba(180, 35, 24, 0.28); }
+.lapor-submit:hover { background: #951d14; transform: translateY(-1px); box-shadow: 0 6px 16px rgba(180, 35, 24, 0.34); }
+
+.lapor-history { display: grid; gap: 14px; }
+.lapor-history-item { padding: 18px 20px; background: #fff; border: 1px solid var(--sage-50); border-left: 4px solid var(--red-tx); border-radius: var(--radius-md); box-shadow: var(--shadow-sm); transition: border-color 0.2s, box-shadow 0.2s; }
+.lapor-history-item:hover { border-color: var(--sage-100); border-left-color: var(--red-tx); box-shadow: var(--shadow-md); }
+.lapor-history-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
+.lapor-history-title { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 15.5px; font-weight: 800; color: var(--sage-900); overflow-wrap: anywhere; }
+.lapor-history-icon { width: 34px; height: 34px; min-width: 34px; border-radius: 10px; display: flex; align-items: center; justify-content: center; background: var(--red-bg); color: var(--red-tx); border: 1px solid var(--red-bd); }
+.lapor-history-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+.lapor-cat { display: inline-flex; align-items: center; padding: 5px 11px; border-radius: 8px; background: var(--sage-50); border: 1px solid var(--sage-100); color: var(--sage-800); font-size: 11.5px; font-weight: 700; }
+.lapor-history-date { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: var(--sage-500); }
+.lapor-history-text { margin: 0; padding: 12px 14px; background: var(--sage-body); border-left: 3px solid var(--red-bd); border-radius: 10px; font-size: 13.5px; line-height: 1.65; color: var(--sage-800); overflow-wrap: anywhere; }
+.lapor-status { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; padding: 6px 12px; border-radius: 50px; font-size: 11px; font-weight: 800; white-space: nowrap; }
+.lapor-status.pending { background: var(--nav-yellow); border: 1px solid var(--nav-yellow-dark); color: #577357; }
+.lapor-status.diproses { background: var(--sage-50); border: 1px solid var(--sage-100); color: var(--sage-800); }
+.lapor-status.selesai { background: var(--green-bg); border: 1px solid var(--green-bd); color: var(--green-tx); }
+.lapor-empty { text-align: center; padding: 38px 20px; background: var(--sage-body); border: 1px dashed var(--sage-100); border-radius: var(--radius-md); color: var(--sage-600); font-weight: 600; }
+.lapor-empty svg { color: var(--sage-300); margin: 0 auto 12px; }
+.lapor-empty p { margin: 0; font-size: 13.5px; }
+
+@media (max-width: 768px) {
+    .lapor-hero { padding: 28px 24px; }
+    .lapor-hero h1 { font-size: 26px; }
+    .lapor-hero-top { flex-wrap: wrap; }
+    .lapor-hero-mark { display: none; }
+    .lapor-stats { grid-template-columns: 1fr; }
+    .lapor-panel { padding: 22px; }
+    .lapor-form-grid { grid-template-columns: 1fr; }
+}
 
 @media(max-width:768px){.header-top{padding:14px 20px;flex-wrap:wrap;gap:16px}.nav-tabs{padding:0 16px}.container{padding:0 13px}.card{padding:18px}.murid-hero{padding:32px 26px;flex-direction:column;align-items:flex-start}.murid-hero-date{position:relative;top:0;right:0;display:inline-flex;margin-bottom:18px}.murid-hero-content{margin:0 auto}.murid-hero h1{font-size:28px}.beranda-grid{grid-template-columns:1fr}.panel-section{padding:22px}.kelas-hero{padding:28px 24px}.kelas-hero h1{font-size:26px}.kelas-hero-top{flex-wrap:wrap}.kelas-hero-mark{display:none}.kkm-card{grid-template-columns:1fr;padding:24px;gap:18px}.tugas-section{padding:22px}.tugas-section-head{flex-direction:column}.tugas-badges{justify-content:flex-start}.kehadiran-panel{padding:22px}.kehadiran-head{flex-direction:column}.kehadiran-grid{grid-template-columns:1fr 1fr}.tugas-accordion summary{padding:16px}.tugas-accordion-body{padding:14px 16px 18px}.tugas-accordion-right{width:100%;justify-content:space-between}.tugas-upload-form input[type="file"]{min-width:100%}.notice-summary{grid-template-columns:1fr;gap:12px}.notice-toolbar{grid-template-columns:1fr;gap:12px}.tugas-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.notice-card{flex-direction:column;gap:14px;padding:18px}.notice-head{flex-direction:column;gap:12px}.notice-foot .notice-link{width:auto}.notice-body{padding:10px 14px}.join-modal-actions{grid-template-columns:1fr}.kelas-list{grid-template-columns:1fr}.profile-chip-text,.profile-chip-chevron{display:none}.header-icons>.profile-chip{padding:4px}}
 @media(max-width:480px){.tugas-stats{grid-template-columns:1fr}}
@@ -1779,40 +1907,224 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:12px;bor
 
 <!-- ================= HALAMAN QUIZ ================= -->
 <?php elseif ($page === 'quiz'): ?>
-  <div class="card">
-    <h2>Quiz Tersedia</h2>
-    
-    <?php 
+  <?php
     $quiz = $inKelas !== '0' ? stmt_rows($koneksi, "
-        SELECT q.id, q.judul, q.durasi_menit, k.nama_kelas, qh.skor, qh.dikerjakan_at 
-        FROM quiz q 
-        JOIN kelas k ON k.id=q.kelas_id 
-        LEFT JOIN quiz_hasil qh ON qh.quiz_id=q.id AND qh.user_id=? 
-        WHERE q.kelas_id IN ($inKelas) AND q.published_at IS NOT NULL 
-        ORDER BY q.id DESC
-    ", 'i', [$uid]) : []; 
-    ?>
-    
-    <?php if (!$quiz): ?>
-      <p class="muted">Belum ada quiz tersedia.</p>
-    <?php else: foreach($quiz as $q): 
-        $sudah_quiz = ($q['skor'] !== null);
-    ?>
-      <div style="padding:16px; border:1px solid var(--line); border-radius:14px; margin-bottom:12px; background:#FFFFFF; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
-        <div>
-          <b style="font-size:16px; color:var(--sage-900);"><?= e($q['judul']) ?></b>
-          <p class="muted" style="margin-top:4px; display:flex; align-items:center; gap:8px; flex-wrap:wrap;"><?= svg_icon('map-pin', 13, 2) ?> Kelas: <strong><?= e($q['nama_kelas']) ?></strong> &nbsp;|&nbsp; <?= svg_icon('clock', 13, 2) ?> Durasi: <strong><?= (int)$q['durasi_menit'] ?> Menit</strong></p>
-        </div>
-        <div>
-          <?php if ($sudah_quiz): ?>
-            <span class="badge-status badge-hijau" style="font-size:14px; padding:8px 16px;"><?= svg_icon('star', 14, 2) ?> Skor: <?= (int)$q['skor'] ?> / 100</span>
-          <?php else: ?>
-            <a class="btn" href="quiziz_murid.php?id=<?= (int)$q['id'] ?>" style="padding:10px 20px; display:inline-flex; align-items:center; gap:8px;">Buka &amp; Kerjakan Quiz <?= svg_icon('arrow-right', 14, 2) ?></a>
-          <?php endif; ?>
-        </div>
+        SELECT q.id, q.judul, q.deskripsi, q.durasi_menit, q.durasi_soal, q.mode, q.acak_soal,
+               q.live_status, q.live_mulai, q.live_selesai, q.published_at,
+               k.nama_kelas, qh.skor, qh.dikerjakan_at,
+               UNIX_TIMESTAMP(q.live_mulai) AS live_mulai_ts,
+               UNIX_TIMESTAMP(q.live_selesai) AS live_selesai_ts,
+               UNIX_TIMESTAMP(NOW()) AS now_ts,
+               (SELECT COUNT(*) FROM quiz_soal qs WHERE qs.quiz_id=q.id) AS jumlah_soal
+        FROM quiz q
+        JOIN kelas k ON k.id=q.kelas_id
+        LEFT JOIN quiz_hasil qh ON qh.quiz_id=q.id AND qh.user_id=?
+        WHERE q.kelas_id IN ($inKelas) AND q.published_at IS NOT NULL
+        ORDER BY (q.mode='live' AND q.live_status='live') DESC, q.id DESC
+    ", 'i', [$uid]) : [];
+
+    $totalQuizMurid = count($quiz);
+    $totalLiveMurid = 0; $totalDoneMurid = 0; $totalSiapMurid = 0;
+    $serverNowMurid = time();
+    foreach ($quiz as $qStat) {
+        $st = quiz_live_state($qStat, (int)$qStat['now_ts']);
+        $serverNowMurid = (int)($qStat['now_ts'] ?? $serverNowMurid);
+        if ($st === 'live') $totalLiveMurid++;
+        if ($qStat['skor'] !== null) $totalDoneMurid++;
+        elseif (($qStat['mode'] ?? 'mandiri') !== 'live' || $st === 'live') $totalSiapMurid++;
+    }
+  ?>
+  <div class="kelas-hero">
+      <div class="kelas-hero-mark"><?= svg_icon('game', 160, 1.2) ?></div>
+      <div class="kelas-hero-top">
+          <a href="murid.php?page=beranda" class="kelas-back">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+              Kembali Ke Beranda
+          </a>
+          <span class="kelas-status-chip"><?= $totalLiveMurid > 0 ? (int)$totalLiveMurid . ' Live' : (int)$totalQuizMurid . ' Quiz' ?></span>
       </div>
-    <?php endforeach; endif; ?>
+      <div class="kelas-hero-content">
+          <span class="kelas-eyebrow">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 11h4M8 9v4"/><path d="M15 12h.01M18 10h.01"/><path d="M17.32 5H6.68a4 4 0 0 0-3.98 3.59C2.6 9.42 2 14.46 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.41-1.41A2 2 0 0 1 9.83 16h4.34a2 2 0 0 1 1.42.59L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.54-.6-6.58-.69-7.26A4 4 0 0 0 17.32 5z"/></svg>
+              Quiz Murid
+          </span>
+          <h1>Quiz Saya</h1>
+          <p class="quiz-hero-desc">Uji pemahamanmu lewat quiz mandiri maupun sesi live dari gurumu. Perhatikan durasi per soal dan waktu keseluruhan agar semua jawaban sempat terkirim.</p>
+          <div class="kelas-hero-meta">
+              <span class="kelas-meta-item">Total <strong><?= (int)$totalQuizMurid ?></strong> Quiz</span>
+              <span class="kelas-meta-item"><strong><?= (int)$totalLiveMurid ?></strong> Sedang Live</span>
+              <span class="kelas-meta-item"><strong><?= (int)$totalDoneMurid ?></strong> Selesai</span>
+          </div>
+      </div>
   </div>
+
+  <div class="absensi-stats">
+      <div class="kelas-stat">
+          <div class="kelas-stat-icon dark"><?= svg_icon('game', 22, 2) ?></div>
+          <div><h3><?= (int)$totalQuizMurid ?></h3><p>Total Quiz</p></div>
+      </div>
+      <div class="kelas-stat">
+          <div class="kelas-stat-icon live"><?= svg_icon('activity', 22, 2) ?></div>
+          <div><h3><?= (int)$totalLiveMurid ?></h3><p>Sedang Live</p></div>
+      </div>
+      <div class="kelas-stat">
+          <div class="kelas-stat-icon warn"><?= svg_icon('list', 22, 2) ?></div>
+          <div><h3><?= (int)$totalSiapMurid ?></h3><p>Siap Dikerjakan</p></div>
+      </div>
+      <div class="kelas-stat">
+          <div class="kelas-stat-icon green"><?= svg_icon('award', 22, 2) ?></div>
+          <div><h3><?= (int)$totalDoneMurid ?></h3><p>Selesai</p></div>
+      </div>
+  </div>
+
+  <div class="tugas-section">
+      <div class="tugas-section-head">
+          <div>
+              <h2>Daftar Quiz</h2>
+              <p>Quiz live terbuka serentak saat guru memulai sesi.</p>
+          </div>
+          <span class="tugas-count"><?= (int)$totalQuizMurid ?> Quiz</span>
+      </div>
+
+      <?php if (!$quiz): ?>
+          <div class="tugas-empty">Belum ada quiz tersedia. Quiz akan muncul di sini setelah gurumu mempublikasikannya.</div>
+      <?php else: ?>
+          <div class="quiz-filter" role="group" aria-label="Filter quiz">
+              <span class="quiz-filter-label">Filter</span>
+              <button type="button" class="active" data-quiz-filter="semua">Semua <span><?= (int)$totalQuizMurid ?></span></button>
+              <button type="button" data-quiz-filter="live">Live <span><?= (int)$totalLiveMurid ?></span></button>
+              <button type="button" data-quiz-filter="tersedia">Tersedia <span><?= (int)$totalSiapMurid ?></span></button>
+              <button type="button" data-quiz-filter="selesai">Selesai <span><?= (int)$totalDoneMurid ?></span></button>
+          </div>
+
+          <div id="quizList" data-server-now="<?= (int)$serverNowMurid ?>">
+              <?php foreach($quiz as $q):
+                  $sudah = $q['skor'] !== null;
+                  $modeQuiz = $q['mode'] ?? 'mandiri';
+                  $state = quiz_live_state($q, (int)$q['now_ts']);
+                  $isLive = $state === 'live';
+                  $jumlahSoalQ = (int)$q['jumlah_soal'];
+                  $sisaLive = quiz_live_sisa($q, (int)$q['now_ts']);
+                  $bisaKerjakan = !$sudah && $jumlahSoalQ > 0 && ($modeQuiz !== 'live' || $isLive);
+                  $filterStatus = $sudah ? 'selesai' : ($isLive ? 'live tersedia' : (($modeQuiz === 'live' && $state === 'off') ? 'menunggu' : 'tersedia'));
+                  $skorQuiz = $sudah ? max(0, min(100, (int)$q['skor'])) : 0;
+              ?>
+              <article class="tugas-item quiz-item <?= $isLive ? 'is-live' : '' ?> <?= $sudah ? 'is-done' : '' ?>" data-quiz-status="<?= $filterStatus ?>">
+                  <div class="tugas-item-top">
+                      <div class="tugas-item-title">
+                          <div class="tugas-item-icon"><?= svg_icon('game', 18, 2) ?></div>
+                          <div>
+                              <h3><?= e($q['judul']) ?></h3>
+                              <div class="tugas-meta">
+                                  <span><?= svg_icon('map-pin', 13, 2) ?> Kelas: <strong><?= e($q['nama_kelas']) ?></strong></span>
+                                  <span><?= svg_icon('file-text', 13, 2) ?> <strong><?= $jumlahSoalQ ?></strong> soal</span>
+                                  <span><?= svg_icon('clock', 13, 2) ?> <strong><?= (int)$q['durasi_menit'] ?></strong> menit</span>
+                                  <span><?= svg_icon('hourglass', 13, 2) ?> <strong><?= e(quiz_format_durasi((int)($q['durasi_soal'] ?? 0))) ?></strong>/soal</span>
+                              </div>
+                          </div>
+                      </div>
+                      <div class="tugas-badges">
+                          <?php if ($isLive): ?>
+                              <span class="badge-status badge-merah"><span class="quiz-live-dot"></span> LIVE</span>
+                          <?php elseif ($sudah): ?>
+                              <span class="badge-status badge-hijau"><?= svg_icon('check-circle', 13, 2) ?> Selesai</span>
+                          <?php elseif ($modeQuiz === 'live' && $state === 'ended'): ?>
+                              <span class="badge-status badge-abu"><?= svg_icon('lock', 13, 2) ?> Live Berakhir</span>
+                          <?php elseif ($modeQuiz === 'live'): ?>
+                              <span class="badge-status badge-kuning"><?= svg_icon('hourglass', 13, 2) ?> Menunggu Live</span>
+                          <?php else: ?>
+                              <span class="badge-status badge-sage"><?= svg_icon('game', 13, 2) ?> Tersedia</span>
+                          <?php endif; ?>
+                          <span class="badge-status badge-sage"><?= e(quiz_mode_label($modeQuiz)) ?></span>
+                      </div>
+                  </div>
+
+                  <?php if (!empty($q['deskripsi'])): ?><p class="quiz-desc"><?= e($q['deskripsi']) ?></p><?php endif; ?>
+
+                  <?php if ($isLive): ?>
+                      <div class="quiz-live-strip"><span><span class="quiz-live-dot" style="display:inline-block;margin-right:6px"></span>Sedang berlangsung</span><span>sisa <b data-quiz-countdown data-quiz-deadline="<?= (int)$q['live_selesai_ts'] ?>"><?= gmdate('i:s', $sisaLive) ?></b></span></div>
+                  <?php elseif ($modeQuiz === 'live' && $state === 'off'): ?>
+                      <div class="quiz-note muted"><?= svg_icon('hourglass', 14, 2) ?> Menunggu gurumu memulai sesi live. Halaman ini bisa dimuat ulang nanti.</div>
+                  <?php elseif ($modeQuiz === 'live' && $state === 'ended'): ?>
+                      <div class="quiz-note muted"><?= svg_icon('clock', 14, 2) ?> Sesi live untuk quiz ini sudah berakhir.</div>
+                  <?php endif; ?>
+
+                  <?php if ($sudah): ?>
+                      <div class="tugas-nilai">
+                          <div class="tugas-nilai-score"><span>Skor</span><strong><?= $skorQuiz ?></strong><small>/100</small></div>
+                          <div class="tugas-nilai-info">
+                              <?= svg_icon('check-circle', 14, 2) ?> Sudah dikerjakan<?php if (!empty($q['dikerjakan_at'])): ?> · <?= e(tanggal_id($q['dikerjakan_at'], true)) ?><?php endif; ?>
+                          </div>
+                      </div>
+                  <?php endif; ?>
+
+                  <div class="quiz-card-foot">
+                      <?php if ($sudah): ?>
+                          <span class="quiz-help">Quiz hanya bisa dikerjakan satu kali.</span>
+                          <span class="quiz-btn disabled"><?= svg_icon('check', 14, 2) ?> Sudah Dikerjakan</span>
+                      <?php elseif ($bisaKerjakan): ?>
+                          <span class="quiz-help"><?= $isLive ? 'Kerjakan sekarang, waktu berjalan.' : 'Bisa dikerjakan kapan saja.' ?></span>
+                          <a class="quiz-btn <?= $isLive ? 'live' : '' ?>" href="quiziz_murid.php?id=<?= (int)$q['id'] ?>"><?= $isLive ? 'Masuk Live' : 'Kerjakan Quiz' ?> <?= svg_icon('arrow-right', 13, 2) ?></a>
+                      <?php else: ?>
+                          <span class="quiz-help"><?= $jumlahSoalQ < 1 ? 'Soal belum disiapkan guru.' : 'Belum bisa dikerjakan.' ?></span>
+                          <span class="quiz-btn disabled"><?= $modeQuiz !== 'live' ? 'Belum Siap' : ($state === 'ended' ? 'Sesi Ditutup' : 'Menunggu Guru') ?></span>
+                      <?php endif; ?>
+                  </div>
+              </article>
+              <?php endforeach; ?>
+          </div>
+          <div class="tugas-empty" id="quizEmpty" style="display:none">Tidak ada quiz pada filter ini.</div>
+      <?php endif; ?>
+  </div>
+
+  <script>
+  (function(){
+    var buttons = document.querySelectorAll('[data-quiz-filter]');
+    var cards = document.querySelectorAll('[data-quiz-status]');
+    var empty = document.getElementById('quizEmpty');
+    function applyFilter(key) {
+      var tampil = 0;
+      cards.forEach(function(card){
+        var status = ' ' + (card.getAttribute('data-quiz-status') || '') + ' ';
+        var cocok = key === 'semua' || status.indexOf(' ' + key + ' ') !== -1;
+        card.style.display = cocok ? '' : 'none';
+        if (cocok) tampil++;
+      });
+      if (empty) empty.style.display = tampil === 0 ? 'block' : 'none';
+    }
+    buttons.forEach(function(btn){
+      btn.addEventListener('click', function(){
+        buttons.forEach(function(b){ b.classList.remove('active'); });
+        btn.classList.add('active');
+        applyFilter(btn.getAttribute('data-quiz-filter'));
+      });
+    });
+
+    var grid = document.getElementById('quizList');
+    var els = document.querySelectorAll('[data-quiz-countdown]');
+    if (grid && els.length) {
+      var serverNow = parseInt(grid.getAttribute('data-server-now') || '0', 10);
+      var offset = serverNow > 0 ? (serverNow - Date.now() / 1000) : 0;
+      var reloaded = false;
+      function fmt(s) {
+        s = Math.max(0, Math.floor(s));
+        var m = Math.floor(s / 60), d = s % 60;
+        return (m < 10 ? '0' : '') + m + ':' + (d < 10 ? '0' : '') + d;
+      }
+      function tick() {
+        var now = Date.now() / 1000 + offset;
+        els.forEach(function(el){
+          var deadline = parseInt(el.getAttribute('data-quiz-deadline') || '0', 10);
+          var sisa = deadline > 0 ? deadline - now : 0;
+          el.textContent = sisa > 0 ? fmt(sisa) : 'selesai';
+          if (sisa <= 0 && !reloaded) { reloaded = true; setTimeout(function(){ location.reload(); }, 2500); }
+        });
+      }
+      tick();
+      setInterval(tick, 1000);
+    }
+  })();
+  </script>
 
 <!-- ================= HALAMAN NOTIFIKASI ================= -->
 <?php elseif ($page === 'notif' || $page === 'notifikasi'):
@@ -2006,33 +2318,202 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:12px;bor
 
 <!-- ================= HALAMAN LAPORAN ================= -->
 <?php elseif ($page === 'laporan'): ?>
-  <div class="card">
-    <h2 style="display:flex; align-items:center; gap:10px;"><?= svg_icon('flag', 22, 2) ?> Lapor Pelanggaran</h2>
-    
-    <form method="post">
-      <label>Pengguna yang dilaporkan</label>
-      <select name="terlapor_id" required>
-        <option value="">-- Pilih Pengguna --</option>
-        <?php foreach(stmt_rows($koneksi,"SELECT id,nama,jenis FROM login WHERE jenis IN ('guru','murid') AND id<>? ORDER BY nama",'i',[$uid]) as $x): ?>
-          <option value="<?= (int)$x['id'] ?>"><?= e($x['nama']) ?> (<?= e(ucfirst($x['jenis'])) ?>)</option>
-        <?php endforeach; ?>
-      </select>
-      
-      <label>Kategori Masalah</label>
-      <select name="kategori" required>
-        <option value="">-- Pilih Kategori --</option>
-        <option>Perkataan Kasar / Bullying</option>
-        <option>Pelecehan / Tindak Kekerasan</option>
-        <option>Kecurangan / Menyontek</option>
-        <option>Sikap Tidak Profesional</option>
-        <option>Lainnya</option>
-      </select>
-      
-      <label>Keterangan & Detail Masalah</label>
-      <textarea name="deskripsi" rows="4" placeholder="Jelaskan kronologi kejadian secara detail..." required></textarea>
-      
-      <button class="btn" name="kirim_laporan" style="background: var(--red-tx);">Kirim Laporan</button>
-    </form>
+  <?php
+  $laporanSaya = stmt_rows($koneksi, "SELECT l.id, l.kategori, l.deskripsi, l.status, l.created_at, t.nama AS nama_terlapor, t.jenis AS jenis_terlapor FROM laporan_pengguna l LEFT JOIN login t ON t.id = l.terlapor_id WHERE l.pelapor_id = ? ORDER BY l.created_at DESC", 'i', [$uid]);
+  $jml_laporan = count($laporanSaya);
+  $jml_proses = 0;
+  $jml_selesai = 0;
+  foreach ($laporanSaya as $lap) {
+      if (($lap['status'] ?? 'pending') === 'selesai') $jml_selesai++;
+      else $jml_proses++;
+  }
+  $penggunaDilaporkan = stmt_rows($koneksi, "SELECT nama, jenis FROM login WHERE jenis IN ('guru','murid') AND id<>? ORDER BY nama ASC", 'i', [$uid]);
+  $pengguna_json = array_map(function ($p) {
+      return ['nama' => (string)$p['nama'], 'jenis' => ucfirst((string)$p['jenis'])];
+  }, $penggunaDilaporkan);
+  ?>
+  <div class="lapor-hero">
+      <div class="lapor-hero-mark"><?= svg_icon('flag', 160, 1.2) ?></div>
+      <div class="lapor-hero-top">
+          <span class="lapor-eyebrow"><?= svg_icon('shield', 14, 2) ?> Pusat Pelaporan</span>
+          <span class="lapor-status-chip">Rahasia &amp; Aman</span>
+      </div>
+      <div class="lapor-hero-content">
+          <h1>Lapor Pelanggaran</h1>
+          <p>Laporkan pelanggaran tata tertib atau perilaku yang mengganggu kenyamanan belajar. Identitasmu sebagai pelapor hanya diketahui pihak sekolah.</p>
+          <div class="lapor-hero-meta">
+              <span class="lapor-meta-item"><?= svg_icon('lock', 14, 2) ?> Identitas pelapor dirahasiakan</span>
+              <span class="lapor-meta-item"><?= svg_icon('shield', 14, 2) ?> Ditindaklanjuti Waka Kesiswaan</span>
+          </div>
+      </div>
+  </div>
+
+  <div class="lapor-stats">
+      <div class="lapor-stat">
+          <div class="lapor-stat-icon dark"><?= svg_icon('flag', 22, 2) ?></div>
+          <div><h3><?= $jml_laporan ?></h3><p>Total Laporan Saya</p></div>
+      </div>
+      <div class="lapor-stat">
+          <div class="lapor-stat-icon"><?= svg_icon('hourglass', 22, 2) ?></div>
+          <div><h3><?= $jml_proses ?></h3><p>Dalam Proses</p></div>
+      </div>
+      <div class="lapor-stat">
+          <div class="lapor-stat-icon green"><?= svg_icon('check-circle', 22, 2) ?></div>
+          <div><h3><?= $jml_selesai ?></h3><p>Selesai Ditindaklanjuti</p></div>
+      </div>
+  </div>
+
+  <div class="lapor-panel">
+      <div class="lapor-panel-head">
+          <div>
+              <span class="lapor-eyebrow dark"><?= svg_icon('flag', 14, 2) ?> Laporan Baru</span>
+              <h2>Form Laporan Pelanggaran</h2>
+              <p>Ketik nama pengguna, pilih kategori, lalu jelaskan kronologi kejadian dengan detail.</p>
+          </div>
+          <span class="lapor-count"><?= $jml_laporan ?> Terkirim</span>
+      </div>
+      <form method="post" class="lapor-form">
+          <div class="lapor-form-grid">
+              <div class="lapor-field">
+                  <label for="namaTerlapor">Pengguna yang Dilaporkan</label>
+                  <div class="lapor-input-wrap">
+                      <?= svg_icon('search', 18, 2) ?>
+                      <input type="text" id="namaTerlapor" name="nama_terlapor" list="daftarPengguna" placeholder="Ketik nama guru atau murid..." autocomplete="off" required>
+                  </div>
+                  <datalist id="daftarPengguna">
+                      <?php foreach ($penggunaDilaporkan as $orang): ?>
+                          <option value="<?= e($orang['nama']) ?>"><?= e(ucfirst($orang['jenis'])) ?></option>
+                      <?php endforeach; ?>
+                  </datalist>
+                  <p class="lapor-hint">Ketik nama; saran nama akan muncul otomatis. Pastikan nama sama dengan data pengguna.</p>
+                  <p class="lapor-match" id="penggunaMatch" aria-live="polite"></p>
+              </div>
+
+              <div class="lapor-field">
+                  <label for="kategoriLaporan">Kategori Masalah</label>
+                  <select id="kategoriLaporan" name="kategori" required>
+                      <option value="">-- Pilih Kategori --</option>
+                      <option>Perkataan Kasar / Bullying</option>
+                      <option>Pelecehan / Tindak Kekerasan</option>
+                      <option>Kecurangan / Menyontek</option>
+                      <option>Sikap Tidak Profesional</option>
+                      <option>Lainnya</option>
+                  </select>
+                  <p class="lapor-hint">Pilih kategori yang paling sesuai dengan masalah yang dilaporkan.</p>
+              </div>
+          </div>
+
+          <div class="lapor-field">
+              <label for="deskripsiLaporan">Keterangan &amp; Detail Masalah</label>
+              <textarea id="deskripsiLaporan" name="deskripsi" placeholder="Jelaskan kronologi kejadian secara detail: siapa, kapan, di mana, dan apa yang terjadi..." required></textarea>
+          </div>
+
+          <div class="lapor-note">
+              <?= svg_icon('shield', 16, 2) ?>
+              <span>Laporanmu bersifat rahasia dan hanya dibaca oleh pihak sekolah. Pastikan informasi yang ditulis benar agar mudah ditindaklanjuti.</span>
+          </div>
+
+          <button type="submit" name="kirim_laporan" class="lapor-submit">
+              <?= svg_icon('send', 17, 2) ?> Kirim Laporan
+          </button>
+      </form>
+  </div>
+
+  <script>
+  (function () {
+      var input = document.getElementById('namaTerlapor');
+      var petunjuk = document.getElementById('penggunaMatch');
+      var daftar = <?= json_encode($pengguna_json, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) ?>;
+      if (!input || !petunjuk || !daftar.length) return;
+      var peta = {};
+      daftar.forEach(function (p) { peta[p.nama.toLowerCase()] = p; });
+      var form = input.closest('form');
+
+      function cekNama(tampilkanPeringatan) {
+          var nilai = input.value.trim();
+          if (nilai === '') {
+              petunjuk.textContent = '';
+              petunjuk.className = 'lapor-match';
+              return false;
+          }
+          var cocok = peta[nilai.toLowerCase()];
+          if (cocok) {
+              petunjuk.textContent = 'Ditemukan: ' + cocok.nama + ' · ' + cocok.jenis;
+              petunjuk.className = 'lapor-match is-ok';
+              return true;
+          }
+          if (tampilkanPeringatan) {
+              petunjuk.textContent = 'Nama belum cocok. Pilih salah satu saran nama yang muncul.';
+              petunjuk.className = 'lapor-match is-warn';
+          } else {
+              petunjuk.textContent = '';
+              petunjuk.className = 'lapor-match';
+          }
+          return false;
+      }
+
+      input.addEventListener('input', function () { cekNama(false); });
+      input.addEventListener('change', function () { cekNama(true); });
+      input.addEventListener('blur', function () { cekNama(true); });
+
+      if (form) {
+          form.addEventListener('submit', function (e) {
+              if (!cekNama(true)) {
+                  e.preventDefault();
+                  input.focus();
+                  if (window.SLDialog) SLDialog.toast('Nama pengguna belum cocok dengan data.', { type: 'error' });
+                  return;
+              }
+              if (!window.confirm('Kirim laporan ini ke pihak sekolah?')) {
+                  e.preventDefault();
+              }
+          });
+      }
+  })();
+  </script>
+
+  <div class="lapor-panel">
+      <div class="lapor-panel-head">
+          <div>
+              <span class="lapor-eyebrow dark"><?= svg_icon('clock', 14, 2) ?> Riwayat</span>
+              <h2>Riwayat Laporan Saya</h2>
+              <p>Pantau status laporan pelanggaran yang pernah kamu kirimkan.</p>
+          </div>
+          <span class="lapor-count"><?= $jml_laporan ?> Laporan</span>
+      </div>
+      <?php if ($jml_laporan === 0): ?>
+          <div class="lapor-empty">
+              <?= svg_icon('inbox', 42, 1.5) ?>
+              <p>Belum ada laporan yang kamu kirimkan.</p>
+          </div>
+      <?php else: ?>
+          <div class="lapor-history">
+              <?php foreach ($laporanSaya as $lap): ?>
+                  <?php
+                  $status_laporan = $lap['status'] ?? 'pending';
+                  if (!in_array($status_laporan, ['pending', 'diproses', 'selesai'], true)) $status_laporan = 'pending';
+                  $status_label = $status_laporan === 'selesai' ? 'Selesai' : ($status_laporan === 'diproses' ? 'Diproses' : 'Menunggu');
+                  $status_icon = $status_laporan === 'selesai' ? 'check-circle' : ($status_laporan === 'diproses' ? 'activity' : 'hourglass');
+                  $jenis_terlapor = $lap['jenis_terlapor'] ?? '';
+                  ?>
+                  <article class="lapor-history-item">
+                      <div class="lapor-history-top">
+                          <h3 class="lapor-history-title">
+                              <span class="lapor-history-icon"><?= svg_icon('user', 17, 2) ?></span>
+                              <?= e($lap['nama_terlapor'] ?? 'Pengguna Terhapus') ?>
+                              <?php if ($jenis_terlapor !== ''): ?> <span class="lapor-cat"><?= e(ucfirst($jenis_terlapor)) ?></span><?php endif; ?>
+                          </h3>
+                          <span class="lapor-status <?= e($status_laporan) ?>"><?= svg_icon($status_icon, 13, 2) ?> <?= e($status_label) ?></span>
+                      </div>
+                      <div class="lapor-history-meta">
+                          <span class="lapor-cat"><?= e($lap['kategori']) ?></span>
+                          <span class="lapor-history-date"><?= svg_icon('calendar', 13, 2) ?> <?= tanggal_id($lap['created_at'], true) ?></span>
+                      </div>
+                      <p class="lapor-history-text"><?= nl2br(e($lap['deskripsi'])) ?></p>
+                  </article>
+              <?php endforeach; ?>
+          </div>
+      <?php endif; ?>
   </div>
 
 <!-- ================= HALAMAN BERANDA ================= -->
