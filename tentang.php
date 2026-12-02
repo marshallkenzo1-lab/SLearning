@@ -147,8 +147,6 @@ img{max-width:100%;display:block}
 
 /* ===== ROSTER ===== */
 .roster-section{background:linear-gradient(180deg,rgba(232,240,232,.6),rgba(232,240,232,0) 70%);border-top:1px solid rgba(209,224,209,.55)}
-.roster-note{display:inline-flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--sage-100);color:var(--sage-600);font-size:12px;font-weight:600;padding:8px 14px;border-radius:999px;box-shadow:var(--shadow-sm)}
-.roster-note svg{flex-shrink:0;color:var(--sage-500)}
 .roster{list-style:none;background:#fff;border:1px solid var(--sage-100);border-radius:24px;overflow:hidden;box-shadow:var(--shadow-sm)}
 .member{display:grid;grid-template-columns:52px 84px 1fr;gap:22px;align-items:center;padding:17px 26px 17px 20px;border-bottom:1px solid #F4F7F5;transition:background .22s}
 .member:last-child{border-bottom:0}
@@ -341,10 +339,6 @@ footer{background:linear-gradient(0deg,var(--nav-yellow) 0%,#FFF8D6 100%);border
         <p class="kicker"><b>02</b> / Anggota</p>
         <div>
           <h2>Yang mengerjakan proyek ini.</h2>
-          <p class="roster-note" style="margin-top:14px">
-            <?= svg_icon('info', 15) ?>
-            Foto menyusul — untuk sementara setiap anggota ditandai inisial namanya.
-          </p>
         </div>
       </div>
       <ul class="roster">
