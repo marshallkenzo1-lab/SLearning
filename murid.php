@@ -547,7 +547,6 @@ span.profile-avatar-lg { display: flex; align-items: center; justify-content: ce
 .quiz-filter button:hover { border-color: var(--sage-300); color: var(--sage-800); }
 .quiz-filter button.active { background: var(--sage-800); border-color: var(--sage-800); color: #fff; }
 .quiz-filter button span { opacity: 0.7; margin-left: 2px; }
-.quiz-hero-desc { margin: 0 0 16px; max-width: 620px; font-size: 13px; line-height: 1.7; color: #D1E0D1; font-weight: 500; }
 .quiz-item { border-left-color: var(--sage-300); }
 .quiz-item.is-live { border-left-color: var(--red-tx); box-shadow: 0 0 0 3px rgba(180, 35, 24, 0.06); }
 .quiz-item.is-done { border-left-color: var(--sage-600); }
@@ -1949,7 +1948,6 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:12px;bor
               Quiz Murid
           </span>
           <h1>Quiz Saya</h1>
-          <p class="quiz-hero-desc">Uji pemahamanmu lewat quiz mandiri maupun sesi live dari gurumu. Perhatikan durasi per soal dan waktu keseluruhan agar semua jawaban sempat terkirim.</p>
           <div class="kelas-hero-meta">
               <span class="kelas-meta-item">Total <strong><?= (int)$totalQuizMurid ?></strong> Quiz</span>
               <span class="kelas-meta-item"><strong><?= (int)$totalLiveMurid ?></strong> Sedang Live</span>
